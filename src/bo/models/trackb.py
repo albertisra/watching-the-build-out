@@ -29,6 +29,7 @@ __all__ = [
     "DOP_FEATURE_COLUMNS",
     "DopReader",
     "attach_dop",
+    "author_contradicted",
     "dop_contradicted",
     "paired_difference",
     "track_b_subset",
@@ -118,6 +119,20 @@ def dop_contradicted(track_a: pd.DataFrame, dop: pd.DataFrame, threshold: float 
         p = f[f"dop_p_{r['technology']}"]
         out.loc[i] = bool(len(p) and (p < threshold).any())
     return out
+
+
+def author_contradicted(sites: pd.DataFrame, labels: pd.DataFrame, truth_pass2: pd.DataFrame) -> pd.Series:
+    """Primary M9 source (review M8): the author's own pass-2 answer, not a model output. A target (site,
+    technology) is contradicted if the pass-2 row says the DOP ``contradicts`` the pass-1 identity and the pass-2
+    truth of that technology over the window is 0. `sites`: one row per target with ``site_id`` and
+    ``technology``; `labels`: `targets.primary_labels` output with ``dop_identity``; `truth_pass2`: ``site_id``,
+    ``technology``, ``truth``. Quantity type of the flag: observed (author label)."""
+    ident = labels.set_index("site_id")["dop_identity"]
+    tr = truth_pass2.set_index(["site_id", "technology"])["truth"]
+    said = sites["site_id"].map(ident).fillna("").eq("contradicts").to_numpy()
+    keys = pd.MultiIndex.from_frame(sites[["site_id", "technology"]])
+    neg = tr.reindex(keys).eq(0).to_numpy()
+    return pd.Series(said & neg, index=sites.index, name="dop_contradicted")
 
 
 def open_dop_flags(queue: pd.DataFrame) -> pd.DataFrame:

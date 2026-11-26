@@ -53,14 +53,14 @@ Every quantity in the results is labelled observed (registry or market data), de
 | 0 | Setup, research brief, assumptions and data source registers | done |
 | 1 | Registry ground truth, data card, capacity series, comparison with official statistics | done, reviewed |
 | 2 | Imagery pipelines for both tracks, national scan benchmark on one state | done, reviewed |
-| 3 | Physical features, signature analysis, labelling app, first labelling queue | built; first labelling round about to start |
+| 3 | Physical features, signature analysis, labelling app, first labelling queue | built; a model labeller has labelled all 410 queue items blind<!-- data/labels/labels.csv, labeller_id ai_v2 -->; the author's labels of the 82 fold-0 test sites<!-- results/timeline/split_v1_summary.csv --> are outstanding |
 | 4 | Detection and timelines in both tracks, lead time, track comparison | code built and tested on synthetic data only; no result |
 | 5 | Discovery scan, pipeline gap, capacity scenarios | planned |
-| 6 | Descriptive market link | planned |
+| 6 | Descriptive market link | price data layer and checks built (`make market`); analysis not run |
 | 7 | Full independent review and research note | planned |
 | 8 | One-command rebuild, licence, citation file, published benchmark data card | planned |
 
-Phase 3 is complete only when at least 300 sites are labelled and the author's consistency on the blind subset is measured<!-- KICKOFF.md Section 7 -->. The detailed task log is `docs/STATUS.md`. Open decisions are in `docs/decisions_pending.md`.
+Phase 3 is complete only when at least 300 sites are labelled and the author's consistency on the blind subset is measured<!-- KICKOFF.md Section 7 -->. The detailed task log is `docs/STATUS.md`. Open decisions are in `docs/decisions_pending.md`. To continue the work, start with `HANDOVER.md`.
 
 ## Data sources, licences and attribution
 
@@ -139,7 +139,7 @@ notebooks/          exploration only, nothing canonical
 | `make models-synthetic` | detector machinery on synthetic data (not a result) |
 | `make label`, `make review` | labelling app and post-labelling review app, local only |
 
-The Earth Engine chips for the labelling queue are built with `uv run python -m bo.imagery.eequeue` and have no make target yet. The stages `detect`, `timelines`, `scenarios`, `market` and `figures` are not implemented, so `make all` stops there.
+The Earth Engine chips for the labelling queue are built with `uv run python -m bo.imagery.eequeue` and have no make target yet. The stages `detect`, `timelines`, `scenarios` and `figures` are not implemented, so `make all` stops there.
 
 All imagery work stays inside free quotas: the Sentinel Hub free tier, the Earth Engine Community tier and anonymous Planetary Computer access. Quota use is logged in `results/imagery/quota_log.csv`. A full national scan has not been run.
 

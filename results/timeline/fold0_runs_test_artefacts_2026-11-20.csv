@@ -1,0 +1,15 @@
+timestamp_utc,attempt_id,mode,event,labels_sha256,freeze_config_hash,detail
+2026-11-20T07:18:26+00:00,61b45c949407,real,started,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,out_dir=models
+2026-11-20T07:18:26+00:00,61b45c949407,real,refused,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,"InsufficientLabelsError: 0 labelled items in <repo>/data/labels; Phase 4 needs at least 300 (plan 5, A12). Nothing was run."
+2026-11-20T07:19:34+00:00,e12fb0ec8bfb,real,started,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,out_dir=models
+2026-11-20T07:19:34+00:00,e12fb0ec8bfb,real,refused,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,"InsufficientLabelsError: 0 labelled items in <repo>/data/labels; Phase 4 needs at least 300 (plan 5, A12). Nothing was run."
+2026-11-20T07:20:36+00:00,6b73736cfd43,real,started,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,out_dir=models
+2026-11-20T07:20:36+00:00,6b73736cfd43,real,refused,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,"InsufficientLabelsError: 0 labelled items in <repo>/data/labels; Phase 4 needs at least 300 (plan 5, A12). Nothing was run."
+2026-11-20T07:23:14+00:00,61605f8f5714,real,started,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,out_dir=models
+2026-11-20T07:23:14+00:00,61605f8f5714,real,refused,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,"InsufficientLabelsError: 0 labelled items in <repo>/data/labels; Phase 4 needs at least 300 (plan 5, A12). Nothing was run."
+2026-11-20T07:25:12+00:00,a189feb79863,real,started,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,out_dir=models
+2026-11-20T07:25:12+00:00,a189feb79863,real,refused,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,"InsufficientLabelsError: 0 labelled items in <repo>/data/labels; Phase 4 needs at least 300 (plan 5, A12). Nothing was run."
+2026-11-20T07:33:54+00:00,811599ee82ee,real,started,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,out_dir=models
+2026-11-20T07:33:54+00:00,811599ee82ee,real,refused,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,"InsufficientLabelsError: 0 labelled items in <repo>/data/labels; Phase 4 needs at least 300 (plan 5, A12). Nothing was run."
+2026-11-20T07:43:02+00:00,16c0138260db,real,started,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,out_dir=models
+2026-11-20T07:43:02+00:00,16c0138260db,real,refused,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,,"InsufficientLabelsError: 0 labelled items in <repo>/data/labels; Phase 4 needs at least 300 (plan 5, A12). Nothing was run."

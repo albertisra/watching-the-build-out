@@ -9,13 +9,27 @@ Design (fixed before the first run, 2026-11-19):
 * Gap scenarios: none; 30 % of months fully missing at random; December to February fully missing every
   year (3-month winter gaps).
 * HMM: supervised MAP on 200 labelled training series of the same scenario (own seed), evaluated on 200
-  further series. BOCPD: grid-centre settings (beta0 1, lambda 24, lag 2, tau 0.5; S16), segments labelled
-  under the same fitted HMM emissions.
+  further series. BOCPD: beta0 1, lambda 24 (lower median of the lambda grid), lag 2, tau 0.5; this is not
+  the S16 setting (lambda 24 sqrt(2), ``bo.timeline.variants``). Segments labelled under the same fitted HMM
+  emissions.
 * Recovery criterion (plan 6.4 [P]): S and E both detected and both within 1 month of the truth in at
   least 90 % of the 200 series.
 * NPMLE: X ~ N(3, 4^2) on the real line (negative values included), n = 2,000 per scenario; criterion set
   by this task (not in the plan): sup |F_hat - F| over integer t between the true 5 % and 95 % quantiles
-  at most 0.05 (the DKW 95 % band for n = 2,000 without censoring is about 0.030).
+  at most 0.05 (the DKW 95 % band for n = 2,000 without censoring is about 0.030). Scenario
+  ``registry_mix`` (added 2026-11-19) follows the plan 7.3 data structure; ``combined`` is a stress design
+  whose upper tail is identified only through truncation (``simulation_diagnosis.md`` Section 6).
+
+Registered criteria (plan Section 13, 2026-11-19, P1, P4, P7 (b); rows added for review phase-4-prep m2):
+
+* P1 (a): HMM joint share >= Bayes-optimal posterior-median share of the same test series minus 0.10, in
+  every gap scenario at SNR 2. The 0.10 margin was chosen after the gaps 0.095, 0.050 and 0.075 were seen;
+  its stricter companion (one-sided 95 % upper bound of the paired gap on 2,000 fresh series) is in
+  ``results/timeline/review_p1_paired.csv`` (``bo.timeline.review_checks``).
+* P1 (b): HMM joint share >= 0.90 at SNR 3 without gaps.
+* P4 (a): no grid point with |mean CDF error| > max(3 MC SE, 0.005) over 20 seeds at n = 2,000.
+* P4 (b): mean sup error at n = 8,000 at most 0.6 times that at n = 2,000 (20 seeds each).
+  P4 applies to interval, right_censored, right_truncated and registry_mix (P7 (b)).
 
 Run: ``uv run python -m bo.timeline.simulate`` writes ``results/timeline/simulation_checks.csv``.
 Quantity type: all rows are simulation diagnostics (software checks), not results about sites.
@@ -140,6 +154,8 @@ def npmle_sample(scenario: str, rng: np.random.Generator, n: int = NPMLE_N,
     at the censoring time; that breaks coarsening at random and biased the CDF upwards by about 0.015 to
     0.019 (``results/timeline/diag_npmle_seeds_run1_unclipped.csv``).
     """
+    if scenario == "registry_mix":
+        return _registry_mix_sample(rng, n)
     lo, hi, tl, th = [], [], [], []
     while len(lo) < n:
         x = rng.normal(NPMLE_MU, NPMLE_SD)
@@ -165,11 +181,40 @@ def npmle_sample(scenario: str, rng: np.random.Generator, n: int = NPMLE_N,
     return np.array(lo), np.array(hi), np.array(tl), np.array(th)
 
 
+DISCOVERED_SHARE = 0.3  # registry_mix: share of imagery-discovered sites (design choice of the diagnosis)
+
+
+def _registry_mix_sample(rng: np.random.Generator, n: int):
+    """Plan 7.3 data structure (added 2026-11-19, diagnosis Section 6). Each lead has its own bound
+    v = T_x - S ~ U(0, 16). Registry-sampled sites (share 0.7) enter only if x <= v (right truncation) and give
+    the month interval clipped at v. Imagery-discovered sites (share 0.3) are not truncated: if x > v they are
+    right-censored, (v, inf), otherwise they give the clipped month interval. No censored interval is also
+    truncated, unlike the ``combined`` stress scenario."""
+    lo, hi, tl, th = [], [], [], []
+    while len(lo) < n:
+        x = rng.normal(NPMLE_MU, NPMLE_SD)
+        v = float(rng.uniform(0, 16))
+        discovered = rng.random() < DISCOVERED_SHARE
+        if not discovered and x > v:
+            continue
+        a, b = math.ceil(x) - 1.0, float(math.ceil(x))
+        if x > v:
+            a, b = v, np.inf
+        else:
+            b = min(b, v)
+        lo.append(a)
+        hi.append(b)
+        tl.append(-np.inf)
+        th.append(np.inf if discovered else v)
+    return np.array(lo), np.array(hi), np.array(tl), np.array(th)
+
+
 def npmle_check(scenario: str, seed: int = SEED) -> dict:
     rng = np.random.default_rng([seed, 3, ("interval", "right_censored", "right_truncated",
-                                           "combined").index(scenario)])
+                                           "combined", "registry_mix").index(scenario)])
     lo, hi, tl, th = npmle_sample(scenario, rng)
-    fit = npmle.fit(lo, hi, tl, th, max_iter=NPMLE_MAX_ITER)
+    # SQUAREM: same fixed point as plain self-consistency, allowed by plan Section 13 (2026-11-19, P4)
+    fit = npmle.fit(lo, hi, tl, th, max_iter=NPMLE_MAX_ITER, method="squarem")
     q05, q95 = stats.norm.ppf([0.05, 0.95], NPMLE_MU, NPMLE_SD)
     grid = np.arange(math.ceil(q05), math.floor(q95) + 1)
     est = np.array([np.mean(fit.cdf_bounds(t)) for t in grid])
@@ -177,6 +222,47 @@ def npmle_check(scenario: str, seed: int = SEED) -> dict:
     sup = float(np.max(np.abs(est - true)))
     return {"sup_abs_err": sup, "converged": fit.converged, "n_iter": fit.n_iter,
             "median_hat": fit.quantile(0.5), "pass": sup <= NPMLE_MAX_SUP and fit.converged}
+
+
+P1_MARGIN = 0.10  # plan Section 13 P1 (a); post hoc, see module docstring
+P1B_SNR, P1B_SHARE = 3.0, 0.90  # plan Section 13 P1 (b)
+P4_SEEDS = 20
+P4_SCENARIOS = ("interval", "right_censored", "right_truncated", "registry_mix")
+P4_RATIO = 0.6
+P4_ABS_FLOOR = 0.005
+
+
+def _p4_job(job) -> tuple[float, np.ndarray, bool]:
+    scenario, n, k, seed = job
+    rng = np.random.default_rng([seed, 12, P4_SCENARIOS.index(scenario), n, k])
+    lo, hi, tl, th = npmle_sample(scenario, rng, n=n)
+    fit = npmle.fit(lo, hi, tl, th, max_iter=400_000, method="squarem")
+    q05, q95 = stats.norm.ppf([0.05, 0.95], NPMLE_MU, NPMLE_SD)
+    grid = np.arange(math.ceil(q05), math.floor(q95) + 1)
+    err = np.array([np.mean(fit.cdf_bounds(t)) for t in grid]) - stats.norm.cdf(grid, NPMLE_MU, NPMLE_SD)
+    return float(np.max(np.abs(err))), err, fit.converged
+
+
+def p4_check(scenario: str, n: int = NPMLE_N, n_seeds: int = P4_SEEDS, seed: int = SEED,
+             workers: int = 1) -> dict:
+    """P4 (a) bias rule over ``n_seeds`` seeds at sample size ``n``; also the mean sup error for P4 (b)."""
+    jobs = [(scenario, n, k, seed) for k in range(n_seeds)]
+    if workers > 1:
+        from concurrent.futures import ProcessPoolExecutor
+
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            res = list(ex.map(_p4_job, jobs))
+    else:
+        res = [_p4_job(j) for j in jobs]
+    sups = np.array([r[0] for r in res])
+    errs = np.vstack([r[1] for r in res])
+    mean = errs.mean(axis=0)
+    se = errs.std(axis=0, ddof=1) / math.sqrt(n_seeds)
+    fail = np.abs(mean) > np.maximum(3 * se, P4_ABS_FLOOR)
+    worst = int(np.argmax(np.abs(mean / se)))
+    return {"n_failing": int(fail.sum()), "max_abs_bias_over_se": float(np.max(np.abs(mean / se))),
+            "bias_at_worst": float(mean[worst]), "se_at_worst": float(se[worst]),
+            "sup_mean": float(sups.mean()), "n_converged": int(sum(r[2] for r in res)), "n_seeds": n_seeds}
 
 
 # ------------------------------------------------------------------ exact identities
@@ -308,15 +394,42 @@ def run_all(seed: int = SEED) -> pd.DataFrame:
             add(k, "MAP-EM", "hmm", v, ">= -1e-6", v >= -1e-6, note="log posterior must not decrease")
         else:
             add(k, "fit on 30 labelled + 30 unlabelled", "hmm", v, "== 0", v == 0.0)
-    for sc in ("interval", "right_censored", "right_truncated", "combined"):
+    for sc in ("interval", "right_censored", "right_truncated", "registry_mix", "combined"):
         r = npmle_check(sc, seed)
+        extra = ("; stress design with a weakly identified upper tail, expected to fail "
+                 "(simulation_diagnosis.md Section 6)") if sc == "combined" else ""
         add("npmle_sup_abs_cdf_error", sc, "npmle", round(r["sup_abs_err"], 4), f"<= {NPMLE_MAX_SUP}",
             r["pass"], NPMLE_N, note=f"true N({NPMLE_MU}, {NPMLE_SD}^2); converged {r['converged']} "
-            f"in {r['n_iter']} iterations; median_hat {r['median_hat']}; threshold set by this task")
-    errs = [npmle_check("combined", seed=k)["sup_abs_err"] for k in range(5)]
-    add("npmle_sup_abs_cdf_error_seeds_0_to_4", "combined", "npmle", round(max(errs), 4), "", True,
-        NPMLE_N, note="descriptive, added after the registered-seed combined row failed: range "
-        f"{min(errs):.4f} to {max(errs):.4f} over seeds 0 to 4; not a pass criterion")
+            f"in {r['n_iter']} map evaluations (SQUAREM); median_hat {r['median_hat']}; threshold set by this "
+            f"task{extra}")
+    # Registered criteria P1 and P4 (plan Section 13, 2026-11-19); review phase-4-prep m2.
+    from bo.timeline import review_checks as rc  # lazy: review_checks imports this module
+
+    for gaps in GAP_SCENARIOS:
+        r = rc.p1_paired(gaps, "registered", 2.0, seed)
+        add("p1a_hmm_minus_bayes_median_joint_share", gaps, "hmm_marginal", round(r["share_hmm"], 4),
+            f">= bayes {r['share_bayes_median']:.4f} - {P1_MARGIN}",
+            r["share_hmm"] >= r["share_bayes_median"] - P1_MARGIN - 1e-12, r["n_test"],
+            round(r["gap_ci95_lo"], 4), round(r["gap_ci95_hi"], 4),
+            f"registered P1 (a), margin chosen after the gaps were seen; gap {r['gap_bayes_minus_hmm']:.3f} "
+            f"(paired SE {r['gap_paired_se']:.3f}, interval is for the gap); stricter companion in "
+            "review_p1_paired.csv")
+    r = rc.p1_paired("none", "registered", P1B_SNR, seed)
+    add("p1b_recovery_S_and_E_within_1_month", "none, SNR 3", "hmm_marginal", round(r["share_hmm"], 4),
+        f">= {P1B_SHARE}", r["share_hmm"] >= P1B_SHARE, r["n_test"], round(r["share_hmm_cp95_lo"], 4),
+        round(r["share_hmm_cp95_hi"], 4), "registered P1 (b); Clopper-Pearson interval")
+    for sc in P4_SCENARIOS:
+        a = p4_check(sc, NPMLE_N, seed=seed, workers=6)
+        b = p4_check(sc, 4 * NPMLE_N, seed=seed, workers=6)
+        add("p4a_grid_points_with_bias_beyond_max_3se_0.005", sc, "npmle", a["n_failing"], "== 0",
+            a["n_failing"] == 0, NPMLE_N,
+            note=f"{P4_SEEDS} seeds; max |bias/SE| {a['max_abs_bias_over_se']:.2f}; worst bias "
+                 f"{a['bias_at_worst']:.4f} (SE {a['se_at_worst']:.4f}); converged {a['n_converged']}")
+        ratio = b["sup_mean"] / a["sup_mean"]
+        add("p4b_mean_sup_error_ratio_4n_over_n", sc, "npmle", round(ratio, 4), f"<= {P4_RATIO}",
+            ratio <= P4_RATIO, f"{NPMLE_N} and {4 * NPMLE_N}",
+            note=f"{P4_SEEDS} seeds each; mean sup {a['sup_mean']:.4f} and {b['sup_mean']:.4f}; converged "
+                 f"{a['n_converged']} and {b['n_converged']}")
     df = pd.DataFrame(rows)
     df["seed"] = seed
     df["quantity_type"] = "simulation diagnostic (synthetic data)"

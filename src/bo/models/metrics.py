@@ -15,20 +15,18 @@ import pandas as pd
 from bo import paths
 
 from . import design
-from .bootstrap import block_bootstrap
+from .bootstrap import BootResult
 
 
 def _counts(df: pd.DataFrame, y: str = "truth", det: str = "detected") -> tuple[int, int, int, int]:
     t = df[y].astype(bool).to_numpy()
     d = df[det].astype(bool).to_numpy()
     if "dop_contradicted" in df:
-        # KICKOFF 6.0: a Track A detection the DOP contradicts is an error, never a true positive.
-        c = df["dop_contradicted"].fillna(False).astype(bool).to_numpy()
-        tp = int((d & t & ~c).sum())
-        fp = int((d & (~t | c)).sum())
-        fn = int((t & (~d | c)).sum())
-    else:
-        tp, fp, fn = int((d & t).sum()), int((d & ~t).sum()), int((~d & t).sum())
+        # KICKOFF 6.0 (assumption M9): the DOP contradiction overrides the truth of the target, so a contradicted
+        # detection is one false positive (never a true positive, and not also a false negative), the same rule as
+        # `floor._one`. A contradicted target that was not detected is a true negative.
+        t = t & ~df["dop_contradicted"].fillna(False).astype(bool).to_numpy()
+    tp, fp, fn = int((d & t).sum()), int((d & ~t).sum()), int((~d & t).sum())
     tn = len(df) - int((d | t).sum())
     return tp, fp, fn, tn
 
@@ -51,6 +49,43 @@ def f1(df: pd.DataFrame) -> float:
 METRICS = {"precision": precision, "recall": recall, "f1": f1}
 
 
+def _count_metric(name: str, tp, fp, fn):
+    with np.errstate(invalid="ignore", divide="ignore"):
+        if name == "precision":
+            return np.where(tp + fp > 0, tp / (tp + fp), np.nan)
+        if name == "recall":
+            return np.where(tp + fn > 0, tp / (tp + fn), np.nan)
+        return np.where(tp + fp + fn > 0, 2 * tp / (2 * tp + fp + fn), np.nan)
+
+
+def count_bootstrap(df: pd.DataFrame, block_col: str = "block_id", n_boot: int = design.N_BOOT,
+                    level: float = 0.95, seed: int = paths.SEED, min_n: int = design.MIN_N_INTERVAL
+                    ) -> dict[str, BootResult]:
+    """`block_bootstrap` of precision, recall and F1 in one pass over per-block counts. Same draws, same dropping
+    of undefined replicates and same percentile interval as `block_bootstrap` (tested equal), much faster."""
+    from .bootstrap import BootResult, block_indices, replicate_draws
+
+    tp, fp, fn, _ = _counts(df)
+    est = {k: float(_count_metric(k, np.array(tp), np.array(fp), np.array(fn))) for k in METRICS}
+    if df[block_col].isna().any():
+        raise ValueError("rows without a block")
+    groups = block_indices(df[block_col])
+    nb = len(groups)
+    if len(df) < min_n or nb < 2:
+        return {k: BootResult(v, float("nan"), float("nan"), level, len(df), nb, 0, 0) for k, v in est.items()}
+    per = np.array([_counts(df.iloc[g]) for g in groups], dtype=float)  # (blocks, 4)
+    draws = replicate_draws(nb, n_boot, seed)
+    sums = per[draws].sum(axis=1)  # (n_boot, 4)
+    a = (1.0 - level) / 2.0
+    out = {}
+    for k in METRICS:
+        v = _count_metric(k, sums[:, 0], sums[:, 1], sums[:, 2])
+        v = v[np.isfinite(v)]
+        lo, hi = (np.quantile(v, [a, 1.0 - a]) if len(v) else (np.nan, np.nan))
+        out[k] = BootResult(est[k], float(lo), float(hi), level, len(df), nb, n_boot, len(v))
+    return out
+
+
 def prf_table(df: pd.DataFrame, by: Sequence[str] = (), n_boot: int = design.N_BOOT, level: float = 0.95,
               seed: int = paths.SEED, block_col: str = "block_id") -> pd.DataFrame:
     """One row per stratum and metric: estimate, block-bootstrap interval, counts. `df` has one row per evaluated
@@ -61,8 +96,9 @@ def prf_table(df: pd.DataFrame, by: Sequence[str] = (), n_boot: int = design.N_B
     for key, g in groups:
         key = key if isinstance(key, tuple) else (key,)
         tp, fp, fn, tn = _counts(g)
-        for name, fn_ in METRICS.items():
-            r = block_bootstrap(g, fn_, block_col, n_boot, level, seed)
+        boots = count_bootstrap(g, block_col, n_boot, level, seed)
+        for name in METRICS:
+            r = boots[name]
             rows.append({**dict(zip(by, key, strict=True)), "metric": name, "estimate": r.estimate, "lo": r.lo,
                          "hi": r.hi, "level": level, "n": r.n_units, "n_pos": tp + fn, "n_neg": fp + tn,
                          "tp": tp, "fp": fp, "fn": fn, "tn": tn, "n_blocks": r.n_blocks,

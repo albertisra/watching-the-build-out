@@ -50,6 +50,17 @@ def load_view(path: Path | None = None) -> pd.DataFrame:
     return validate_queue(pd.read_parquet(path or (paths.REPO_ROOT / load_config()["queue"]["view_file"])))
 
 
+def restrict_to_fold(q: pd.DataFrame, splits: pd.DataFrame, fold: int) -> pd.DataFrame:
+    """Rows of the queue view whose item lies in `fold` of the split table (`bo.models.splits.load_splits`).
+    Row order is kept. The fold number is used for the selection only and is not a column of the result.
+    Items missing from the split table are dropped; an empty result raises."""
+    keep = set(splits.loc[splits["fold"] == fold, "queue_id"])
+    out = q[q["queue_id"].isin(keep)].reset_index(drop=True)
+    if out.empty:
+        raise ValueError(f"no queue item lies in fold {fold}")
+    return out
+
+
 def order_queue(q: pd.DataFrame, seed: int = paths.SEED) -> pd.DataFrame:
     """Reproducible order: rows sorted by queue_id, then a seeded permutation. The result does not
     depend on the input row order. Strata are mixed so that runs reveal nothing about the class."""

@@ -179,12 +179,36 @@ def empty_frame(t: int, text: str = "no data") -> Image.Image:
     return im
 
 
-def _tile(arr: np.ndarray | None, i: int, ok: bool, t: int, gray: bool = False, text="no data") -> Image.Image:
+ZOOM_PX = 20  # central 20 px = 200 m at 10 m resolution (zoom views)
+CROSS_COLOUR = (255, 0, 255)
+
+
+def crosshair(im: Image.Image, arm: int | None = None, gap: int | None = None) -> Image.Image:
+    """Four short ticks around the tile centre; the centre itself stays visible. Display aid only."""
+    t = im.width
+    arm = arm if arm is not None else max(4, t // 12)
+    gap = gap if gap is not None else max(2, t // 25)
+    c = t // 2
+    d = ImageDraw.Draw(im)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        d.line([(c + dx * gap, c + dy * gap), (c + dx * (gap + arm), c + dy * (gap + arm))], fill=CROSS_COLOUR, width=1)
+    return im
+
+
+def _tile(arr: np.ndarray | None, i: int, ok: bool, t: int, gray: bool = False, text="no data",
+          crop: int | None = None, cross: bool = True) -> Image.Image:
+    """One month tile. `crop` keeps the central crop x crop pixels (zoom view). The centre crosshair is drawn on
+    data and no-data tiles alike."""
     if arr is None or not ok:
-        return empty_frame(t, text)
-    a = arr[i]
-    im = Image.fromarray(a, "L" if gray else "RGB").convert("RGB")
-    return im.resize((t, t), Image.NEAREST)
+        im = empty_frame(t, text)
+    else:
+        a = arr[i]
+        if crop:
+            s = a.shape[0]
+            lo = (s - crop) // 2
+            a = a[lo:lo + crop, lo:lo + crop]
+        im = Image.fromarray(a, "L" if gray else "RGB").convert("RGB").resize((t, t), Image.NEAREST)
+    return crosshair(im) if cross else im
 
 
 def add_scale_bar(im: Image.Image, chip_px: int, res_m: float, metres: float = 640.0) -> Image.Image:
@@ -261,6 +285,13 @@ def render_large(p: Prepared, key: str, i: int, size: int = 320) -> Image.Image:
     return add_scale_bar(im, p.size, p.res)
 
 
+def render_zoom(p: Prepared, key: str, i: int, size: int = 320) -> Image.Image:
+    """Central 200 m of an S2 view at the cursor month, same data as the large view, with the crosshair."""
+    ok = p.s2_ok[i]
+    im = _tile(getattr(p, key), i, ok, size, crop=ZOOM_PX)
+    return add_scale_bar(im, ZOOM_PX, p.res, metres=ZOOM_PX * p.res / 2)
+
+
 def s1_plot(p: Prepared, cursor: int):
     """Monthly centre and ring means (dB) for VV and VH with a cursor line. Gaps stay gaps."""
     import matplotlib
@@ -316,6 +347,8 @@ def dop_for_site(queue_id: str, bundesland: str | None, size: int = 420
         row["attribution"] = sc.get("attribution", "")
     import rasterio
 
+    if not dop_usable(queue_id):
+        return None, dop_view(row)  # blank chip: nothing to show, no pass 2
     with rasterio.open(tif) as r:
         arr = r.read([1, 2, 3], out_shape=(3, size, size))
     im = Image.fromarray(np.moveaxis(arr, 0, -1).astype(np.uint8))
@@ -333,7 +366,50 @@ def dop_status(queue_id: str, bundesland: str | None) -> str:
     if queue_id not in idx.index:
         return "none"
     row = idx.loc[queue_id]
-    return "chip" if row.get("chip_ok") and (paths.REPO_ROOT / str(row["chip_path"])).exists() else "none"
+    ok = row.get("chip_ok") and (paths.REPO_ROOT / str(row["chip_path"])).exists()
+    return "chip" if ok and dop_usable(queue_id) else "none"  # an unusable (blank) chip counts as no chip
+
+
+DOP_NODATA_LEVEL = 250   # a pixel with every channel at or above this is white (source returned no image)
+DOP_BLACK_LEVEL = 5      # ... or at or below this is black
+DOP_MIN_VALID_SHARE = 0.5
+DOP_MIN_STD = 8.0        # grey-level standard deviation of the valid pixels (8-bit)
+_USABLE: dict[str, bool] = {}
+
+
+def chip_usable(arr: np.ndarray) -> bool:
+    """`arr` is (bands >= 3, y, x) uint8 from a DOP chip. Usable if at least DOP_MIN_VALID_SHARE of the pixels are
+    neither pure white nor pure black (the source's no-data fills) and the grey-level spread of those pixels is at
+    least DOP_MIN_STD. Judged from the chip data, never from a rendered PNG."""
+    a = np.asarray(arr[:3]).astype(np.float32)
+    white = (a >= DOP_NODATA_LEVEL).all(axis=0)
+    black = (a <= DOP_BLACK_LEVEL).all(axis=0)
+    valid = ~(white | black)
+    if valid.mean() < DOP_MIN_VALID_SHARE:
+        return False
+    return float(a.mean(axis=0)[valid].std()) >= DOP_MIN_STD
+
+
+def dop_usable(queue_id: str) -> bool:
+    """True if the item has a DOP chip on disk whose pixels are usable (`chip_usable`). Shared by the app (pass 2 is
+    offered only then), the panel exporter and the models gate. Restricted states are decided by `dop_status`."""
+    if queue_id in _USABLE:
+        return _USABLE[queue_id]
+    idx = _dop_index()
+    ok = False
+    if queue_id in idx.index:
+        row = idx.loc[queue_id]
+        tif = paths.REPO_ROOT / str(row["chip_path"])
+        if row.get("chip_ok") and tif.exists():
+            import rasterio
+
+            try:
+                with rasterio.open(tif) as r:
+                    ok = chip_usable(r.read([1, 2, 3], out_shape=(3, 400, 400)))
+            except rasterio.errors.RasterioIOError:
+                ok = False  # unreadable chip
+    _USABLE[queue_id] = ok
+    return ok
 
 
 _DOP_INDEX: pd.DataFrame | None = None

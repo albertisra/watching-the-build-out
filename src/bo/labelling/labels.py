@@ -25,6 +25,7 @@ from .schema import (
     CONTENT_COLUMNS,
     EVENT_COLUMNS,
     LABEL_COLUMNS,
+    LABEL_SOURCES,
     REVEAL_COLUMNS,
     SCHEMA_VERSION,
     event_confidences,
@@ -54,6 +55,12 @@ def _now() -> str:
 def _append(path: Path, columns: list[str], row: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     new = not path.exists() or path.stat().st_size == 0
+    if not new:
+        with open(path, encoding="utf-8", newline="") as fh:
+            header = next(csv.reader(fh), [])
+        if header != columns:
+            raise ValueError(f"{path.name} has the header of an older schema; rows are never rewritten, so start a "
+                             "new store directory or migrate the file by an explicit, reviewed step")
     with open(path, "a", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=columns, extrasaction="raise", lineterminator="\n")
         if new:
@@ -97,12 +104,28 @@ def _check_unlocked(queue_id: str, labeller_id: str, directory: Path | None) -> 
         raise LockedError("registry facts were revealed for this item; its labels are locked")
 
 
+def _check_source(label_source: str) -> None:
+    if label_source not in LABEL_SOURCES:
+        raise ValueError(f"label_source must be one of {LABEL_SOURCES}, got {label_source!r}")
+
+
+def _check_labeller_source(labeller_id: str, label_source: str, directory: Path | None) -> None:
+    """One labeller ID belongs to one source: a model ID never appears next to author rows or the reverse."""
+    df = read_all_rows(directory)
+    other = set(df.loc[(df["labeller_id"] == labeller_id) & (df["record_type"] != "void"), "label_source"]) - {label_source}
+    if other:
+        raise ValueError(f"labeller {labeller_id!r} already has rows with label_source {sorted(other)}; "
+                         f"it cannot write {label_source!r} rows")
+
+
 def append_label(*, queue_id, labeller_id, site_class, confidence, events=None, colocated="none", note="",
                  stratum="", is_relabel=False, chip_stores="", revealed_before=False,
                  registry_date_exposed=False, coord_coarse=False, directory: Path | None = None,
-                 now: str | None = None) -> str:
+                 now: str | None = None, label_source: str = "author") -> str:
     """Pass 1 (Sentinel only). Returns the label_id. A second pass-1 row for the same item and labeller is
     refused unless `is_relabel` (blind consistency check); pass 1 is final."""
+    _check_source(label_source)
+    _check_labeller_source(labeller_id, label_source, directory)
     _check_unlocked(queue_id, labeller_id, directory)
     if not is_relabel:
         prior = effective_rows(read_all_rows(directory))
@@ -120,6 +143,7 @@ def append_label(*, queue_id, labeller_id, site_class, confidence, events=None, 
         "app_version": APP_VERSION, "stratum": stratum, "is_relabel": bool(is_relabel), **content,
         "chip_stores": chip_stores, "revealed_before": bool(revealed_before),
         "registry_date_exposed": bool(registry_date_exposed), "coord_coarse": bool(coord_coarse),
+        "label_source": label_source,
     })
     return label_id
 
@@ -127,9 +151,12 @@ def append_label(*, queue_id, labeller_id, site_class, confidence, events=None, 
 def append_dop_review(*, pass1_label_id, queue_id, labeller_id, site_class, confidence, dop_identity,
                       dop_footprint, events=None, colocated="none", note="", stratum="", is_relabel=False,
                       chip_stores="", registry_date_exposed=False, coord_coarse=False,
-                      directory: Path | None = None, now: str | None = None) -> str:
+                      directory: Path | None = None, now: str | None = None,
+                      label_source: str = "author") -> str:
     """Pass 2 (after the DOP chip was shown): identity and footprint confirmation plus revised answers.
     Needs an existing pass-1 row of the same item and labeller; never touches it."""
+    _check_source(label_source)
+    _check_labeller_source(labeller_id, label_source, directory)
     _check_unlocked(queue_id, labeller_id, directory)
     rows = effective_rows(read_all_rows(directory))
     if not ((rows["label_id"] == pass1_label_id) & (rows["queue_id"] == queue_id)
@@ -148,6 +175,7 @@ def append_dop_review(*, pass1_label_id, queue_id, labeller_id, site_class, conf
         "stratum": stratum, "is_relabel": bool(is_relabel), **content, "dop_identity": dop_identity,
         "dop_footprint": dop_footprint, "chip_stores": chip_stores,
         "registry_date_exposed": bool(registry_date_exposed), "coord_coarse": bool(coord_coarse),
+        "label_source": label_source,
     })
     return label_id
 
@@ -191,6 +219,7 @@ def read_all_rows(directory: Path | None = None) -> pd.DataFrame:
         df = pd.DataFrame(columns=LABEL_COLUMNS, dtype=str)
         return df.astype({c: bool for c in BOOL_COLUMNS if c in df.columns})
     df = pd.read_csv(p, dtype=str, keep_default_na=False)
+    df["label_source"] = df["label_source"].replace("", "author") if "label_source" in df else "author"  # before v4
     for c in BOOL_COLUMNS:
         df[c] = df[c].str.lower().eq("true") if c in df else False  # files written before the column existed
     return df
@@ -211,7 +240,8 @@ def effective_dop_rows(df: pd.DataFrame) -> pd.DataFrame:
     return _not_voided(df, "dop_review")
 
 
-def read_labels(directory: Path | None = None, labeller_id: str | None = None) -> pd.DataFrame:
+def read_labels(directory: Path | None = None, labeller_id: str | None = None,
+                label_source: str | None = None) -> pd.DataFrame:
     """Latest first-pass row per (item, labeller). File order decides, not the clock.
     Blind relabels are excluded before the latest row is taken, so a relabel never replaces the label;
     relabels are read for agreement through `effective_rows`."""
@@ -219,18 +249,22 @@ def read_labels(directory: Path | None = None, labeller_id: str | None = None) -
     lab = lab.loc[~lab["is_relabel"].astype(bool)]
     if labeller_id is not None:
         lab = lab[lab["labeller_id"] == labeller_id]
+    if label_source is not None:
+        _check_source(label_source)
+        lab = lab[lab["label_source"] == label_source]
     return lab.groupby(["queue_id", "labeller_id"], sort=False).tail(1).reset_index(drop=True)
 
 
-def read_two_pass(directory: Path | None = None, labeller_id: str | None = None) -> pd.DataFrame:
+def read_two_pass(directory: Path | None = None, labeller_id: str | None = None,
+                  label_source: str | None = None) -> pd.DataFrame:
     """One row per (item, labeller): `pre_dop_*` from the latest pass-1 row, `post_dop_*` from the pass-2 row
     that refers to it (empty if there is none), plus `dop_identity` and `dop_footprint`."""
     allrows = read_all_rows(directory)
-    pre = read_labels(directory, labeller_id)
+    pre = read_labels(directory, labeller_id, label_source)
     post = effective_dop_rows(allrows)
     post = post.groupby("pass1_label_id", sort=False).tail(1)
     keep = [*CONTENT_COLUMNS, "label_id", "timestamp_utc"]
-    a = pre[["queue_id", "labeller_id", "label_id", "stratum", "is_relabel", "registry_date_exposed",
+    a = pre[["queue_id", "labeller_id", "label_source", "label_id", "stratum", "is_relabel", "registry_date_exposed",
              "coord_coarse", *CONTENT_COLUMNS, "timestamp_utc"]].rename(columns={c: f"pre_dop_{c}" for c in keep})
     b = post[["pass1_label_id", "dop_identity", "dop_footprint", *keep]].rename(
         columns={c: f"post_dop_{c}" for c in keep})

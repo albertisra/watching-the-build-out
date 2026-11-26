@@ -84,6 +84,10 @@ def init_session():
         except FileNotFoundError:
             return False
 
+    if CFG["queue"].get("fold0_only", False) and qpath.exists():  # research queue only; the fold is never displayed
+        from bo.models.splits import load_splits
+
+        q = queue.restrict_to_fold(q, load_splits(), int(CFG["queue"]["split_fold"]))
     q = q[q["queue_id"].map(has_chips)]
     ss.full_queue = session_columns(q)  # only queue_id and bundesland are kept
     ss.exposed = exposure.load_exposed_ids(paths.REPO_ROOT / CFG["queue"]["exposed_ids_file"])
@@ -354,6 +358,10 @@ i = ss.cursor
 for col, (name, key) in zip(cols, (("S2 true colour", "tc"), ("S2 false colour", "fc"), ("S1 VV", "vv"), ("S1 VH", "vh"))):
     col.caption(f"{name}, {prep.months[i]}")
     col.image(chipview.render_large(prep, key, i))
+zc = st.columns(2)
+for col, (name, key) in zip(zc, (("S2 true colour, central 200 m", "tc"), ("S2 false colour, central 200 m", "fc"))):
+    col.caption(f"{name}, {prep.months[i]}")
+    col.image(chipview.render_zoom(prep, key, i))
 if ss.stage == 2:
     dop_img, dop_meta = chipview.dop_for_site(site, row.get("bundesland"))
     ss.dop_stores = f"{ss.chip_stores};dop_date_type={'none' if dop_meta is None else dop_meta['date_type']}"

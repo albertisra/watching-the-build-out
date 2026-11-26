@@ -128,3 +128,43 @@ Sources: `diag_npmle_accel.csv`, `diag_npmle_accel_summary.csv` (synthetic, same
 * SQUAREM reaches the same fixed point (log-likelihood within 1e-4 of EM, CDF bias identical to 4 decimals) with fewer map evaluations: mean ratio EM over SQUAREM 21 (right censored), 13.5 (combined, n = 2,000), 10.6 (combined, n = 8,000, EM capped) and 4.7 (right truncated) at tol 1e-9.
 * **Non-convergence does not explain the combined-case bias.** The bias at t = 6 (n = 2,000) is unchanged when every fit converges and when the tolerance is tightened to 1e-12. Four grid points still fail the P4 (a) rule at n = 2,000, and two at n = 8,000. The support construction under truncation plus censoring (Frydman 1994) and the shared-bound structure of the sampler (P5) are the remaining candidates. The issue stays open before H3.
 * At tol 1e-12 a few fits stop at max_iter: the EM residual has a floating-point floor near that level.
+
+## 6. Combined-censoring NPMLE bias resolved (2026-11-19): support bug fixed; the remaining bias belongs to the stress design, not to the planned data
+
+Sources: `diag_npmle_support.csv`, `diag_npmle_support_summary.csv`, `diag_npmle_support_oracle.csv`, `diag_npmle_parametric.csv` (`uv run python -m bo.timeline.diagnose --only npmle_support`), `simulation_checks.csv` (rerun). Every number is synthetic; no label, chip or registry file was read. Since this section was written, P1, P3, P4, P5 and P6 are accepted in plan Section 13 (2026-11-19), so the P4 (a) rule below is the registered criterion.
+
+**Candidates tested.**
+
+| Candidate | Test | Result |
+|---|---|---|
+| Sampler or likelihood construction (left, interval, right censoring and truncation) | Normal maximum likelihood under the same likelihood, 200 seeds, n = 2,000 (`diag_npmle_parametric.csv`) | No bias: largest mean CDF error 0.0010, largest abs(bias/SE) 1.16 over the 13 grid points; mean mu 2.992 (SE 0.011, true 3), mean SD 4.000 (SE 0.007, true 4). The likelihood and the clipped sampler are correct |
+| Convergence | Section 5 | Excluded there |
+| Support construction | Both supports against the all-elementary-interval oracle (a superset of every support), 10 seeds per scenario (`diag_npmle_support_oracle.csv`) | **Bug.** The old support (innermost intervals of the censoring sets only) is not the maximiser under truncation: its log-likelihood is below the oracle by up to 0.33 (`registry_mix`, n = 400), 0.84 (right truncation only, n = 400) and 1.93 (combined, n = 100). The fixed support reaches the oracle within 1e-5 in every seed |
+
+**Why the old support fails.** Inside a region where every censoring set is constant, moving mass to the right of a right truncation bound v_i leaves every censoring probability unchanged and lowers the truncation probability of observation i, so the likelihood never falls. A support whose left ends are censoring left ends only cannot place mass there. The fix (`npmle.support_intervals`, default `support="truncation_aware"`) adds the right truncation bounds as left ends and the left truncation bounds as right ends. The module docstring had attributed the old construction to Frydman (1994); that source is SECONDARY in `docs/research/bocpd.md` row 24, and the fix rests on the argument above and the oracle comparison, not on the citation. The fit also gained support reduction (intervals below 1e-12 dropped, accepted only if every dropped interval passes the stationarity check) and a matrix-vector form of the map; tests: `test_npmle_truncation_aware_support_is_the_maximiser`, `test_npmle_support_reduction_matches_full_run`, `test_npmle_support_without_truncation_is_turnbull`.
+
+**The combined stress design has a weakly identified upper tail.** Its censored values are reported as (c, v] with c ~ U(−4, 12) and are also truncated at v ~ U(0, 16). Above the largest c the data inform F only through truncation sets, and near the largest v only a handful of observations hold them.
+
+* The old support piles that tail onto the last interval above the largest c. Mass above 9 is underestimated by 0.0147, 0.0097 and 0.0076 against a true 0.0668, and the worst-point bias is 0.0153 (4.1 SE), 0.0107 (4.0 SE) and 0.0076 (5.2 SE) at n = 500, 2,000 and 8,000. The bias falls as about n^−0.25, slower than 1/√n. P4 (a) fails at every n (6, 7 and 1 grid points). This is the 0.012 bias reported in Sections 3 and 5.
+* The true NPMLE (fixed support) does not settle. Plain EM on 5 seeds at n = 2,000 converges in none, and the estimate drifts along a flat likelihood ridge. From 2,000 to 100,000 steps the log-likelihood rises by at most 0.44 (seed 4), while the error at t = 9 moves from −0.017 to −0.171 and the mass above 9 reaches 0.24 against a true 0.067. Its log-likelihood exceeds the old support's by 1.1 to 4.1.
+* SQUAREM follows the same ridge further. The registered-seed row of the rerun `simulation_checks.csv` has a sup error of 0.928 (not converged), against 0.057 for the old support. That row is an expected failure. On the same seed the right-truncation row moves from 0.0086 to 0.0173 (still at most 0.05), and over 20 seeds both supports pass P4 (a) under right truncation (above).
+* So the remaining combined-case bias is neither a code bug nor a plain finite-sample bias. The stress design identifies the upper tail only weakly, and no estimator without extra assumptions recovers it at these n.
+
+**The planned data structure is recovered.** Scenario `registry_mix` (A90) follows plan 7.3. Registry-sampled leads are truncated at v = T_x − S and are never censored. Imagery-discovered leads are not truncated and are right-censored at v. Both supports pass P4 (a) at n = 500, 2,000 and 8,000 with 0 failing grid points and abs(bias/SE) at most 2.5, in 80, 40 and 10 of 80, 40 and 10 seeds converged. They also pass P4 (b): the mean sup error falls by a factor 0.51 from n = 500 to 2,000 and 0.48 from 2,000 to 8,000 (threshold 0.6). Under right truncation alone (n = 2,000, 20 seeds) the fixed support gains 5.1 to 17.2 in log-likelihood and passes P4 (a) (worst −0.0061 at t = 6, 2.4 SE).
+
+**Proposed pre-registered handling (P7, for the orchestrator; not entered in the plan).**
+
+| # | Section | Proposed change | Reason |
+|---|---|---|---|
+| P7 | 6.4, 7.3 | (a) The NPMLE uses the truncation-aware support (a bug fix toward the plan's own estimand, no change of method). (b) The 6.4 "combined" check is the plan-matched `registry_mix` scenario under the P4 rules. The old combined design is kept as a reported stress test with an expected failure. (c) In H3 a truncation bound applies only to the lead the selection acts on (L_R, R ≤ T_x). L_C is never truncated at T_x − S, and censored observations are untruncated by construction. If an analysis ever holds observations that are both censored and truncated, F is reported only up to the largest censoring left end, and tail quantities above it are reported as bounds. (d) Before H3, `registry_mix` is rerun with the cohort's real bound distribution and discovered share (bounds and counts only, no dates of individual sites as model input) | The old combined design matches no planned estimand, and its tail is not identified at these n (this section) |
+
+## 7. Addendum 2026-11-20: P1 margin disclosure (reviews phase-4-prep M1, phase-4-prep-r2 n6 and n8)
+
+Source: `results/timeline/review_p1_paired.csv` (`uv run python -m bo.timeline.review_checks`). Every number is synthetic.
+
+* The P1 (a) margin of 0.10 was chosen **after** the paired gaps to the Bayes posterior median had been seen on the registered 200 series: 0.095, 0.050 and 0.075. It is a post hoc choice. It covers the no-gap gap with **0.005** to spare.
+* Companion P1 (c) (`review_checks.p1c_companion`, tested in `test_p1c_companion_criterion_passes_and_fails_on_the_bound`): the one-sided 95 % upper bound of the paired gap on 2,000 fresh series per scenario must be at most 0.10. The bounds are 0.042 (no gaps), 0.084 (30 % gaps) and 0.097 (winter gaps).
+* **P1 (c) passes under winter gaps with a margin of only 0.003.** A different fresh seed could fail it.
+* On the registered 200 series the same bound would fail in two scenarios: 0.135 with no gaps and 0.121 with winter gaps.
+* In every scenario the HMM is detectably worse than the Bayes rule: the lower 95 % bounds of the gap are 0.019, 0.053 and 0.065.
+* The 6.4 outcome is reported as "original criterion failed; information-limited per the Bayes comparison".

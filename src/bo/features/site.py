@@ -31,6 +31,10 @@ class FeatureConfig:
     r_in: float = spatial.RING_INNER_M
     r_out: float = spatial.RING_OUTER_M
     min_valid_frac: float = spatial.MIN_VALID_FRAC
+    # Development-only sensitivities (`bo.models.devsens`); the defaults give the primary table unchanged.
+    trail_window: int = temporal.WINDOW  # F4: trailing window of the stability features (column names keep "12")
+    trail_min_valid: int = temporal.MIN_VALID  # F4: minimum valid months for a trailing spread
+    keep_bright: bool = False  # S7: months with s2_flag_bright are kept (the other A40 flags still apply)
 
 
 def _geometry(ds: xr.Dataset) -> tuple[int, float]:
@@ -41,22 +45,22 @@ def _geometry(ds: xr.Dataset) -> tuple[int, float]:
     return n, res
 
 
-def s2_quality_mask(ds: xr.Dataset) -> np.ndarray:
-    """True for months whose Sentinel-2 composite fails a quality flag (A40)."""
+def s2_quality_mask(ds: xr.Dataset, ignore: tuple[str, ...] = ()) -> np.ndarray:
+    """True for months whose Sentinel-2 composite fails a quality flag (A40). `ignore` drops flags (S7 only)."""
     t = ds.sizes["month"]
     bad = np.zeros(t, bool)
     for v in ("s2_flag_bright", "s2_flag_cld_disagree", "s2_flag_range"):
-        if v in ds:
+        if v in ds and v not in ignore:
             bad |= np.asarray(ds[v].values, bool)
     return bad
 
 
-def s2_index_cube(ds: xr.Dataset, name: str) -> np.ndarray:
+def s2_index_cube(ds: xr.Dataset, name: str, ignore: tuple[str, ...] = ()) -> np.ndarray:
     """(T, H, W) index values with flagged months set to NaN."""
     refl = ds.s2_refl.values.astype("float64")
     bands = [str(b) for b in ds.band.values]
     cube = compute_index(name, refl, bands)
-    cube[s2_quality_mask(ds)] = np.nan
+    cube[s2_quality_mask(ds, ignore)] = np.nan
     return cube
 
 
@@ -70,22 +74,24 @@ def site_features(ds: xr.Dataset, cfg: FeatureConfig | None = None, site_id: str
     nan = np.full(t, np.nan)
     out: dict[str, np.ndarray] = {}
     mv = cfg.min_valid_frac
+    ign = ("s2_flag_bright",) if cfg.keep_bright else ()
+    tw, tmv = cfg.trail_window, cfg.trail_min_valid
 
     # ---- Sentinel-2
     if "s2_refl" in ds:
-        bad = s2_quality_mask(ds)
+        bad = s2_quality_mask(ds, ign)
         out["s2_qc_flag"] = bad.astype(float)
         cnt = ds.s2_clear_count.values.astype("float64")
         cnt_c = cnt[:, centre]
         out["s2_nobs_c"] = np.where(bad, np.nan, np.median(cnt_c, axis=1))
         valid_c = None
         for name in S2_INDICES:
-            cr = spatial.centre_ring(s2_index_cube(ds, name), centre, ring, mv)
+            cr = spatial.centre_ring(s2_index_cube(ds, name, ign), centre, ring, mv)
             out[f"s2_{name}_c"], out[f"s2_{name}_ctr"] = cr["c"], cr["ctr"]
             if name == "vnir":
                 valid_c = cr["valid_c"]
         out["s2_valid_c"] = np.where(bad, 0.0, valid_c if valid_c is not None else nan)
-        b08 = s2_index_cube(ds, "b08")
+        b08 = s2_index_cube(ds, "b08", ign)
         tex = spatial.texture_series(b08, centre, mv)
         tex_ring = spatial.texture_series(b08, ring, mv)
         out["s2_b08_tex_c"], out["s2_b08_grad_c"] = tex["tex"], tex["grad"]
@@ -113,14 +119,14 @@ def site_features(ds: xr.Dataset, cfg: FeatureConfig | None = None, site_id: str
 
     for c in ("ndvi_c", "ndvi_ctr", "ndbi_c", "ndpi_c", "r1108_c", "vnir_c", "b11_c"):
         df[f"s2_{c}_yoy"] = temporal.yoy(col(f"s2_{c}"))
-    df["s2_ndvi_c_sd12"] = temporal.trailing_std(col("s2_ndvi_c"))
-    df["s2_vnir_c_sd12"] = temporal.trailing_std(col("s2_vnir_c"))
-    df["s2_n_valid_12"] = temporal.trailing_count(col("s2_vnir_c"))
+    df["s2_ndvi_c_sd12"] = temporal.trailing_std(col("s2_ndvi_c"), tw, tmv)
+    df["s2_vnir_c_sd12"] = temporal.trailing_std(col("s2_vnir_c"), tw, tmv)
+    df["s2_n_valid_12"] = temporal.trailing_count(col("s2_vnir_c"), tw)
     for c in ("vv_c", "vh_c", "vvvh_c", "vv_ctr"):
         df[f"s1_{c}_yoy"] = temporal.yoy(col(f"s1_{c}"))
-    df["s1_vv_c_cv12"] = temporal.trailing_cv_linear_db(col("s1_vv_c"))
-    df["s1_vh_c_cv12"] = temporal.trailing_cv_linear_db(col("s1_vh_c"))
-    df["s1_n_valid_12"] = temporal.trailing_count(col("s1_vv_c"))
+    df["s1_vv_c_cv12"] = temporal.trailing_cv_linear_db(col("s1_vv_c"), tw, tmv)
+    df["s1_vh_c_cv12"] = temporal.trailing_cv_linear_db(col("s1_vh_c"), tw, tmv)
+    df["s1_n_valid_12"] = temporal.trailing_count(col("s1_vv_c"), tw)
     if "s2_refl" not in ds:
         df["s2_n_valid_12"] = np.nan
     if "s1_vv_db" not in ds:

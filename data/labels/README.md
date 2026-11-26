@@ -3,11 +3,11 @@
 Written by the labelling app (`make label`, `app/README.md`). Plain CSV, append-only: rows are never edited
 or deleted, so the files diff cleanly in git. Back up by committing `data/labels/`.
 
-## `labels.csv` (one row per decision, schema version 3)
+## `labels.csv` (one row per decision, schema version 4)
 
 | Column | Meaning |
 |---|---|
-| `label_id`, `schema_version` | 12-character random ID of the row; `3` |
+| `label_id`, `schema_version` | 12-character random ID of the row; `4` |
 | `record_type` | `label` (pass 1, Sentinel only, immutable, never voided), `dop_review` (pass 2, after the DOP chip was shown) or `void` (cancels a `dop_review` row named in `voids_label_id`) |
 | `pass_id`, `pass1_label_id` | `pre_dop` or `post_dop`; a pass-2 row names the pass-1 row it follows |
 | `queue_id`, `labeller_id`, `timestamp_utc`, `app_version` | item key (also the chip-store name), who, ISO 8601 UTC, `bo.labelling.APP_VERSION` |
@@ -20,6 +20,7 @@ or deleted, so the files diff cleanly in git. Back up by committing `data/labels
 | `start_month`, `complete_month` | derived coarse summary (earliest first works, latest completion) used by the blind-relabel agreement |
 | `confidence` | 1 (low) to 3 (high), one per item |
 | `dop_identity`, `dop_footprint` | pass 2 only: `confirms`, `contradicts`, `cannot_tell`; `matches`, `differs`, `cannot_tell` |
+| `label_source` | `author` (the author's own labels, gold standard) or `model` (a model labeller, `labeller_id` `ai_v1`; training and tuning targets only, never evaluation truth; plan 13, 2026-11-20). One labeller ID has one source. Rows written before schema 4 have no such column and read as `author` |
 | `note` | free text, single line |
 | `chip_stores` | chip store names, platform, chip code version; `dop=` is `chip`, `none` or `restricted` (use-restricted state, DOP never shown) |
 | `revealed_before` | `True` if registry facts had been revealed for the item before this row (a reveal now locks the item, so this stays `False` in practice) |
@@ -33,6 +34,13 @@ pass-1 columns alone are the Sentinel-only label set for the Track A versus Trac
 `bo.labelling.schema.phase_sequence(row, "bat" or "pv", months)` turns the events into the monthly 0 U, 1 Cl, 2 UC,
 3 Co sequence for `bo.timeline.hmm.fit_supervised` (-1 where undetermined). The consistency check pairs the first
 label with the first blind relabel (`bo.labelling.agreement.agreement`; `agreement_by_dop_exposure` splits the pairs by `relabel_after_dop_seen`).
+
+Schema 4 (2026-11-20) adds `label_source` only; the answer vocabulary is that of schema 3. An existing `labels.csv` with the
+older header is never rewritten: appending to it is refused until the file is migrated by a reviewed step (there is no label file yet).
+`read_labels` and `read_two_pass` take `labeller_id` and `label_source` filters (default: no filter, so pass both when
+a result must use author labels only). Model rows are written only by `python -m bo.labelling.model_labels write`, which keeps
+pass 1 immutable and refuses a pass 2 that precedes its pass 1. Model-versus-author agreement on the fold-0 items:
+`make model-author-agreement` -> `results/labels/model_author_agreement.csv` (needs at least 30 pairs).
 
 ## `reveals.csv`
 

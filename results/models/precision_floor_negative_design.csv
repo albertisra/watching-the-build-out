@@ -1,0 +1,13 @@
+stratum,confuser_class,role,n_queue_items,quantity_type
+hard_negative,car_park,development folds 1 to 4,8,observed (queue composition counts)
+hard_negative,car_park,test fold 0,4,observed (queue composition counts)
+hard_negative,greenhouse,development folds 1 to 4,8,observed (queue composition counts)
+hard_negative,greenhouse,test fold 0,4,observed (queue composition counts)
+hard_negative,industrial_yard,development folds 1 to 4,10,observed (queue composition counts)
+hard_negative,industrial_yard,test fold 0,2,observed (queue composition counts)
+hard_negative,quarry,development folds 1 to 4,8,observed (queue composition counts)
+hard_negative,quarry,test fold 0,4,observed (queue composition counts)
+hard_negative,warehouse_roof,development folds 1 to 4,10,observed (queue composition counts)
+hard_negative,warehouse_roof,test fold 0,2,observed (queue composition counts)
+random_negative,random,development folds 1 to 4,52,observed (queue composition counts)
+random_negative,random,test fold 0,8,observed (queue composition counts)

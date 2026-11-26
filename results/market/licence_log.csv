@@ -1,0 +1,4 @@
+source,endpoint,licence,n_responses,first_retrieved_utc,last_retrieved_utc
+energy_charts,/v2/price,CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de,9,2026-11-20T01:36:01.645730+00:00,2026-11-20T01:40:56.932871+00:00
+smard,chart_data/4169/hour,"no licence field in response; smard.de/home/datennutzung (read 2026-11-19): CC BY 4.0, Bundesnetzagentur | SMARD.de; wholesale price licensing under review (HEDWIG)",424,2026-11-20T01:41:00.183726+00:00,2026-11-20T01:49:05.871117+00:00
+smard,chart_data/4169/quarterhour,"no licence field in response; smard.de/home/datennutzung (read 2026-11-19): CC BY 4.0, Bundesnetzagentur | SMARD.de; wholesale price licensing under review (HEDWIG)",59,2026-11-20T01:49:07.002393+00:00,2026-11-20T01:50:13.842378+00:00

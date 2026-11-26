@@ -7,6 +7,12 @@ A target with fewer than k usable months cannot be detected (score -inf).
 theta_c maximises F1 over development targets from out-of-fold scores. Candidates are the distinct finite scores
 (the F1 of any other theta equals that of the next candidate above it). Ties in F1 go to the largest theta, the
 most conservative choice for a national scan (assumption M5).
+
+Precision floor (`docs/research/precision_floor.md`, assumption M10): with ``min_precision`` set, only candidates
+with precision >= min_precision and at least ``min_detections`` detections are admissible. Without a floor, F1
+maximisation on a class without signal drifts to "flag everything" (F1 of a random subset rises with its size), which
+gives recall 1 at every size. If no candidate is admissible, the result has ``valid = False`` and theta = +inf (nothing
+is detected): the cell has no operating point.
 """
 
 from __future__ import annotations
@@ -51,6 +57,11 @@ class ThresholdResult:
     recall: float
     n_pos: int
     n_neg: int
+    valid: bool = True
+    min_precision: float | None = None
+    k: int = MIN_DETECTED_MONTHS
+    plateau_lo: float = float("nan")  # smallest admissible theta with the same (maximal) F1 (assumption M5)
+    plateau_hi: float = float("nan")
 
 
 def f1_at(y: np.ndarray, score: np.ndarray, theta: float) -> tuple[float, float, float]:
@@ -65,8 +76,9 @@ def f1_at(y: np.ndarray, score: np.ndarray, theta: float) -> tuple[float, float,
     return f1, prec, rec
 
 
-def select_threshold(y: np.ndarray, score: np.ndarray) -> ThresholdResult:
-    """theta maximising F1 of ``score >= theta``; ties to the largest theta."""
+def select_threshold(y: np.ndarray, score: np.ndarray, min_precision: float | None = None,
+                     min_detections: int = 1, k: int = MIN_DETECTED_MONTHS) -> ThresholdResult:
+    """theta maximising F1 of ``score >= theta``; ties to the largest theta; optional precision floor."""
     y = np.asarray(y, dtype="float64")
     s = np.asarray(score, dtype="float64")
     keep = ~np.isnan(y)
@@ -82,7 +94,17 @@ def select_threshold(y: np.ndarray, score: np.ndarray) -> ThresholdResult:
     fp = (det & ~y[None, :]).sum(1)
     fn = y.sum() - tp
     f1 = 2 * tp / np.maximum(2 * tp + fp + fn, 1)
-    best = np.flatnonzero(f1 == f1.max()).max()
+    n_pos, n_neg = int(y.sum()), int((~y).sum())
+    if min_precision is not None:
+        ndet = tp + fp
+        ok = (ndet >= min_detections) & (tp >= min_precision * np.maximum(ndet, 1))
+        if not ok.any():
+            return ThresholdResult(theta=float("inf"), f1=float("nan"), precision=float("nan"), recall=0.0,
+                                   n_pos=n_pos, n_neg=n_neg, valid=False, min_precision=min_precision, k=k)
+        f1 = np.where(ok, f1, -1.0)
+    ties = np.flatnonzero(f1 == f1.max())
+    best = ties.max()
     theta = float(cand[best])
     f, p, r = f1_at(y, s, theta)
-    return ThresholdResult(theta=theta, f1=f, precision=p, recall=r, n_pos=int(y.sum()), n_neg=int((~y).sum()))
+    return ThresholdResult(theta=theta, f1=f, precision=p, recall=r, n_pos=n_pos, n_neg=n_neg,
+                           min_precision=min_precision, k=k, plateau_lo=float(cand[ties.min()]), plateau_hi=theta)

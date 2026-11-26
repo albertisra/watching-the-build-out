@@ -186,6 +186,7 @@ def test_mv_dop_hidden(tmp_path, monkeypatch):
 def test_dop_status_for_open_state(monkeypatch):
     idx = pd.DataFrame({"chip_ok": [True, False], "chip_path": ["README.md", "x.tif"]}, index=["A", "B"])
     monkeypatch.setattr(chipview, "_dop_index", lambda: idx)
+    monkeypatch.setattr(chipview, "dop_usable", lambda q: True)  # pixel check has its own tests
     assert chipview.dop_status("A", "Bayern") == "chip"
     assert chipview.dop_status("B", "Bayern") == "none" and chipview.dop_status("Z", "Bayern") == "none"
 
@@ -216,7 +217,7 @@ def test_event_confidence_defaults_to_item_confidence(tmp_path):
     pass1(tmp_path, confidence=2, events=events)
     r = labels.read_labels(tmp_path).iloc[0]
     assert (r.bat_clear_conf, r.bat_struct_conf, r.bat_complete_conf) == ("2", "3", "2")
-    assert r.pv_clear_conf == "" and r.confidence == "2" and r.schema_version == "3"
+    assert r.pv_clear_conf == "" and r.confidence == "2" and r.schema_version == "4"
     with pytest.raises(ValueError):
         pass1(tmp_path, queue_id="L1-2", events={**events, "bat_clear_conf": "4"})
 

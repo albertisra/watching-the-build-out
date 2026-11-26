@@ -1,0 +1,5 @@
+comparison,a,b,first_ts_utc,last_ts_utc,n_a,n_b,n_matched,n_only_a,n_only_b,tolerance_eur_mwh,n_above_tolerance,max_abs_diff,mean_abs_diff,quantity
+hourly_to_2025-09-30,energy_charts /v2/price,smard hour,2018-09-30 22:00:00+00:00,2025-09-30 21:00:00+00:00,61368,61368,61368,0,0,0.005,0,0.0,0.0,observed
+quarterhour_from_2025-10-01,energy_charts /v2/price,smard quarterhour,2025-09-30 22:00:00+00:00,2026-11-15 22:45:00+00:00,39460,39460,39460,0,0,0.005,0,0.0,0.0,observed
+hourly_from_2025-10-01,energy_charts mean of quarter-hours,smard hour,2025-09-30 22:00:00+00:00,2026-11-15 22:00:00+00:00,9865,9865,9865,0,0,0.005,0,0.005000000000052296,0.002390775468830305,observed
+smard_hour_vs_mean_of_quarterhours,smard hour,smard mean of quarter-hours,2025-09-30 22:00:00+00:00,2026-11-15 22:00:00+00:00,9865,9865,9865,0,0,0.005,0,0.005000000000052296,0.002390775468830305,observed

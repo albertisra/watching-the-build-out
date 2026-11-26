@@ -1,0 +1,7 @@
+distance_m,technology,n_sites,n_units,max_units_per_site,share_sites_colocated,n_queue_items_mapped,n_queue_items_size_changed_vs_primary,share_queue_items_colocated,quantity_type
+100.0,battery,1291,1392,10,0.34856700232378,140,9,0.14285714285714285,observed (registry)
+100.0,pv,6316,7742,37,0.07124762507916403,150,27,0.12,observed (registry)
+1000.0,battery,1175,1392,10,0.5642553191489361,140,10,0.38571428571428573,observed (registry)
+1000.0,pv,4900,7742,55,0.1346938775510204,150,38,0.26666666666666666,observed (registry)
+300.0,battery,1241,1392,10,0.48751007252215955,140,0,0.25,observed (registry)
+300.0,pv,5790,7742,37,0.10552677029360967,150,0,0.21333333333333335,observed (registry)

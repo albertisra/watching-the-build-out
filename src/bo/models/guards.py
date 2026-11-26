@@ -37,7 +37,7 @@ DENY_PATTERNS: tuple[str, ...] = ("reg_", "commission", "registr", "status", "ma
 LABEL_METADATA_COLUMNS: tuple[str, ...] = (
     "y", "state", "present", "colocated_target", "site_class", "colocated", "confidence", "onset_conf",
     "registry_date_exposed", "coord_coarse", "label_pass_used", "dop_identity", "dop_footprint", "onset", "brackets",
-    "labeller_id", "label_id", "track", *CONF_COLUMNS)
+    "labeller_id", "label_id", "track", "label_source", *CONF_COLUMNS)
 
 WINDOW_SEP = "__"
 WINDOW_STATS: tuple[str, ...] = ("mean", "max", "min")
@@ -46,6 +46,12 @@ _WINDOW_RE = re.compile(r"^(mean|max|min)(\d{1,2})$")
 
 # Track B slot (defined here to avoid an import cycle with trackb.py, which re-exports it).
 DOP_FEATURE_COLUMNS: tuple[str, ...] = ("dop_p_battery", "dop_p_pv", "dop_months_since_flight")
+
+# Inputs of the DOP classifier (`bo.models.dopclf`): pixel statistics of one DOP chip, nothing else. They feed the
+# DOP classifier only (track "DOP"); the monthly Track B detector sees the classifier output through the slot above.
+DOP_IMAGE_FEATURES: tuple[str, ...] = (
+    *[f"dopx_{k}_f{r}" for k in ("panel", "container", "pad", "veg") for r in (40, 100)],
+    "dopx_v_mean40", "dopx_s_mean40", "dopx_tex40", "dopx_area_m2")
 
 
 class LeakageError(RuntimeError):
@@ -72,7 +78,9 @@ def allowed_base_columns(track: str = "A") -> tuple[str, ...]:
         return FEATURE_COLUMNS
     if track == "B":
         return FEATURE_COLUMNS + DOP_FEATURE_COLUMNS
-    raise ValueError(f"track must be 'A' or 'B', not {track!r}")
+    if track == "DOP":
+        return DOP_IMAGE_FEATURES
+    raise ValueError(f"track must be 'A', 'B' or 'DOP', not {track!r}")
 
 
 def _timeline_guard():
@@ -106,7 +114,7 @@ def assert_model_inputs(columns: Iterable[str], track: str = "A") -> list[str]:
         base, stat, months = parse_column(c)
         if base not in allowed:
             raise CircularityError(f"{c!r} is not on the track {track} allow-list")
-        if stat is not None and (base in DOP_FEATURE_COLUMNS or not 1 <= months <= MAX_WINDOW_MONTHS):
+        if stat is not None and (base not in FEATURE_COLUMNS or not 1 <= months <= MAX_WINDOW_MONTHS):
             raise CircularityError(f"{c!r}: window statistics are allowed on Sentinel features, 1 to 12 months")
         bases.append(base)
     sentinel = sorted({b for b in bases if b in FEATURE_COLUMNS})

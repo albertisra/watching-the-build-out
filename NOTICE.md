@@ -26,6 +26,10 @@ and the figures in `figures/` are derived. The full list of sources, terms and a
 * **State orthophotos (DOP).** No orthophoto image is committed. Tables that describe DOP coverage or flight
   dates credit the state survey offices listed in `README.md`. Orthophotos of Mecklenburg-Vorpommern are
   restricted to internal use; nothing derived from them is committed.
+* **Day-ahead prices.** Energy-Charts (Fraunhofer ISE, energy-charts.info) and SMARD ("Bundesnetzagentur |
+  SMARD.de"), CC BY 4.0. Applies to `results/market/`, which holds monthly spread aggregates and cross-check
+  counts only; no price series is committed. The licensing of wholesale prices on SMARD is under review by the
+  provider and is rechecked before any publication of results.
 * **Google Earth Engine.** Used as a processing platform on the non-commercial Community tier; no Earth Engine
   imagery is re-hosted. Cloud Score+ by Google, CC BY 4.0.
 

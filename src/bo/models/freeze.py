@@ -52,11 +52,12 @@ def config_hash(config: Mapping) -> str:
 
 
 def freeze_record(components: Mapping[str, Mapping], now: str | None = None) -> dict:
-    """`components`: name -> {"config": ..., "features": [...], "hyperparameters": {...}}."""
+    """`components`: name -> {"config": ..., "features": [...], "hyperparameters": {...}, "track": "A" | "B" |
+    "DOP" (optional, default "B": the widest Sentinel-plus-slot allow-list)}."""
     comps = {}
     base: set[str] = set()
     for name, c in components.items():
-        feats = assert_model_inputs(list(c["features"]), track="B")  # every component input is allow-listed
+        feats = assert_model_inputs(list(c["features"]), track=c.get("track", "B"))  # every input is allow-listed
         base |= {parse_column(f)[0] for f in feats if parse_column(f)[0] in FEATURE_COLUMNS}
         comps[name] = {"config_hash": config_hash(c["config"]), "config": _canon(c["config"]),
                        "features": feats, "hyperparameters": _canon(c["hyperparameters"])}

@@ -4,8 +4,11 @@ file = "data/processed/labels/queue_round1.parquet"   # built by task 3.4; full 
 view_file = "data/processed/labels/queue_round1_view.parquet"  # blind view (queue_id, lat, lon, bundesland), the only queue file label_app reads
 test_file = "data/processed/labels/queue_test_dev.parquet"  # development queue from the pilot tables
 exposed_ids_file = "results/labels/registry_date_exposed_queue_ids.csv"  # signature figures that drew a registry date
-relabel_fraction = 0.10
+relabel_fraction = 0.25     # share of already labelled items returned blind (analysis plan 13, 2026-11-20)
 relabel_min_position = 10     # a blind relabel never appears among the first N items of a session
+
+fold0_only = true             # the author labels the fold-0 items only (analysis plan 13, 2026-11-20); the fold is never shown
+split_fold = 0                # fold of blocks_v1 (bo.models.splits.load_splits) offered to the author
 
 coarse_coords_file = "results/labels/queue_coarse_coordinates.csv"  # dp1/dp2 items get coord_coarse = true
 

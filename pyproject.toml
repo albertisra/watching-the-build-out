@@ -43,6 +43,7 @@ packages = ["src/bo"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["slow: long Phase 4 dry runs on the synthetic fixture; skipped by `make test`, run by `make test-all`"]
 
 [tool.ruff]
 line-length = 100

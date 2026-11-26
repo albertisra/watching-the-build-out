@@ -1,5 +1,10 @@
 # Labelling app
 
+Fold-0 mode (analysis plan 13, 2026-11-20): with `fold0_only = true` in `app/config/labelling.toml` the author sees only the
+fold-0 items (`blocks_v1`, `split_fold = 0`) plus blind relabels at `relabel_fraction = 0.25` (never among the first
+`relabel_min_position` items). The fold number and every registry field stay hidden. Start: `make label`.
+`make export-panels` writes the same blind images for a model labeller to `data/processed/label_panels/`.
+
 Quick start (the app runs offline on `127.0.0.1`, reads chips from `data/chips/`, writes `data/labels/`):
 
 1. `make label` opens the app in the browser. Enter your labeller ID in the sidebar.

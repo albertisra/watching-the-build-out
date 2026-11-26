@@ -1,8 +1,9 @@
 # Decisions pending for the author (2026-11-19)
 
-Nothing below has been applied. `docs/analysis_plan.md` is unchanged (hash in
-`results/timeline/analysis_plan_v1_sha256.txt`); accepted items go into its deviations log (Section 13)
-before any label is used for evaluation.
+The decided items below have been applied and logged in Section 13 of `docs/analysis_plan.md`; that section
+is append-only, and its row hashes are in `results/timeline/analysis_plan_deviation_hashes.csv`. The v1 hash
+in `results/timeline/analysis_plan_v1_sha256.txt` is the plan before Section 13 rows (updated 2026-11-20,
+review r2 m3).
 
 ## Decided
 
@@ -15,7 +16,35 @@ before any label is used for evaluation.
    or `figures/`. The author does not request permission from the state for now and may do so later.
    The existing guards (`bo.imagery.dop.restricted_states`, `drop_restricted`) stay in force.
 
-## Analysis-plan deviations (Section 13)
+## Decided 2026-11-19 by the orchestrator under the author's delegation
+
+The author wrote on 2026-11-19: "Just do everything that is needed. You have permission Jarvis". No label
+existed at the time of these decisions (`data/labels/` empty), so no result was seen.
+
+* **Phases 1 and 2** approved (reviewer sign-offs `docs/reviews/phase-1-2-r2.md`, `docs/reviews/phase-2-r3.md`).
+  The S2 pilot chips follow after the December Sentinel Hub reset.
+* **DOP source table gaps** accepted as documented in `docs/research/dop_sources.md`.
+* **Item 3, label mapping:** monthly y = 1 from the **struct** onset (primary); the clear onset is a
+  pre-registered sensitivity analysis; completion is a separate target. Brackets are **unknown**: months
+  inside an earliest/latest bracket are masked (interval-censored), never imputed. Track A targets come
+  only from pass 1. Track B targets come from pass 2; items without pass 2 fall back to pass 1 and are
+  flagged. Items flagged registry_date_exposed or coord_coarse are **excluded from date and lead-time
+  metrics** and kept for presence/detection metrics.
+* **Item 4:** pass 2 is the primary evaluation truth for both tracks; pass 1 is the sensitivity analysis.
+* **Item 5:** accept P1, P3, P4, P5 and P6; P2 (Erlang variant) is run as a sensitivity simulation.
+  The combined-censoring NPMLE bias must still be resolved before H3.
+* **Item 6:** precision floor and track decision table rules pre-registered in Section 13 from
+  `docs/research/precision_floor.md` (synthetic data only).
+* **P7 (NPMLE):** truncation-aware support (bug fix), plan-matched `registry_mix` combined check, H3
+  truncation rule; logged in Section 13. The NPMLE item no longer blocks; `registry_mix` is rerun with the
+  real bound distribution before H3.
+* **S6 and S8 (author decision 2026-11-20):** not run, because of the quota (Earth Engine cost would cut
+  into the Phase 5 budget; Sentinel Hub needs about four months of free quota). They are reported as "not
+  run (quota)" in the Phase 4 report (`results/imagery/devsens_inputs_estimate.csv`).
+* **Freeze file:** `make phase4` writes `results/timeline/model_freeze.json` once, including the timeline
+  components; agreed for both the detector and the timeline side.
+
+## Analysis-plan deviations (Section 13), original drafts
 
 3. **Label schema v3 mapping** (draft from the ml-engineer, fill the brackets):
    "2026-11-19, Sections 2.3/2.4/2.6: The app stores schema v3: per technology, clearing, structures and

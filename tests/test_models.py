@@ -513,3 +513,29 @@ def test_shared_timeline_guard_is_used():
     from bo.timeline import guard
 
     assert CircularityError is guard.CircularityError and freeze.FreezeError is guard.FreezeError
+
+
+def test_logged_mapping_choices_and_date_metric_exclusion(tmp_path):
+    """Plan Section 13 (2026-11-19): struct onset, unknown brackets, Track B pass 2 with pass-1 fallback,
+    registry_date_exposed and coord_coarse out of date and lead-time metrics."""
+    from bo.models.targets import (
+        PRIMARY_MAPPING,
+        SENSITIVITY_ONSET,
+        TRACK_LABEL_PASS,
+        date_metric_eligible,
+    )
+
+    assert PRIMARY_MAPPING == {"onset": "struct", "brackets": "unknown"} and SENSITIVITY_ONSET == "clear"
+    _two_pass_store(tmp_path)
+    b = primary_labels(tmp_path, track="B", **TRACK_LABEL_PASS["B"]).set_index("site_id")
+    assert b["label_pass_used"].to_dict() == {"A": "post_dop", "B": "pre_dop"}  # fallback is flagged
+    a = primary_labels(tmp_path, track="A", **TRACK_LABEL_PASS["A"])
+    assert set(a["label_pass_used"]) == {"pre_dop"}
+    t = monthly_targets(a, pd.DataFrame({"site_id": ["A", "B"], "month": pd.Timestamp("2024-06-01")}),
+                        **PRIMARY_MAPPING)
+    # A is registry_date_exposed, B is coord_coarse: both kept as targets, both out of date metrics
+    assert set(t["site_id"]) == {"A", "B"} and not date_metric_eligible(t).any()
+    ok = pd.DataFrame({"registry_date_exposed": [False, True], "coord_coarse": [False, False]})
+    assert date_metric_eligible(ok).tolist() == [True, False]
+    with pytest.raises(ValueError, match="flag columns"):
+        date_metric_eligible(ok.drop(columns="coord_coarse"))

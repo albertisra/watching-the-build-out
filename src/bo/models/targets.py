@@ -96,7 +96,8 @@ _INF = math.inf
 # ---------------------------------------------------------------------------------------------------- reading
 
 
-def _two_pass(directory: Path | None, labeller_id: str | None) -> pd.DataFrame:
+def _two_pass(directory: Path | None, labeller_id: str | None, unusable_dop: frozenset[str] = frozenset()
+              ) -> pd.DataFrame:
     """One row per (item, labeller): latest non-relabel pass-1 row plus its pass-2 row (``post_*``, NaN if none).
 
     Blind relabels are dropped before the latest row is taken, as in `labels.read_labels` (which no longer
@@ -108,14 +109,17 @@ def _two_pass(directory: Path | None, labeller_id: str | None) -> pd.DataFrame:
         pre = pre[pre["labeller_id"] == labeller_id]
     pre = pre.groupby(["queue_id", "labeller_id"], sort=False).tail(1)
     post = effective_dop_rows(allrows)
+    # a pass-2 row of an item whose DOP chip is unusable (blank) is ignored at read time, for every labeller; the
+    # store is append-only (plan Section 13, "blank DOP chips count as no DOP")
+    post = post[~post["queue_id"].astype(str).isin(unusable_dop)]
     post = post[~post["is_relabel"]].groupby("pass1_label_id", sort=False).tail(1)
     post = post.add_prefix("post_")
     return pre.merge(post, left_on="label_id", right_on="post_pass1_label_id", how="left").reset_index(drop=True)
 
 
 def primary_labels(directory: Path | None = None, labeller_id: str | None = None, key: str = "queue_id", *,
-                   track: Track, label_pass: LabelPass, missing_post_dop: MissingPostDop | None = None
-                   ) -> pd.DataFrame:
+                   track: Track, label_pass: LabelPass, missing_post_dop: MissingPostDop | None = None,
+                   unusable_dop: frozenset[str] = frozenset()) -> pd.DataFrame:
     """One label per item from one labeller and one explicit pass (see module docstring).
 
     `key` names the label column that matches the feature table's ``site_id`` (the app keys by ``queue_id``)."""
@@ -129,7 +133,7 @@ def primary_labels(directory: Path | None = None, labeller_id: str | None = None
     if label_pass == "pre_dop" and missing_post_dop is not None:
         raise ValueError("missing_post_dop applies to label_pass='post_dop' only")
 
-    lab = _two_pass(directory, labeller_id)
+    lab = _two_pass(directory, labeller_id, frozenset(map(str, unusable_dop)))
     if lab["labeller_id"].nunique() > 1:
         raise ValueError("labels from several labellers; pass labeller_id")
     if key not in lab.columns:
@@ -284,6 +288,31 @@ def monthly_targets(labels: pd.DataFrame, keys: pd.DataFrame, *, onset: Onset, b
     return pd.concat(rows, ignore_index=True)[TARGET_COLUMNS] if rows else pd.DataFrame(columns=TARGET_COLUMNS)
 
 
+# Choices logged in analysis plan Section 13 (entry of 2026-11-19, label schema v3 mapping). The mapping functions
+# keep their arguments without defaults; callers pass these explicitly.
+PRIMARY_MAPPING: dict[str, str] = {"onset": "struct", "brackets": "unknown"}
+SENSITIVITY_ONSET = "clear"
+TRACK_LABEL_PASS: dict[str, dict[str, str | None]] = {
+    "A": {"label_pass": "pre_dop", "missing_post_dop": None},
+    "B": {"label_pass": "post_dop", "missing_post_dop": "use_pre_dop"},
+}
+DATE_METRIC_EXCLUDE_FLAGS = ("registry_date_exposed", "coord_coarse")
+
+
+def date_metric_eligible(df: pd.DataFrame) -> pd.Series:
+    """True for rows that may enter date and lead-time metrics (H2, H3, durations; plan Section 13, 2026-11-19).
+
+    Rows flagged ``registry_date_exposed`` or ``coord_coarse`` are excluded; they stay in presence and detection
+    metrics. A missing flag column raises, so the rule cannot be skipped silently."""
+    missing = [c for c in DATE_METRIC_EXCLUDE_FLAGS if c not in df.columns]
+    if missing:
+        raise ValueError(f"date metrics need the flag columns {missing}")
+    bad = np.zeros(len(df), dtype=bool)
+    for c in DATE_METRIC_EXCLUDE_FLAGS:
+        bad |= df[c].eq(True).to_numpy()
+    return pd.Series(~bad, index=df.index, name="date_metric_eligible")
+
+
 def site_truth(targets: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> pd.DataFrame:
     """Plan 2.4 at site level for the window [start, end]: positive (1) if y = 1 in at least one month, negative
     (0) if every month in the window is 0, unknown (NaN) otherwise or if the window holds no labelled month."""
@@ -300,5 +329,6 @@ def site_truth(targets: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) ->
     return out
 
 
-__all__ = ["BRACKETS", "ONSETS", "TARGET_COLUMNS", "TRACK_PASSES", "monthly_targets", "onset_confidence",
+__all__ = ["BRACKETS", "DATE_METRIC_EXCLUDE_FLAGS", "ONSETS", "PRIMARY_MAPPING", "SENSITIVITY_ONSET", "TARGET_COLUMNS",
+           "TRACK_LABEL_PASS", "TRACK_PASSES", "date_metric_eligible", "monthly_targets", "onset_confidence",
            "primary_labels", "site_truth"]

@@ -1,4 +1,4 @@
-"""Label schema (version 3) and value vocabularies. Documented in data/labels/README.md.
+"""Label schema (version 4; the answer vocabulary is that of version 3) and value vocabularies. Documented in data/labels/README.md.
 
 Per technology (battery `bat`, PV `pv`) three events are recorded, following analysis plan 2.3 and 2.6:
   clear     first month with visible clearing, earthworks or ground works (`start_label`)
@@ -15,6 +15,9 @@ labeller does not set it, it takes the item confidence at save time, so every ac
 The label row also carries `coord_coarse` (registry coordinate rounded to 1 or 2 decimals, never displayed) so
 that evaluation can exclude those items.
 
+Version 4 adds `label_source` (`author` or `model`) to the row. The answer vocabulary is unchanged from version 3.
+Rows without the column (files written before version 4) read as `author`.
+
 Two passes: the pass-1 row (record_type `label`) holds Sentinel-only answers and is never voided. The pass-2
 row (record_type `dop_review`) holds the answers after the DOP chip was shown plus identity and footprint
 confirmation. `labels.read_two_pass` returns them side by side as `pre_dop_*` and `post_dop_*`.
@@ -25,7 +28,8 @@ from __future__ import annotations
 import itertools
 import re
 
-SCHEMA_VERSION = "3"
+SCHEMA_VERSION = "4"
+LABEL_SOURCES = ("author", "model")
 CLASSES = ("battery", "PV", "battery+PV", "other", "none", "unsure")
 CLASS_KEYS = {"b": "battery", "p": "PV", "c": "battery+PV", "o": "other", "n": "none", "u": "unsure"}
 POSITIVE_CLASSES = ("battery", "PV", "battery+PV")
@@ -55,7 +59,7 @@ LABEL_COLUMNS = [
     "label_id", "record_type", "schema_version", "pass_id", "pass1_label_id", "queue_id", "labeller_id",
     "timestamp_utc", "app_version", "stratum", "is_relabel", "relabel_after_dop_seen", *CONTENT_COLUMNS, "coord_coarse",
     "dop_identity", "dop_footprint", "chip_stores", "revealed_before", "registry_date_exposed",
-    "voids_label_id",
+    "voids_label_id", "label_source",
 ]
 REVEAL_COLUMNS = ["queue_id", "labeller_id", "timestamp_utc", "app_version"]
 

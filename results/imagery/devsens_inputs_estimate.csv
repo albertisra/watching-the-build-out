@@ -1,0 +1,7 @@
+input,sensitivity,sites,years,eecu_s_per_site_year_batch,eecu_h_batch_x1,eecu_h_logged_convention_x3,note
+S2 composites with alt clear rule and 3 Cloud Score+ thresholds (one pass minimum),S6,328,10,16.285,14.84,44.51,lower bound: one pass; four variants in one request cost more; derived from results/imagery/ee_cost_estimate.csv
+S2 two-month composites (median of pooled pixels; not derivable from monthly medians),S8,328,10,16.285,14.84,44.51,separate pass
+S1 second relative orbit as separate series (A42 window),S18,328,12,3.0,3.28,9.84,also needs a catalogue query for a second orbit that covers each chip
+TOTAL,S6+S8+S18,328,,,32.96,98.86,limit 15 EECU-h; 50 EECU-h must stay free; used so far 69.94 (logged convention)
+ALTERNATIVE Sentinel Hub (derived, lower bound),S6,328,10,,,,"one S2 pass 19,673 PU and 3,280 requests (59.98 PU per site from sentinelhub_cost_estimate.csv scenario A, 8997 PU / 150 sites); extra output bands for several variants raise it; cap 10,000 PU and 10,000 requests per month, resets 2026-12-01 (sentinelhub_cost_estimate_note.md)"
+ALTERNATIVE Sentinel Hub (derived, lower bound),S8,328,10,,,,"one S2 pass 19,673 PU and 3,280 requests; S6 + S8 together at least 39,347 PU, so at least 4 monthly caps (7 at the 60 percent safe share of 6,000 PU)"
