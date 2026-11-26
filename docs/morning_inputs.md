@@ -29,5 +29,5 @@ labels are used only to measure agreement with yours.
 
 * **`CLAUDE.md`:** change "make test" to "make test-all" before phase reports?
 * **SMARD price licence:** under legal review. Recheck before publication.
-* **GitHub:** say "push" and I commit and push after a fresh publication audit. Nothing since the first push has
-  been published.
+* **GitHub:** pushed on 2026-11-26 (commit aa3f0e5) after a publication audit. The next push again needs
+  your "push" and a fresh audit.

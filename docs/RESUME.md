@@ -58,7 +58,7 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
 
 * Confirm or reverse P1/P4, the label mapping, Phases 1 and 2.
 * `CLAUDE.md`: "make test" to "make test-all" before phase reports?
-* Push to GitHub (only on "push", after a fresh publication audit). Nothing published since commit ab256ae.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit aa3f0e5 on 2026-11-26, after a publication audit; `HANDOVER.md` added for anyone continuing the work.
 
 ## Parked idea: project website
 
