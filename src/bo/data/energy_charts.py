@@ -11,7 +11,12 @@ Day inputs (``YYYY-MM-DD``) are interpreted in Europe/Berlin, so a year chunk ru
 midnight to local midnight.
 
 Licences: price data for DE-LU "CC BY 4.0 ... from Bundesnetzagentur | SMARD.de"; production
-"CC BY 4.0 ..., attribution: energy-charts.info". Both are stored per response.
+"CC BY 4.0 ..., attribution: energy-charts.info". Both are stored per response, and a response
+whose licence field differs from the registered string stops the fetch (``assert_licence``).
+
+``/v2/public_power`` serves 15-minute public net production for the whole sample (verified on
+the chunks of 2018-10, 2025-10 and 2026-11); the series set changes over time (nuclear ends in
+2023), so only the required series are checked, never the full list.
 """
 
 from __future__ import annotations
@@ -22,7 +27,14 @@ from pathlib import Path
 import pandas as pd
 
 from bo.data.market_raw import PoliteSession, fetch_cached, read_meta
-from bo.market.config import BZN, EC_BASE, RAW_EC
+from bo.market.config import (
+    BZN,
+    EC_BASE,
+    EC_PRICE_LICENCE,
+    EC_PRODUCTION_LICENCE,
+    PRODUCTION_INTERVAL_MIN,
+    RAW_EC,
+)
 
 PRICE_SERIES = "day_ahead_price"
 
@@ -62,6 +74,7 @@ def fetch_prices(first: pd.Timestamp, last: pd.Timestamp, session: PoliteSession
         p = price_path(a, b, bzn)
         fetch_cached(session, p, f"{EC_BASE}/v2/price", {"bzn": bzn, "start": a, "end": b},
                      licence_key="license")
+        assert_licence(p, EC_PRICE_LICENCE)
         paths.append(p)
     return paths
 
@@ -75,12 +88,23 @@ def fetch_production(first: pd.Timestamp, last: pd.Timestamp,
         p = production_path(a, b, country)
         fetch_cached(session, p, f"{EC_BASE}/v2/public_power",
                      {"country": country, "start": a, "end": b}, licence_key="license")
+        assert_licence(p, EC_PRODUCTION_LICENCE)
         paths.append(p)
     return paths
 
 
 class EnvelopeError(ValueError):
     pass
+
+
+def assert_licence(path: Path, expected: str) -> None:
+    """Stop if a cached response carries a licence field other than the registered one
+    (docs/data_sources.md; MK14). Never use the data and never silently re-register."""
+    lic = read_meta(path).get("licence")
+    if lic != expected:
+        raise EnvelopeError(
+            f"{path.name}: licence field {lic!r} differs from the registered {expected!r}; "
+            "stop and report (docs/data_sources.md, rule 6)")
 
 
 def parse_envelope(body: bytes | str | dict, endpoint: str) -> tuple[pd.DataFrame, dict]:
@@ -135,12 +159,26 @@ def parse_production(body: bytes | str | dict) -> pd.DataFrame:
     vals, h = parse_envelope(body, "public_power")
     if h.get("unit") != "MW":
         raise EnvelopeError(f"unexpected production unit {h.get('unit')!r}")
+    if h.get("interval_minutes") not in (None, PRODUCTION_INTERVAL_MIN):
+        raise EnvelopeError(f"unexpected interval_minutes {h.get('interval_minutes')!r}")
     missing = [c for c in PRODUCTION_KEEP if c not in vals.columns]
     if missing:
         raise EnvelopeError(f"production series missing: {missing}")
     out = vals[list(PRODUCTION_KEEP)].reset_index()
     out["license"] = h["license"]
     return out
+
+
+def load_production(paths: list[Path]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Concatenate cached production chunks. Returns (production, licence log by response)."""
+    frames, log = [], []
+    for p in paths:
+        frames.append(parse_production(p.read_bytes()))
+        m = read_meta(p)
+        log.append({"source": "energy_charts", "endpoint": "/v2/public_power", "file": p.name,
+                    "retrieved_utc": m["retrieved_utc"], "licence": m.get("licence")})
+    df = pd.concat(frames, ignore_index=True).sort_values("ts_utc", kind="stable")
+    return df.reset_index(drop=True), pd.DataFrame(log)
 
 
 def daily_energy(prod: pd.DataFrame, tz: str = "Europe/Berlin") -> pd.DataFrame:

@@ -1,0 +1,3 @@
+technology,units,gross_mw,net_mw,usable_mwh,n_states,quantity_type,note,source,data
+battery,22,7843.3470907500405,7059.0123816750365,58.665389749383294,2,observed,registry units with status In Planung at the registry cut-off (A70 T_x); national sum over the federal states of results/registry/registry_pipeline_planned_by_state.csv; no month dimension,synthetic generation parameter,"synthetic (software test, not a result)"
+ground_pv,11,3992.313801479561,3593.0824213316046,,2,observed,registry units with status In Planung at the registry cut-off (A70 T_x); national sum over the federal states of results/registry/registry_pipeline_planned_by_state.csv; no month dimension,synthetic generation parameter,"synthetic (software test, not a result)"

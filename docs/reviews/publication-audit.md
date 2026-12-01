@@ -191,3 +191,64 @@ Not ready to publish. Blocking:
 
 Before publishing also fix PUB-M1 (LICENSE and NOTICE), PUB-M2 (figure credits), PUB-M5 (CV drafts) and decide
 PUB-m1 (`KICKOFF.md` home path).
+
+## Audit of the uncommitted changes, 2026-12-01
+
+Reviewer: red-team-reviewer, acting as publication auditor. Scope: everything uncommitted on top of the
+pushed commit aa3f0e5, that is the `git diff` of 25 tracked files plus the 46 untracked paths of the
+sessions of 2026-11-30 and 2026-12-01. Method: byte-wise comparison of every `.env` value against the
+diff and every untracked file (the script prints key names only, never values), regular-expression scans
+for tokens, coordinate pairs, site and unit ids, operator patterns, absolute paths and dash characters,
+header and content checks of every new table, text search in both new SVGs, metadata inspection of both
+new PNGs, a YAML parse of `CITATION.cff`, and reading of the modules that wrote the new tables and
+figures. I changed no other file and committed nothing.
+
+| # | Check | Verdict | Evidence |
+|---|---|---|---|
+| 1 | Secrets and credentials | PASS | `.env` is absent on this machine and ignored (`.gitignore:2`); `.env.example` values are all empty. Token, password, key and Bearer scans over the diff and all 46 untracked files: 0 hits. The only 32-plus-character hex strings are the sha256 entries of `results/timeline/analysis_plan_deviation_hashes.csv` (content hashes, not secrets). The raw cache and its `.meta.json` sidecars live under `data/raw/market/` (ignored symlink; `src/bo/data/market_raw.py:3`); no raw response or sidecar pattern appears in `results/market/`. PNG metadata is "Matplotlib version3.11.2" only; `USER_AGENT` is "bo-research-client/0.1" (`src/bo/market/config.py:27`), no personal data in it. |
+| 2 | Per-site coordinates and identifiers | PASS | Every new table holds aggregates: monthly national series (`results/market/figure_data_monthly.csv`, `figure_data_association.csv`, `controls_monthly.csv`, `association_panel_monthly.csv`), a capacity grid for the fit curve (`figure_data_association_fit.csv`), per-public-series check counts (`production_checks.csv`), regression coefficients (`association_log_capacity.csv`), federal-state and national planning rows (`results/imagery/scan_design_options_planning.csv`, 52 rows, state names and counts, the documented exception), national commitment sums (`results/registry/bnetza_commitments.csv`) and synthetic state-level aggregates (`results/scenarios/synthetic_*.csv`, 9 files). No coordinate pair in any new file or added diff line (the SVG hits are plot geometry; the CSV hits are EUR per MWh values). No site, queue or registry unit id in any new file: the L1 ids in the quota log diff are pre-existing context lines, and the three new rows of 2026-12-01 hold byte counts only (`results/imagery/quota_log.csv`). The tile-centroid file `scan_national_plan.csv` was not written (absent from the untracked list; the planner writes it only with `--write`, `src/bo/imagery/scan_plan.py`). `figures/market/*.svg` holds monthly-series text only; the PNGs come from `src/bo/market/figures.py`, whose docstring states that all plotted values are national monthly aggregates with no per-site data and no coordinates (`src/bo/market/figures.py:27`), confirmed against the three figure-data tables. `data/labels/labels.csv` is untouched and no label content appears outside it. |
+| 3 | No Mecklenburg-Vorpommern derivations | PASS | The scan planner reads the Natural Earth admin-1 boundary and the committed benchmark files only and performs no network I/O (`src/bo/imagery/scan_plan.py:1-24`); both new benchmarks are Planetary Computer Sentinel-2 runs (`results/imagery/scan_benchmark_saarland.md`, `scan_benchmark_saarland_scl.md`). The only MV mentions in the diff are the allowed state-name listing with MV excluded from the open-DOP states (`docs/research/scan_design_options.md:105`), the new Section 13 entry that states nothing in the plan table derives from MV orthophotos (`docs/analysis_plan.md`, entries of 2026-11-30), and pre-existing context lines (NOTICE.md, STATUS.md). |
+| 4 | Absolute local paths | PASS | No `/home/...`, `/Users/...` or machine-specific path in any added diff line or untracked file. The Makefile uses `$(HOME)` (`Makefile`, `setup-data` target); HANDOVER.md quotes `~/Data/Power_Grid` without a user name. The only "Maximilian" strings are the author-order decisions (`docs/STATUS.md`, `docs/morning_inputs.md`, `docs/RESUME.md`) and the author entry of `CITATION.cff`, all intentional; `smard.de/home/datennutzung` is a URL, not a path (`results/market/licence_log.csv`). |
+| 5 | Licences and attribution | FAIL (one minor gap, see below) | Covered: NOTICE.md now covers the production-derived shares of `results/market/` (NOTICE.md:29-34); `results/market/association_note.md` carries the full attribution block; both market figures draw the Energy-Charts, SMARD and MaStR credits as visible footer text (`src/bo/market/figures.py:276-277, 318-320, 382, 458`; strings in `src/bo/market/link.py:39-42`; rendered into both SVGs). Both new scan benchmarks carry "Contains modified Copernicus Sentinel data 2024" and name the Planetary Computer platform (`results/imagery/scan_benchmark_saarland.md:53`, `scan_benchmark_saarland_scl.md:57`), the same pattern as the committed Bremen benchmark. `figure_data_monthly.csv` and `figure_data_association.csv` carry registry capacity and are covered by the NOTICE MaStR bullet ("every table that carries a registry date, status or capacity"). Not covered: `results/registry/bnetza_commitments.csv`. |
+| 6 | Quantity labelling | PASS | Every new results table carries its type: `quantity_type` planning (`results/imagery/scan_design_options_planning.csv`), observed (`results/registry/bnetza_commitments.csv`, `figure_data_monthly.csv`, `figure_data_association.csv`; the `quantity` column of `controls_monthly.csv` and `production_checks.csv`), and the nine synthetic files all stamp `data` "synthetic (software test, not a result)" (for example `results/scenarios/synthetic_scenarios.csv:2`). The benchmark files label their quantities measured versus modelled in prose; `association_note.md` states the type of every input and output. Note: the two association tables use `quantity_type` "descriptive association; not causal" for the fitted coefficients (`association_log_capacity.csv:2`, `figure_data_association_fit.csv:2`), a deliberate label documented in `association_note.md` and repeated in the figure captions, with the underlying panel labelled observed; it keeps a regression statistic from being read as one of the plan Section 0 types, and the red-team review accepted it (`docs/reviews/phase-5-prep.md`, scope 4). |
+| 7 | Writing rules in published text | PASS | Zero em dashes and zero en dashes in the added lines of README.md, NOTICE.md, HANDOVER.md, the changed docs, and the new docs (`docs/research/scan_design_options.md`, `docs/reviews/phase-5-prep.md`, `CITATION.cff`). The five spaced-hyphen strings found are arithmetic minus signs inside formulas, not dash punctuation: "C - E" (`docs/assumptions.md` SC3, `docs/reviews/phase-5-prep.md:38`), "1 - P(D <= 36)", "commissioning_year - mean year" (SC5) and the share formula of MK12. No filler found in the new prose. |
+| 8 | Git hygiene | PASS | `.env` ignored (`.gitignore:2`), the four data symlinks ignored (`.gitignore:7-10`); no notebook, `.pyc` or cache file among the untracked paths. Largest new file is `results/scenarios/synthetic_stock_bands_by_state.csv` at 371 KB; the market PNGs are 170 and 200 KB, the SVGs 318 and 230 KB; nothing approaches the 5 MB mark of the first audit, and the total new content is about 1.9 MB. |
+| 9 | CITATION.cff | PASS | Parses as valid YAML, cff-version 1.2.0, type software, MIT licence. Authors are Albert Israel first and Maximilian Böck second (`CITATION.cff` authors block). No e-mail and no ORCID appear, which the file documents as deliberate until the last task before publication (comment in `CITATION.cff`; decision row of 2026-12-01 in `docs/STATUS.md`). |
+
+### Finding
+
+**PUB-U1 (minor). `results/registry/bnetza_commitments.csv` carries no licence credit and no NOTICE
+section covers it.** The table derives from the BNetzA storage connection statistics, registered as
+CC BY 4.0 with the credit "Bundesnetzagentur | SMARD.de" (`docs/data_sources.md:15`). The file holds
+only a source pointer to `docs/research/bnetza_storage_stats.md` (column `source`), and the NOTICE
+sections do not reach it: the SMARD bullet applies to `results/market/` (NOTICE.md:30) and the MaStR
+bullet scopes all of `results/registry/` under dl-de/by-2.0 (NOTICE.md:16), which is the wrong licence
+for these published statistics. The pre-existing SMARD fact rows of
+`results/registry/comparison_official_statistics.csv` have the same gap. Fix: one sentence in the
+NOTICE SMARD bullet naming both files, or the credit in the reference column of the table. It is a
+one-line change and can go into the same commit.
+
+### Summary of what would be committed
+
+71 paths: 25 modified and 46 new. By area: 9 docs (STATUS, assumptions with Parts 15 and 16,
+analysis_plan Section 13, RESUME, morning_inputs, decisions_pending, the new scan design options
+menu, the new phase-5 review with addendum), 4 root files (README.md, NOTICE.md, Makefile,
+CITATION.cff), 25 result tables and benchmark files (4 market logs updated, 8 market tables, 3
+imagery files, 1 registry table, 9 synthetic scenario tables), 4 market figures (SVG plus PNG),
+20 source modules (scenario package, scan planner and options, market controls, link and figures),
+and 9 test files. In one sentence: fresh-clone robustness (Makefile `PY` prefix, `setup-data`,
+test skip guards), the Phase 5 scenario machinery with its synthetic outputs and register entries,
+the scan planner with the two measured Saarland benchmarks and the design options menu, the executed
+Phase 6 market link on production controls with figures and observed tables, and the repository
+polish (NOTICE, README, CITATION).
+
+### Verdict
+
+**Ready to commit once the one-line attribution fix of PUB-U1 is made** (extend the NOTICE SMARD
+bullet to name `results/registry/bnetza_commitments.csv` and the SMARD rows of
+`results/registry/comparison_official_statistics.csv`, or put the credit in the table). Everything
+else is clean: no secrets, no per-site data or identifiers, no MV derivation, no local paths,
+quantities labelled, writing rules kept, hygiene fine, CITATION.cff valid and in the decided author
+order. Nothing in this changeset can publish a wrong number: the real scenario run refuses on its
+missing inputs, the planner refuses over-budget plans and wrote no centroid table, the market
+figures state the committed descriptive verdict, and every synthetic output is stamped not-a-result.

@@ -40,9 +40,14 @@ git clone https://github.com/albertisra/watching-the-build-out.git
 cd watching-the-build-out
 uv sync --frozen                     # pinned environment from uv.lock
 cp .env.example .env                 # then fill in YOUR credentials in .env; never commit it
+make setup-data                      # creates ~/Data/Power_Grid and the data/ symlinks
 make test-all                        # full test suite; should pass before you change anything
 make lint
 ```
+
+If your shell exports `PYTHONPATH` (for example from a ROS installation), the Makefile clears it for
+every stage so the pinned environment cannot import system packages. Data-dependent tests skip
+with a reason on a fresh clone and run once the stage that produces their file has run.
 
 ## 5. Data: not on GitHub
 

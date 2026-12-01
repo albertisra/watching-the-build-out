@@ -1,0 +1,6 @@
+series,first_day,last_day,n_days,n_intervals,n_days_25h,n_days_23h,value_min,value_max,quantity
+energy_charts_public_power:solar,2018-10-01,2026-11-15,2968,284932,9,8,0.0,57845.9,observed
+energy_charts_public_power:wind_onshore,2018-10-01,2026-11-15,2968,284932,9,8,41.7,47900.8,observed
+energy_charts_public_power:wind_offshore,2018-10-01,2026-11-15,2968,284932,9,8,0.0,9102.1,observed
+energy_charts_public_power:load,2018-10-01,2026-11-15,2968,284932,9,8,27932.9,81613.8,observed
+energy_charts_public_power:residual_load,2018-10-01,2026-11-15,2968,284932,9,8,-16168.3,75212.2,observed

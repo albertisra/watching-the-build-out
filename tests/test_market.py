@@ -13,13 +13,17 @@ from bo.data import energy_charts as ec
 from bo.data import smard
 from bo.data.market_checks import (
     MarketCheckError,
+    check_licences,
     check_prices,
+    check_production,
     day_length_hours,
     expected_grid,
+    production_summary,
 )
 from bo.data.market_raw import RawCacheError, read_raw, write_raw
 from bo.market import capacity_link as cl
-from bo.market import crosscheck, spreads
+from bo.market import controls as ctrl
+from bo.market import crosscheck, link, spreads
 from bo.market.config import LinkConfig, SpreadParams
 
 T = pd.Timestamp
@@ -272,12 +276,61 @@ def test_production_parse_and_daily_energy():
     data = [{"timestamp": t.tz_convert(TZ).isoformat(), "values": {c: 1000.0 for c in cols}}
             for t in g]
     env = {"schema_version": "2.0", "endpoint": "public_power", "timezone": TZ, "unit": "MW",
-           "series": [{"id": c} for c in cols], "data": data,
+           "interval_minutes": 15, "series": [{"id": c} for c in cols], "data": data,
            "license": "CC BY 4.0 (creativecommons.org/licenses/by/4.0), attribution: "
            "energy-charts.info", "deprecated": False}
     p = ec.parse_production(env)
     e = ec.daily_energy(p)
     assert len(e) == 1 and e["solar_mwh"].iloc[0] == pytest.approx(23_000.0)
+
+
+def _pp_envelope(ts, values: dict[str, float] | None = None,
+                licence: str | None = ec.EC_PRODUCTION_LICENCE):
+    cols = list(ec.PRODUCTION_KEEP)
+    v = {c: 1000.0 for c in cols}
+    v.update(values or {})
+    return {"schema_version": "2.0", "endpoint": "public_power", "timezone": TZ, "unit": "MW",
+            "interval_minutes": 15, "series": [{"id": c} for c in cols],
+            "data": [{"timestamp": t.tz_convert(TZ).isoformat(), "values": {c: float(v[c])
+                                                                           for c in cols}}
+                     for t in ts],
+            "license": licence, "deprecated": False}
+
+
+def test_production_parse_rejects_interval_and_missing_series():
+    g = expected_grid(T("2024-06-01"), 15)
+    with pytest.raises(ec.EnvelopeError, match="interval_minutes"):
+        ec.parse_production({**_pp_envelope(g), "interval_minutes": 60})
+    env = _pp_envelope(g)
+    env["series"] = [s for s in env["series"] if s["id"] != "load"]
+    with pytest.raises(ec.EnvelopeError, match="missing"):
+        ec.parse_production(env)
+
+
+def test_assert_licence_stops_on_mismatch(tmp_path):
+    good = tmp_path / "good.json"
+    write_raw(good, b"{}", {"url": "u", "licence": ec.EC_PRODUCTION_LICENCE})
+    ec.assert_licence(good, ec.EC_PRODUCTION_LICENCE)
+    bad = tmp_path / "bad.json"
+    write_raw(bad, b"{}", {"url": "u", "licence": "proprietary, no redistribution"})
+    with pytest.raises(ec.EnvelopeError, match="differs from the registered"):
+        ec.assert_licence(bad, ec.EC_PRODUCTION_LICENCE)
+    none = tmp_path / "none.json"
+    write_raw(none, b"{}", {"url": "u"})
+    with pytest.raises(ec.EnvelopeError, match="differs"):
+        ec.assert_licence(none, ec.EC_PRODUCTION_LICENCE)
+
+
+def test_load_production_builds_licence_log(tmp_path):
+    g = expected_grid(T("2024-01-01"), 15)
+    p = tmp_path / "public_power_de_2024-01-01_2024-01-31.json"
+    write_raw(p, json.dumps(_pp_envelope(g)).encode(),
+              {"url": "u", "retrieved_utc": "2026-11-30T00:00:00+00:00",
+               "licence": ec.EC_PRODUCTION_LICENCE})
+    df, log = ec.load_production([p])
+    assert len(df) == len(g) and set(log["endpoint"]) == {"/v2/public_power"}
+    assert log["licence"].tolist() == [ec.EC_PRODUCTION_LICENCE]
+    assert log["source"].tolist() == ["energy_charts"]
 
 
 def test_smard_parse_and_week_selection():
@@ -315,6 +368,106 @@ def test_crosscheck_tolerance():
     s, m = crosscheck.compare(a, b, "t", "a", "b")
     assert s["n_matched"] == 23 and s["n_only_a"] == 1 and s["n_above_tolerance"] == 1
     assert m["ts_utc"].tolist() == [a["ts_utc"].iloc[1]]
+
+
+# ---------- production checks and monthly controls (observed, market data) ----------
+
+def prod_frame(first: str, last: str, **vals) -> pd.DataFrame:
+    """Synthetic public_power frame: 15-minute throughout, one value per series."""
+    base = {"solar": 1000.0, "wind_onshore": 2000.0, "wind_offshore": 500.0,
+            "load": 40_000.0, "residual_load": 15_000.0}
+    base.update(vals)
+    parts = [expected_grid(day, 15) for day in pd.date_range(first, last, freq="D")]
+    ts = parts[0].append(parts[1:])
+    return pd.DataFrame({"ts_utc": ts,
+                         **{k: np.full(len(ts), v, dtype=float) for k, v in base.items()}})
+
+
+def test_check_production_passes_across_dst():
+    days = check_production(prod_frame("2018-10-26", "2018-10-28"), "syn",
+                            first_day=T("2018-10-26"), last_day=T("2018-10-28"))
+    assert days["n"].tolist() == [96, 96, 100]  # 2018-10-28 is a 25-hour day
+    assert set(days["res_min"]) == {15}
+
+
+@pytest.mark.parametrize("mutate,msg", [
+    (lambda d: d.assign(solar=lambda x: x["solar"].where(x.index != 5)), "NaN"),
+    (lambda d: d.assign(solar=lambda x: x["solar"] - 2000.0), "negative"),
+    (lambda d: d.assign(load=lambda x: x["load"] * 0.0), "strictly positive"),
+    (lambda d: d.assign(load=lambda x: x["load"] * 1000.0), "plausibility cap"),
+    (lambda d: pd.concat([d, d.iloc[[5]]]).sort_values("ts_utc", kind="stable"), "duplicated"),
+    (lambda d: d.drop(index=10), "grid"),
+    (lambda d: d[d["ts_utc"].dt.tz_convert(TZ).dt.day != 2], "absent"),
+    (lambda d: d.assign(ts_utc=d["ts_utc"].dt.tz_localize(None)), "UTC"),
+    (lambda d: d.drop(columns="residual_load"), "missing column"),
+    (lambda d: d.drop(columns="load"), "missing column"),
+])
+def test_check_production_rejects(mutate, msg):
+    df = prod_frame("2024-01-01", "2024-01-03")
+    with pytest.raises(MarketCheckError, match=msg):
+        check_production(mutate(df), "syn", first_day=T("2024-01-01"),
+                         last_day=T("2024-01-03"))
+
+
+def test_check_production_rejects_hourly_resolution():
+    df = prod_frame("2024-01-01", "2024-01-01").iloc[::4].reset_index(drop=True)
+    with pytest.raises(MarketCheckError, match="resolution"):
+        check_production(df, "syn", first_day=T("2024-01-01"), last_day=T("2024-01-01"))
+
+
+def test_production_summary_rows():
+    days = check_production(prod_frame("2024-01-01", "2024-01-02"), "syn",
+                            first_day=T("2024-01-01"), last_day=T("2024-01-02"))
+    s = pd.DataFrame(production_summary(days, prod_frame("2024-01-01", "2024-01-02"), "syn"))
+    assert set(s["quantity"]) == {"observed"} and len(s) == len(ec.PRODUCTION_KEEP)
+    assert s.set_index("series").loc["syn:load", "value_max"] == pytest.approx(40_000.0)
+
+
+def test_check_licences_matches_registered_strings():
+    log = pd.DataFrame([{"source": "energy_charts", "endpoint": "/v2/public_power",
+                         "file": "a.json", "licence": ec.EC_PRODUCTION_LICENCE}])
+    exp = {("energy_charts", "/v2/public_power"): ec.EC_PRODUCTION_LICENCE}
+    check_licences(log, exp)  # registered: passes
+    with pytest.raises(MarketCheckError, match="differs from the registered"):
+        check_licences(log.assign(licence="other terms"), exp)
+    with pytest.raises(MarketCheckError, match="unregistered endpoint"):
+        check_licences(log, {})
+    with pytest.raises(MarketCheckError, match="empty"):
+        check_licences(pd.DataFrame(columns=["source", "endpoint", "file", "licence"]), {})
+
+
+def test_monthly_controls_known_values():
+    de = ec.daily_energy(prod_frame("2024-01-01", "2024-01-31"))
+    m = ctrl.monthly_controls(de, T("2024-01-01"), T("2024-01-31")).iloc[0]
+    assert m["solar_share"] == pytest.approx(1000 / 40_000)
+    assert m["wind_share"] == pytest.approx(2500 / 40_000)
+    assert m["load_twh"] == pytest.approx(40_000 * 24 * 31 / 1e6)
+    assert not m["is_partial_month"] and m["quantity"] == "observed"
+
+
+def test_monthly_controls_flags_partial_month():
+    de = ec.daily_energy(prod_frame("2024-01-01", "2024-02-15"))
+    m = ctrl.monthly_controls(de, T("2024-01-01"), T("2024-02-15")).set_index("month")
+    assert not m.loc["2024-01", "is_partial_month"]
+    assert m.loc["2024-02", "is_partial_month"]
+    assert m.loc["2024-02", "n_days_in_series"] == 15
+    assert m.loc["2024-02", "n_calendar_days"] == 29
+
+
+def test_monthly_controls_missing_month_raises():
+    de = ec.daily_energy(prod_frame("2024-01-01", "2024-01-31"))
+    with pytest.raises(MarketCheckError, match="absent"):
+        ctrl.monthly_controls(de, T("2024-01-01"), T("2024-02-29"))
+
+
+def test_monthly_controls_share_out_of_range_raises():
+    de = ec.daily_energy(prod_frame("2024-01-01", "2024-01-31", solar=50_000.0))
+    with pytest.raises(MarketCheckError, match="outside"):
+        ctrl.monthly_controls(de, T("2024-01-01"), T("2024-01-31"))
+    de = ec.daily_energy(prod_frame("2024-01-01", "2024-01-31", load=0.0, solar=0.0,
+                                    wind_onshore=0.0, wind_offshore=0.0, residual_load=0.0))
+    with pytest.raises(MarketCheckError, match="non-positive monthly load"):
+        ctrl.monthly_controls(de, T("2024-01-01"), T("2024-01-31"))
 
 
 # ---------- capacity link (code only, synthetic) ----------
@@ -356,11 +509,98 @@ def test_capacity_link_refuses_control_gaps_and_partial_months():
 
 
 def test_capacity_link_recovers_synthetic_slope():
-    sp, capdf, ctrl = _panel_inputs()
+    sp, capdf, ctrl_df = _panel_inputs()
     cfg = LinkConfig(n_boot=200, end_month="2099-12")
-    p, omitted = cl.monthly_panel(sp, capdf, "top_bottom_mean", ctrl, cfg)
+    p, omitted = cl.monthly_panel(sp, capdf, "top_bottom_mean", ctrl_df, cfg)
     assert omitted == []
     r = cl.association(p, "top_bottom_mean", cfg)
     assert r["coef_log_capacity"] == pytest.approx(-10.0, abs=1.0)
     assert r["ci95_lo"] < r["coef_log_capacity"] < r["ci95_hi"]
     assert "not a causal" in r["label"]
+    assert r["quantity_type"] == "descriptive association; not causal"
+
+
+def test_sentence_rule_follows_plan_7_6():
+    """Negative with a 95 percent interval excluding zero, and nothing else, allows the sentence."""
+    assert cl.sentence_rule(-3.0, -0.2)
+    assert not cl.sentence_rule(-3.0, 0.2)  # interval includes zero
+    assert not cl.sentence_rule(-3.0, 0.0)  # interval touches zero
+    assert not cl.sentence_rule(3.0, 5.0)  # positive association
+
+
+def _link_inputs(n=27, first="2024-01", beta=-8.0, seed=1):
+    """Synthetic monthly tables shaped like the real ones: spreads, controls, capacity."""
+    rng = np.random.default_rng(seed)
+    months = pd.period_range(first, periods=n, freq="M").astype(str)
+    cap = np.exp(np.linspace(np.log(300), np.log(5000), n))
+    moy = pd.PeriodIndex(months, freq="M").month
+    base = 90 + beta * np.log(cap) + 8 * np.sin(moy / 12 * 2 * np.pi) + rng.normal(0, 0.5, n)
+    sp = pd.DataFrame({"month": np.concatenate([months, months]),
+                       "basis": ["hourly"] * n + ["quarterhour"] * n,
+                       **{m: np.concatenate([base, base]) + rng.normal(0, 1.0, 2 * n)
+                          for m in link.METRICS}})
+    sp["is_partial_month"] = False
+    sp.loc[n - 1, "is_partial_month"] = True  # the last hourly month, like the current month
+    sp["quantity"] = "observed"
+    ctrl_df = pd.DataFrame({"month": months, "solar_share": rng.uniform(0.05, 0.15, n),
+                            "wind_share": rng.uniform(0.15, 0.45, n),
+                            "load_twh": rng.uniform(38, 52, n), "quantity": "observed"})
+    capdf = pd.DataFrame({"month": np.concatenate([months, months]),
+                          "technology": ["battery"] * n + ["ground_pv"] * n,
+                          "gross_mw": np.concatenate([cap, cap * 10]),
+                          "is_partial_month": False})
+    capdf.loc[n - 1, "is_partial_month"] = True  # the last battery month
+    return sp, capdf, ctrl_df
+
+
+def test_link_runner_end_to_end(tmp_path, monkeypatch):
+    """The runner joins the three tables, fits both samples and writes panel, coefficients, note."""
+    sp, capdf, ctrl_df = _link_inputs()
+    monkeypatch.setattr(link, "RESULTS_MARKET", tmp_path)
+    monkeypatch.setattr(link, "RESULTS", tmp_path)
+    monkeypatch.setattr(link, "PANEL_CSV", tmp_path / "association_panel_monthly.csv")
+    monkeypatch.setattr(link, "COEF_CSV", tmp_path / "association_log_capacity.csv")
+    monkeypatch.setattr(link, "NOTE_MD", tmp_path / "association_note.md")
+    (tmp_path / "registry").mkdir()
+    sp.to_csv(tmp_path / "spreads_monthly.csv", index=False)
+    ctrl_df.to_csv(tmp_path / "controls_monthly.csv", index=False)
+    capdf.to_csv(tmp_path / "registry/capacity_monthly_national.csv", index=False)
+
+    coef = link.run()
+    assert len(coef) == 6 and set(coef["sample"]) == {"full", "to_2025-09"}
+    assert set(coef["metric"]) == set(link.METRICS)
+    assert set(coef["quantity_type"]) == {cl.QUANTITY_TYPE}
+    full = coef[coef["sample"] == "full"].iloc[0]
+    sent = coef[coef["sample"] == "to_2025-09"]
+    assert full["last_month"] == "2026-02"  # 2026-03 is a flagged partial month
+    assert set(sent["last_month"]) == {"2025-09"}  # the plan's sentence-rule sample
+    assert pd.isna(coef[coef["sample"] == "full"]["sentence_rule_met"]).all()
+    # the recorded verdict is exactly the plan's rule applied to the recorded numbers
+    for r in sent.itertuples():
+        assert r.sentence_rule_met == cl.sentence_rule(r.coef_log_capacity, r.ci95_hi)
+    panel = pd.read_csv(tmp_path / "association_panel_monthly.csv")
+    assert set(panel["quantity_type"]) == {"observed"}
+    note = (tmp_path / "association_note.md").read_text()
+    assert "not a causal effect" in note and "coincides with spread compression" in note
+    assert "gas and carbon" in note and "R9" in note
+    assert str(link.SEED) in note and "association_log_capacity.csv" in note
+    for line in note.splitlines():  # writing rules: no dash punctuation
+        assert " -- " not in line and " — " not in line and " – " not in line
+    # the note's verdict matches the coefficient table it cites
+    row = coef[(coef["sample"] == "to_2025-09")
+               & (coef["metric"] == "top_bottom_mean")].iloc[0]
+    if row["sentence_rule_met"]:
+        assert "The rule is met" in note
+    else:
+        assert "no association beyond the shared trend was found" in note
+
+
+def test_link_runner_refuses_without_controls(tmp_path, monkeypatch):
+    sp, capdf, _ = _link_inputs()
+    monkeypatch.setattr(link, "RESULTS_MARKET", tmp_path)
+    monkeypatch.setattr(link, "RESULTS", tmp_path)
+    (tmp_path / "registry").mkdir()
+    sp.to_csv(tmp_path / "spreads_monthly.csv", index=False)
+    capdf.to_csv(tmp_path / "registry/capacity_monthly_national.csv", index=False)
+    with pytest.raises(SystemExit, match="with-production"):
+        link.run()

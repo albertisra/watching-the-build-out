@@ -67,7 +67,13 @@ existed at the time of these decisions (`data/labels/` empty), so no result was 
 
 ## Later
 
-6. **Detector precision floor** (synthetic no-signal class flagged 66 of 111 negatives): decide before
-   Phase 4 evaluation.
-7. **Quota**: Sentinel Hub at 8,934 of the 9,500 PU cap for November; no further Sentinel Hub work
-   until the December reset. Earth Engine about 70 of 150 EECU-h.
+6. **Phase 5 discovery design (decision needed before any scan; asked 2026-11-30).** A 12-month
+   national scan projects about 208,116 PU on Sentinel Hub or about 1,767 GB on Planetary Computer
+   (`make scan-plan`, planning quantities), against 9,500 PU per month (author rule 2026-11-18) and
+   the 50 GB stop rule (KICKOFF rule 12). Choose: a cheaper candidate-area design, a regional subset,
+   or an explicit budget exception.
+7. **H5 link outcome (executed 2026-11-30, review asked).** All three spread metrics have 95 %
+   intervals spanning zero (`results/market/association_note.md`); the write-up will state that no
+   association beyond the shared trend was found.
+8. **Quota**: Sentinel Hub November use is capped and December is reserved; Earth Engine about 70 of
+   150 EECU-h. S6 and S8 stay "not run (quota)".

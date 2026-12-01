@@ -129,6 +129,7 @@ notebooks/          exploration only, nothing canonical
 | Command | What it does |
 |---|---|
 | `make test`, `make lint` | test suite and ruff |
+| `make setup-data` | create the data folder and the `data/` symlinks (idempotent) |
 | `make registry` | registry sites, capacity series and data card from the newest export |
 | `make pilot` | pilot sites and negatives from the registry |
 | `make queue`, `make queue-view` | first labelling queue (needs the Geofabrik Germany extract) and its blind view |
@@ -136,10 +137,14 @@ notebooks/          exploration only, nothing canonical
 | `make features` | monthly feature tables, allow-listed columns only |
 | `make signatures` | signature figures, contrast fits, minimum size prediction, cloud-mask and confuser checks |
 | `make scan` | national scan benchmark on one state |
+| `make scan-plan`, `make scan-options` | scan tile grid and cost projection with budget guards; the committed design options menu (planning only, fetches nothing) |
 | `make models-synthetic` | detector machinery on synthetic data (not a result) |
+| `make scenarios`, `make scenarios-synthetic` | capacity scenarios from the Phase 4 duration draws; refuses with a message until its inputs exist; the synthetic variant is a software test |
+| `make market`, `make market-link`, `make figures-market` | day-ahead prices with checks and spreads; the pre-registered descriptive capacity link; the descriptive figures |
+| `make phase4` | the one registered Phase 4 run on the author's fold-0 labels (refuses until they exist) |
 | `make label`, `make review` | labelling app and post-labelling review app, local only |
 
-The Earth Engine chips for the labelling queue are built with `uv run python -m bo.imagery.eequeue` and have no make target yet. The stages `detect`, `timelines`, `scenarios` and `figures` are not implemented, so `make all` stops there.
+The Earth Engine chips for the labelling queue are built with `uv run python -m bo.imagery.eequeue` and have no make target yet. The stage `scenarios` and the Phase 4 machinery are complete and refuse with a message until their inputs exist; `detect`, `timelines` and `figures` are not implemented, so `make all` stops there. The scan design options for the Phase 5 discovery decision are in `docs/research/scan_design_options.md`.
 
 All imagery work stays inside free quotas: the Sentinel Hub free tier, the Earth Engine Community tier and anonymous Planetary Computer access. Quota use is logged in `results/imagery/quota_log.csv`. A full national scan has not been run.
 

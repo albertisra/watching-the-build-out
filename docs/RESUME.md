@@ -8,8 +8,17 @@ Read this first in any new session. When the author says "keep going", continue 
 * Phases 0 to 2: done and approved (`docs/decisions_pending.md`).
 * Phase 3: features, labelling app and model labels done. Waiting only on the author's fold-0 labels.
 * Phase 4: all code, guards, pass criteria and the run procedure are built and tested
-  (`make test-all`: 586 passed, 2 skipped, 4 xfailed; `make lint` clean). Not run yet.
-* Phases 5 to 8: not started.
+  (`make test-all`: 726 passed, 8 skipped, 4 xfailed; `make lint` clean). Not run yet.
+* Phase 5: preparation done 2026-11-30 and 2026-12-01 (`docs/STATUS.md`, rows 5P.1 to 5P.10):
+  scenario machinery including the full plan 7.5 uncertainty layer with rho and every secondary
+  outcome, and the national scan planner with three measured anchors (Bremen and Saarland
+  four-band, Saarland SCL-only). All four scan design options are costed in
+  `docs/research/scan_design_options.md`; the author chooses the design.
+* Phase 6: production controls downloaded and the pre-registered descriptive link executed
+  (row 6P.2): all three spread metrics have 95 % intervals spanning zero, so the write-up must
+  state that no association beyond the shared trend was found. Figures built (row 6P.3). Author
+  review pending.
+* Phases 7 and 8: not started.
 * No agent is running. Subagents keep no memory between sessions; each one is restarted from the
   files listed below with a self-contained brief.
 
@@ -17,8 +26,8 @@ Read this first in any new session. When the author says "keep going", continue 
 
 The author labels the 82 fold-0 test sites: `make label`, then http://127.0.0.1:8501
 (`app/config/labelling.toml`: `fold0_only = true`, `relabel_fraction = 0.25`). The app is not
-running after the terminal closes; start it again with `make label`. Check progress by counting
-author rows in `data/labels/` without showing the author any AI label.
+running after the terminal closes; start it again with `make label`. Check progress with
+`make label-progress`: counts only, no label answer and no AI label is ever shown.
 
 Blindness: the author must not open `docs/research/signatures.md`, `results/features/`,
 STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
@@ -34,9 +43,12 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
       append-only; recovery only via `--recover --reason`.
    5. `red-team-reviewer` on the outputs and the spec only, written to `docs/reviews/phase-4.md`.
    6. Phase 4 report in the CLAUDE.md format; wait for the author's approval.
-3. Phase 5 (national scan, scenarios): Sentinel Hub quota resets in December; Earth Engine at
-   80.60 of 150 EECU-h. S2 pilot chips after the December reset.
-4. Phase 6 market link: layer built (`make market`); SMARD licence under legal review.
+3. Phase 5 (national scan, scenarios): the scan needs the author's budget or design decision (see
+   `docs/morning_inputs.md`); scenario machinery refuses real runs until the Phase 4 duration draws
+   exist. Sentinel Hub quota resets in December; Earth Engine at 80.60 of 150 EECU-h. S2 pilot chips
+   stay cancelled (row 3.5f).
+4. Phase 6 market link: executed (`results/market/association_note.md`); the SMARD price licence
+   review (HEDWIG) must close before price-derived numbers are published.
 5. Phases 7 and 8: review, write-up, polish.
 
 ## Per agent: where each left off
@@ -44,21 +56,26 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
 | Agent | State | Next |
 |---|---|---|
 | ml-engineer | `src/bo/models/{phase4,floor,dopclf,timeline_hook,label_quality,sensitivities,devsens,label_sources}.py` done; gate uses `dop_usable` | agreement tables, rehearsal, `make phase4` |
-| changepoint-statistician | `src/bo/timeline/{variants,review_checks,npmle}.py` done; P1 to P7 logged | rerun `registry_mix` with the real bound distribution and resolve the combined-censoring NPMLE bias before H3 |
+| changepoint-statistician | `src/bo/timeline/{variants,review_checks,npmle}.py` done; P1 to P7 logged; scenario machinery including the plan 7.5 uncertainty layer and rho built 2026-11-30 and 2026-12-01 (`src/bo/scenarios/`, SC1 to SC11) | rerun `registry_mix` with the real bound distribution and resolve the combined-censoring NPMLE bias before H3; in Phase 4, write the draw files, the posterior and pipeline tables with `block_id` and the areas table that `bo.scenarios` expects (SC1, SC9) |
 | labeling-tool-builder | app in fold-0 mode; `src/bo/labelling/{relabel_agreement,model_labels,panels,chipview}.py` | none until the author has labelled |
 | model labeller ai_v2 | complete: 410 pass-1 rows, 362 pass-2 rows; ai_v1 retired | none. Briefs and raw answers kept in `data/processed/model_labeller_ai_v2_raw/` (outside the repo) |
-| imagery-engineer | S18 fetched; S6 and S8 not run (quota, author decision) | Phase 5 national scan after the December reset |
+| imagery-engineer | S18 fetched; S6 and S8 not run (quota, author decision); scan planner and options menu built, Saarland anchor measured (`src/bo/imagery/{scan_plan,scan_options}.py`, `docs/research/scan_design_options.md`) | run the option the author chooses; a two-stage SCL pre-screen needs its own benchmark variant before it can be costed |
 | orthophoto-engineer | DOP chips done; MV chips kept but unused | none |
-| market-analyst | `src/bo/data/{energy_charts,smard,market_checks,market_raw}.py`, `src/bo/market/` | Phase 6; recheck SMARD licence |
+| market-analyst | production controls, the H5 link and the Phase 6 figures executed (`results/market/association_note.md`, `figures/market/`) | author review; recheck the SMARD price licence before publication |
 | registry-data-engineer, remote-sensing-physicist | done | none |
-| red-team-reviewer | `docs/reviews/phase-4-prep*.md`, round 3 conditional sign-off, n12 to n17 fixed | review after `make phase4` |
-| writer, figure-maker, project-narrator | not started | Phase 7 and 8 |
+| red-team-reviewer | `docs/reviews/phase-4-prep*.md`, round 3 conditional sign-off, n12 to n17 fixed; phase-5-prep review of the 2026-11-30 build in `docs/reviews/phase-5-prep.md` | review after `make phase4` |
+| writer, figure-maker, project-narrator | not started | Phase 7 and 8. Author order for the paper and every published artifact: Albert Israel first, Maximilian Böck second; contact details are filled in only as the very last task before publication (STATUS decision of 2026-12-01) |
 
 ## Open author decisions (`docs/morning_inputs.md`)
 
 * Confirm or reverse P1/P4, the label mapping, Phases 1 and 2.
+* Phase 5 discovery design: a 12-month national scan projects about 208,116 PU on Sentinel Hub or
+  about 1,767 GB on Planetary Computer, both far over the free caps. Choose a cheaper candidate-area
+  design, a regional subset, or an explicit budget exception.
+* Review the H5 link outcome: no association beyond the shared trend (`results/market/association_note.md`).
+* Confirm the fresh-clone test rule (data-dependent tests skip with a reason; STATUS decision of 2026-11-30).
 * `CLAUDE.md`: "make test" to "make test-all" before phase reports?
-* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit aa3f0e5 on 2026-11-26, after a publication audit; `HANDOVER.md` added for anyone continuing the work.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit aa3f0e5 on 2026-11-26, after a publication audit; `HANDOVER.md` added for anyone continuing the work. The sessions of 2026-11-30 and 2026-12-01 are committed on main (2026-12-01) under the M-BSquared noreply identity.
 
 ## Parked idea: project website
 

@@ -26,6 +26,21 @@ SMARD_BASE = "https://www.smard.de/app/chart_data"
 SMARD_FILTER_PRICE = 4169  # DE-LU day-ahead price, verified empirically (docs/research/market_data.md)
 USER_AGENT = "bo-research-client/0.1"
 
+# Licence fields registered in docs/data_sources.md before use (rule 6). A response whose
+# licence field differs from the registered string stops the run (MK14); it is never used silently.
+EC_PRICE_LICENCE = ("CC BY 4.0 (creativecommons.org/licenses/by/4.0) from "
+                    "Bundesnetzagentur | SMARD.de")
+EC_PRODUCTION_LICENCE = ("CC BY 4.0 (creativecommons.org/licenses/by/4.0), attribution: "
+                         "energy-charts.info")
+
+# /v2/public_power serves 15-minute public net production for the whole sample; verified on the
+# chunks of 2018-10, 2025-10 and 2026-11-01 to 11-15 (interval_minutes 15, one regime, no switch).
+PRODUCTION_INTERVAL_MIN = 15
+# Plausibility cap per production series and load, MW (MK13): a coarse unit-error guard, about
+# 2.5 times the largest interval value seen in those chunks (75.7 GW load), far above any
+# simultaneous national aggregate. A value above it stops the loader.
+PRODUCTION_CAP_MW = 200_000.0
+
 # First delivery day of the DE-LU bidding zone (docs/research/market_data.md, fact 31).
 DE_LU_START = pd.Timestamp("2018-10-01")
 # First delivery day with 15-minute day-ahead products (V8, docs/research/market_data.md fact 27).

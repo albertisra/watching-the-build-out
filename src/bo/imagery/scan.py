@@ -14,6 +14,13 @@ candidate when its median NDVI over the first ``n_base`` months is at least ``nd
 (vegetated land) and its NDVI over the last ``n_recent`` months falls at least ``ndvi_drop``
 below that, with at least ``min_clear_months`` valid months in each window, and the B11 median
 does not fall. Connected pixels (8-neighbourhood) of at least ``min_px`` pixels form a candidate.
+
+``ScanConfig.bands = ()`` runs the SCL-only variant of the option D pre-screen benchmark
+(``scan_cli --bands scl``): the same STAC search, scene cloud filter, tile grid, strip reading
+and per-item handling, but only the SCL layer is read. The candidate rule is then not run at
+all, because it needs reflectance bands (NDVI from B04 and B08, the B11 no-fall term), so
+candidates are 0 by construction and never a measured 0; the variant measures the I/O cost of
+the read and nothing else.
 """
 
 from __future__ import annotations
@@ -52,6 +59,7 @@ class ScanConfig:
     scale: int = 2  # 1 = 10 m, 2 = 20 m (reads the overview)
     strip_rows: int = 512  # output rows per strip, aligned to the COG block size at 20 m
     max_scene_cloud: float = 60.0  # scene-level eo:cloud_cover filter from STAC (no bytes)
+    bands: tuple[str, ...] = BANDS  # reflectance bands read per scene; () = SCL-only variant
     n_base: int = 3
     n_recent: int = 3
     ndvi_base_min: float = 0.4
@@ -117,7 +125,11 @@ def _read(href, window10, out_hw, resampling):
 
 
 def read_scene_strip(item, r0, r1, c0, c1, cfg: ScanConfig, tile_shape10=None):
-    """SCL, B04, B08, B11 for rows r0:r1, cols c0:c1 of the 20 m grid, as reflectance."""
+    """SCL plus the configured reflectance bands for rows r0:r1, cols c0:c1 of the 20 m grid.
+
+    With ``cfg.bands = ()`` (the SCL-only variant) the SCL layer is the only read, for every
+    item of every strip. Reflectance bands are converted per item (baseline offset of R5).
+    """
     s = cfg.scale
     win10 = Window(c0 * s, r0 * s, (c1 - c0) * s, (r1 - r0) * s)
     hw = (r1 - r0, c1 - c0)
@@ -128,7 +140,7 @@ def read_scene_strip(item, r0, r1, c0, c1, cfg: ScanConfig, tile_shape10=None):
     bl = item.properties.get("s2:processing_baseline")
     if not clear.any():
         return out
-    for b in BANDS:
+    for b in cfg.bands:
         # B04, B08 are 10 m files; B11 is a 20 m file (window in its own pixels)
         w = win10 if b != "B11" else Window(c0 * s // 2, r0 * s // 2, (c1 - c0) * s // 2,
                                             (r1 - r0) * s // 2)
@@ -173,6 +185,10 @@ def scan_part(items_by_month: dict, months, part_bounds, tile_transform, tile_sh
             med_s, _ = masked_median(np.stack([r["B11"] for r in used]), v)
             nd[ti], b11[ti], cnt[ti] = med_n, med_s, np.minimum(c, 255).astype(np.uint8)
             del valid
+        if not cfg.bands:
+            # SCL-only variant: the candidate rule needs reflectance bands (NDVI from B04 and
+            # B08, the B11 no-fall term), so it is not run and candidates are 0 by construction.
+            continue
         mask = candidate_mask(nd, b11, cfg)
         lab, keep = label_components(mask, cfg)
         for k in keep:
@@ -252,7 +268,11 @@ def merge_candidates(g: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 def run_scan(parts: gpd.GeoDataFrame, start: str, end: str, cfg: ScanConfig | None = None,
              stage: str = "scan_benchmark"):
-    """Scan the polygons in ``parts`` (EPSG:4326). Returns (candidates GeoDataFrame, summary)."""
+    """Scan the polygons in ``parts`` (EPSG:4326). Returns (candidates GeoDataFrame, summary).
+
+    The summary carries ``bands``, the number of layers read (SCL plus the configured
+    reflectance bands), so a planner can tell an SCL-only anchor from a four-band one.
+    """
     cfg = cfg or ScanConfig()
     ensure_proxy()
     client = stac_client()
@@ -291,7 +311,8 @@ def run_scan(parts: gpd.GeoDataFrame, start: str, end: str, cfg: ScanConfig | No
                 summary["items_read"] += len(its)
     out = merge_candidates(pd.concat(cands, ignore_index=True)) if cands else gpd.GeoDataFrame()
     summary.update(elapsed_s=time.time() - t0, net_bytes=st.net_bytes, delta=st.delta,
-                   n_candidates=len(out), months=len(months), scale=cfg.scale)
+                   n_candidates=len(out), months=len(months), scale=cfg.scale,
+                   bands=len(cfg.bands) + 1)
     return out, summary
 
 

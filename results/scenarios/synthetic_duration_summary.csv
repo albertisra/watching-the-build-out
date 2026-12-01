@@ -1,0 +1,9 @@
+technology,size_class,n_draws,p_complete_12,p_complete_18,p_complete_24,p_complete_36,stall_share,quantity_type,data
+battery,1-5,100,0.32,0.95,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"
+battery,20-100,100,0.48,0.96,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"
+battery,5-20,100,0.35,0.97,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"
+battery,>=100,100,0.37,0.96,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"
+pv,1-5,100,0.52,1.0,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"
+pv,20-100,100,0.49,1.0,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"
+pv,5-20,100,0.51,1.0,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"
+pv,>=100,100,0.54,1.0,1.0,1.0,0.0,detected,"synthetic (software test, not a result)"

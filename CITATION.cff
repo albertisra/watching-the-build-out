@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Watching the Build-out: Tracking Germany's battery storage and solar parks from orbit"
+authors:
+  - family-names: Israel
+    given-names: Albert
+  - family-names: Böck
+    given-names: Maximilian
+# Contact details (email or ORCID) are deliberately left out here. They are filled in as the
+# very last task of the project, before publication (author rule of 2026-12-01).
+repository-code: "https://github.com/albertisra/watching-the-build-out"
+abstract: >-
+  A pipeline that detects the construction and completion of utility-scale battery
+  storage and ground-mounted solar parks in Germany from free Sentinel-1 and
+  Sentinel-2 imagery, with open state orthophotos as a second track for identity
+  and size. It measures how much earlier construction becomes visible in the
+  imagery than the Marktstammdatenregister records it, and turns the observed
+  construction pipeline into operational capacity scenarios. Registry data are
+  observed, image derived quantities are labelled as detected or modelled, and
+  results are published as aggregates only.
+type: software
+license: MIT
+keywords:
+  - remote sensing
+  - battery energy storage
+  - ground-mounted photovoltaics
+  - Marktstammdatenregister
+  - Sentinel-1
+  - Sentinel-2
+  - change detection
+  - capacity scenarios

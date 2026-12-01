@@ -30,6 +30,8 @@ def test_cld_disagree_flag():
     assert qc.flag_cld_disagree(c, d).tolist() == [False, True]
 
 
+@pytest.mark.skipif(not regcontext.REGISTRY_SITES.is_file(),
+                    reason="registry_sites.parquet not present (fresh clone; run make registry)")
 def test_other_sites_in_chip_counts_by_technology_and_excludes_own_site():
     g = chip_grid(11.0, 48.0)
     sites = pd.DataFrame({

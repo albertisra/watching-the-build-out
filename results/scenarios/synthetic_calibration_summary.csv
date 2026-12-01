@@ -1,0 +1,13 @@
+technology,track,coefficient,estimate,lo,hi,level,n,df,quantity_type,data
+battery,A,intercept,-4.81098153277005,-5.257324804195579,-4.386638960953233,0.9,30,27,modelled,"synthetic (software test, not a result)"
+battery,A,slope_log_area,0.9446775589389486,0.8859597746569975,1.008573949354139,0.9,30,27,modelled,"synthetic (software test, not a result)"
+battery,A,year,0.030495532482642234,-0.0014754459687277314,0.06125368757376136,0.9,30,27,modelled,"synthetic (software test, not a result)"
+battery,B,intercept,-4.456680976708061,-4.952631087978456,-3.904120783965073,0.9,30,27,modelled,"synthetic (software test, not a result)"
+battery,B,slope_log_area,0.8992415438299716,0.824096882066649,0.968835858637215,0.9,30,27,modelled,"synthetic (software test, not a result)"
+battery,B,year,0.029202655506770186,-0.004921404041500739,0.06308621436287036,0.9,30,27,modelled,"synthetic (software test, not a result)"
+pv,A,intercept,-4.7143289078897155,-5.2998433491713675,-4.11778278683205,0.9,30,27,modelled,"synthetic (software test, not a result)"
+pv,A,slope_log_area,0.9389906532171761,0.8559408655540678,1.0190744239198517,0.9,30,27,modelled,"synthetic (software test, not a result)"
+pv,A,year,0.049445186970789576,0.0033419402564704432,0.09403903614483776,0.9,30,27,modelled,"synthetic (software test, not a result)"
+pv,B,intercept,-4.81163337073762,-5.418103972157387,-4.246043856919719,0.9,30,27,modelled,"synthetic (software test, not a result)"
+pv,B,slope_log_area,0.9586540834264935,0.8746440455792125,1.047213979618685,0.9,30,27,modelled,"synthetic (software test, not a result)"
+pv,B,year,0.038000338052837285,-0.011764040867346526,0.0874889282969644,0.9,30,27,modelled,"synthetic (software test, not a result)"

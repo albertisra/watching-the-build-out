@@ -26,6 +26,14 @@ from bo.market.config import LinkConfig
 from bo.paths import SEED
 
 LABEL = "descriptive association (observed vs observed); not a causal effect"
+QUANTITY_TYPE = "descriptive association; not causal"
+
+
+def sentence_rule(coef: float, ci95_hi: float) -> bool:
+    """Plan 7.6 [P]: the text may say capacity growth "coincides" with spread compression only if
+    the adjusted association is negative with a 95 percent interval excluding zero in the sample
+    up to 2025-09. Applied to that sample's coefficient and interval only."""
+    return bool(coef < 0 and ci95_hi < 0)
 
 
 def monthly_panel(spreads_monthly: pd.DataFrame, capacity: pd.DataFrame, metric: str,
@@ -114,4 +122,5 @@ def association(p: pd.DataFrame, metric: str, cfg: LinkConfig | None = None,
     return {"metric": metric, "coef_log_capacity": float(b), "ci95_lo": float(lo),
             "ci95_hi": float(hi), "n_months": len(y), "first_month": p["month"].iloc[0],
             "last_month": p["month"].iloc[-1], "n_boot_used": len(boots),
-            "block_len": cfg.block_len, "regressors": ";".join(names[1:]), "label": LABEL}
+            "block_len": cfg.block_len, "regressors": ";".join(names[1:]), "label": LABEL,
+            "quantity_type": QUANTITY_TYPE}

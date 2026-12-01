@@ -26,10 +26,17 @@ and the figures in `figures/` are derived. The full list of sources, terms and a
 * **State orthophotos (DOP).** No orthophoto image is committed. Tables that describe DOP coverage or flight
   dates credit the state survey offices listed in `README.md`. Orthophotos of Mecklenburg-Vorpommern are
   restricted to internal use; nothing derived from them is committed.
-* **Day-ahead prices.** Energy-Charts (Fraunhofer ISE, energy-charts.info) and SMARD ("Bundesnetzagentur |
-  SMARD.de"), CC BY 4.0. Applies to `results/market/`, which holds monthly spread aggregates and cross-check
-  counts only; no price series is committed. The licensing of wholesale prices on SMARD is under review by the
-  provider and is rechecked before any publication of results.
+* **Day-ahead prices and public net production.** Energy-Charts (Fraunhofer ISE, energy-charts.info)
+  and SMARD ("Bundesnetzagentur | SMARD.de"), CC BY 4.0. Applies to `results/market/`, which holds
+  monthly spread aggregates, monthly solar, wind and load shares derived from Energy-Charts public
+  net production, and cross-check counts only; no price or production series is committed. The
+  licensing of wholesale prices on SMARD is under review by the provider and is rechecked before
+  any publication of results.
+* **BNetzA / SMARD storage statistics.** Grid connection requests and commitments of the BNetzA
+  monitoring survey, "Bundesnetzagentur | SMARD.de", CC BY 4.0. Applies to
+  `results/registry/bnetza_commitments.csv`, which holds the published commitment totals and the
+  2024 totals derived from the survey's own year-on-year percentages, with the source facts in the
+  reference column (`docs/research/bnetza_storage_stats.md`).
 * **Google Earth Engine.** Used as a processing platform on the non-commercial Community tier; no Earth Engine
   imagery is re-hosted. Cloud Score+ by Google, CC BY 4.0.
 

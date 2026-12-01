@@ -15620,3 +15620,6 @@ timestamp_utc,stage,platform,stac_searches,cog_opens,cog_window_reads,decoded_by
 2026-11-20T06:57:04Z,ee_s1_orbit2_req,earthengine,0,0,0,0,0,0,0,0,0,"ESTIMATE batch x3, L1-0410 s1 2026 second orbit",9.0
 2026-11-20T06:57:04Z,ee_s1_orbit2_req,earthengine,0,0,0,0,0,0,0,0,0,"ESTIMATE batch x3, L1-0411 s1 2025 second orbit",9.0
 2026-11-20T06:57:05Z,ee_s1_orbit2_req,earthengine,0,0,0,0,0,0,0,0,0,"ESTIMATE batch x3, L1-0411 s1 2026 second orbit",9.0
+2026-12-01T07:40:16Z,scan_benchmark,planetary_computer,1,2255,2255,6409797660,9100329870,855,0,0.0,1265.7,2024-01-01..2024-12-31 scale=2,
+2026-12-01T14:04:21Z,scan_benchmark_scl,planetary_computer,1,575,575,936506844,137951383,849,0,0.0,69.5,2024-01-01..2024-12-31 scale=2,
+2026-12-01T14:08:37Z,scan_benchmark_scl,planetary_computer,1,575,575,936506844,137951377,849,0,0.0,65.8,2024-01-01..2024-12-31 scale=2,

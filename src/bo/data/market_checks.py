@@ -1,4 +1,4 @@
-"""Schema and range checks for day-ahead price series (rule 11: loaders get schema and range checks).
+"""Schema and range checks for market data series (rule 11: loaders get schema and range checks).
 
 A price frame has ``ts_utc`` (tz-aware UTC, interval start) and ``price`` (float, EUR/MWh).
 Checks, all on local Europe/Berlin delivery days:
@@ -12,7 +12,13 @@ Checks, all on local Europe/Berlin delivery days:
 * no NaN prices outside documented gaps;
 * prices within the harmonised clearing limits that applied on the delivery day.
 
+A production frame (Energy-Charts public net power, MW) has ``ts_utc`` and one column per
+required series; it is 15-minute throughout, and every series is checked for NaN, sign and a
+plausibility cap (MK13).
+
 ``check_prices`` raises ``MarketCheckError`` listing every failure, else returns a per-day table.
+``check_licences`` stops the run when a response carries a licence field other than the one
+registered in ``docs/data_sources.md`` (MK14).
 """
 
 from __future__ import annotations
@@ -20,7 +26,15 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from bo.market.config import DOCUMENTED_GAPS, QH_SWITCH, TZ_LOCAL, price_limits
+from bo.data.energy_charts import PRODUCTION_KEEP
+from bo.market.config import (
+    DOCUMENTED_GAPS,
+    PRODUCTION_CAP_MW,
+    PRODUCTION_INTERVAL_MIN,
+    QH_SWITCH,
+    TZ_LOCAL,
+    price_limits,
+)
 
 
 class MarketCheckError(ValueError):
@@ -152,3 +166,111 @@ def check_summary(days: pd.DataFrame, df: pd.DataFrame, name: str) -> dict:
         "price_max": float(df["price"].max()),
         "quantity": "observed",
     }
+
+
+# Non-negative MW series of the production frame (residual load may be negative: renewables
+# above load). `load` must also be strictly positive, or shares of load are undefined.
+PRODUCTION_NON_NEGATIVE = ("solar", "wind_onshore", "wind_offshore", "load")
+
+
+def check_production(df: pd.DataFrame, name: str, first_day: pd.Timestamp,
+                     last_day: pd.Timestamp, interval_min: int = PRODUCTION_INTERVAL_MIN,
+                     cap_mw: float = PRODUCTION_CAP_MW) -> pd.DataFrame:
+    """Validate an Energy-Charts public net production frame (MW, one column per series).
+
+    Same rules as ``check_prices`` on the time axis (UTC interval starts, sorted, unique,
+    15-minute grid per local delivery day, every day of ``[first_day, last_day]`` present,
+    no NaN), plus per-series range checks: non-negative generation and load, strictly positive
+    load, and every series within ``[-cap_mw, cap_mw]`` (MK13). Raises ``MarketCheckError``
+    listing every failure, else returns the per-day table.
+    """
+    missing = [c for c in ("ts_utc", *PRODUCTION_KEEP) if c not in df.columns]
+    if missing:
+        raise MarketCheckError(f"{name}: missing column(s) {missing}")
+    ts = df["ts_utc"]
+    if not isinstance(ts.dtype, pd.DatetimeTZDtype) or str(ts.dt.tz) != "UTC":
+        raise MarketCheckError(f"{name}: ts_utc must be tz-aware UTC, got {ts.dtype}")
+    for c in PRODUCTION_KEEP:
+        if not pd.api.types.is_float_dtype(df[c]):
+            raise MarketCheckError(f"{name}: {c} must be float, got {df[c].dtype}")
+    errs: list[str] = []
+    n_dup = int(ts.duplicated().sum())
+    if n_dup:
+        errs.append(f"{n_dup} duplicated timestamps")
+    if not ts.is_monotonic_increasing:
+        errs.append("timestamps not sorted")
+    d = df.drop_duplicates("ts_utc").sort_values("ts_utc")
+
+    days = infer_day_resolution(d)
+    days["res_expected"] = interval_min
+    days["hours"] = day_length_hours(days["day"])
+    days["n_expected"] = (days["hours"] * 60 / interval_min).astype(int)
+
+    want = pd.date_range(first_day, last_day, freq="D")
+    absent = want.difference(pd.DatetimeIndex(days["day"]))
+    if len(absent):
+        errs.append(f"{len(absent)} days absent, first {absent.strftime('%Y-%m-%d').tolist()[:5]}")
+
+    have = d.groupby(local_day(d["ts_utc"]))["ts_utc"].apply(lambda s: set(s))
+    bad_grid = []
+    for r in days.itertuples():
+        exp = set(expected_grid(r.day, interval_min))
+        if have[r.day] != exp:
+            bad_grid.append(r.day.strftime("%Y-%m-%d"))
+    days["grid_ok"] = ~days["day"].dt.strftime("%Y-%m-%d").isin(bad_grid)
+    bad_res = days[days["res_min"] != days["res_expected"]]
+    if len(bad_res):
+        errs.append(f"{len(bad_res)} days with unexpected resolution, first "
+                    f"{bad_res['day'].dt.strftime('%Y-%m-%d').tolist()[:5]}")
+    if bad_grid:
+        errs.append(f"{len(bad_grid)} days off the expected interval grid, first {bad_grid[:5]}")
+
+    n_nan = int(d[list(PRODUCTION_KEEP)].isna().any(axis=1).sum())
+    if n_nan:
+        errs.append(f"{n_nan} intervals with NaN in a required series")
+    neg = [c for c in PRODUCTION_NON_NEGATIVE if (d[c] < 0).any()]
+    if neg:
+        errs.append(f"negative values in {neg}")
+    if (d["load"] <= 0).any():
+        errs.append("load must be strictly positive (shares of load are undefined at 0)")
+    over = [c for c in PRODUCTION_KEEP if (d[c].abs() > cap_mw).any()]
+    if over:
+        errs.append(f"values above the plausibility cap {cap_mw} MW in {over}")
+    if errs:
+        raise MarketCheckError(f"{name}: " + "; ".join(errs))
+    return days
+
+
+def production_summary(days: pd.DataFrame, df: pd.DataFrame, name: str) -> list[dict]:
+    """One row per production series (for ``results/market/production_checks.csv``)."""
+    return [{
+        "series": f"{name}:{c}",
+        "first_day": days["day"].min().strftime("%Y-%m-%d"),
+        "last_day": days["day"].max().strftime("%Y-%m-%d"),
+        "n_days": len(days),
+        "n_intervals": len(df),
+        "n_days_25h": int((days["hours"] == 25).sum()),
+        "n_days_23h": int((days["hours"] == 23).sum()),
+        "value_min": float(df[c].min()),
+        "value_max": float(df[c].max()),
+        "quantity": "observed",
+    } for c in PRODUCTION_KEEP]
+
+
+def check_licences(log: pd.DataFrame, expected: dict[tuple[str, str], str]) -> None:
+    """Stop unless every fetched response carries the licence registered for its endpoint
+    (docs/data_sources.md; MK14). ``log`` has ``source``, ``endpoint`` and ``licence`` columns;
+    ``expected`` maps ``(source, endpoint)`` to the registered string. An unregistered endpoint
+    also stops the run: a source must be recorded before it is used (rule 6)."""
+    if log.empty:
+        raise MarketCheckError("licence log is empty: nothing was fetched")
+    errs = []
+    for r in log.itertuples():
+        key = (r.source, r.endpoint)
+        if key not in expected:
+            errs.append(f"unregistered endpoint {key}")
+        elif r.licence != expected[key]:
+            errs.append(f"{r.file}: licence {r.licence!r} differs from the registered "
+                        f"{expected[key]!r}")
+    if errs:
+        raise MarketCheckError("licence check failed: " + "; ".join(errs))

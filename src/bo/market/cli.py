@@ -7,6 +7,8 @@ Outputs
 
 All quantities are observed (market data). ``--with-production`` also downloads Energy-Charts
 public net production (about 1.7 MB per month); it is off by default to keep downloads small.
+Every fetched response must carry the licence registered for its endpoint in
+``docs/data_sources.md``; anything else stops the run.
 """
 
 from __future__ import annotations
@@ -17,17 +19,38 @@ import pandas as pd
 
 from bo.data import energy_charts as ec
 from bo.data import smard
-from bo.data.market_checks import check_prices, check_summary, local_day
+from bo.data.market_checks import (
+    check_licences,
+    check_prices,
+    check_production,
+    check_summary,
+    local_day,
+    production_summary,
+)
 from bo.data.market_raw import PoliteSession
+from bo.data.smard import SMARD_LICENCE_NOTE
+from bo.market import controls as ctrl
 from bo.market import crosscheck, spreads
 from bo.market.config import (
     DE_LU_START,
+    EC_PRICE_LICENCE,
+    EC_PRODUCTION_LICENCE,
     END_DAY,
     PROCESSED_MARKET,
     QH_SWITCH,
     RESULTS_MARKET,
     SENSITIVITY_PARAMS,
+    SMARD_FILTER_PRICE,
 )
+
+# Licence fields registered in docs/data_sources.md. A response carrying anything else, or an
+# endpoint missing here, stops the run (rule 6: a source is recorded before it is used).
+EXPECTED_LICENCES: dict[tuple[str, str], str] = {
+    ("energy_charts", "/v2/price"): EC_PRICE_LICENCE,
+    ("energy_charts", "/v2/public_power"): EC_PRODUCTION_LICENCE,
+    ("smard", f"chart_data/{SMARD_FILTER_PRICE}/hour"): SMARD_LICENCE_NOTE,
+    ("smard", f"chart_data/{SMARD_FILTER_PRICE}/quarterhour"): SMARD_LICENCE_NOTE,
+}
 
 
 def run(with_production: bool = False) -> None:
@@ -39,6 +62,7 @@ def run(with_production: bool = False) -> None:
 
     # 1. Download (cache hits cost no request)
     ec_paths = ec.fetch_prices(DE_LU_START, END_DAY, ec_sess)
+    pp = ec.fetch_production(DE_LU_START, END_DAY, ec_sess) if with_production else []
     keys_h = smard.week_keys(smard.fetch_index("hour", sm_sess, today), DE_LU_START, END_DAY)
     keys_q = smard.week_keys(smard.fetch_index("quarterhour", sm_sess, today), QH_SWITCH, END_DAY)
     sm_h_paths = smard.fetch_weeks("hour", keys_h, sm_sess)
@@ -48,6 +72,7 @@ def run(with_production: bool = False) -> None:
     auc, lic_ec = ec.load_prices(ec_paths)
     sm_h, lic_sh = smard.load_weeks(sm_h_paths, DE_LU_START, END_DAY, "hour")
     sm_q, lic_sq = smard.load_weeks(sm_q_paths, QH_SWITCH, END_DAY, "quarterhour")
+    lic = pd.concat([lic_ec, lic_sh, lic_sq], ignore_index=True)
     checks = []
     days = check_prices(auc, "energy_charts_auction", "auction", first_day=DE_LU_START,
                         last_day=END_DAY)
@@ -71,7 +96,27 @@ def run(with_production: bool = False) -> None:
     sm_h.to_parquet(PROCESSED_MARKET / "smard_price_hour.parquet", index=False)
     sm_q.to_parquet(PROCESSED_MARKET / "smard_price_quarterhour.parquet", index=False)
 
-    # 3. Cross-check Energy-Charts against SMARD
+    # 3. Production: parse, check, daily energy, monthly controls (plan 7.6 controls)
+    if with_production:
+        prod, lic_pp = ec.load_production(pp)
+        lic = pd.concat([lic, lic_pp], ignore_index=True)
+        prod_days = check_production(prod, "energy_charts_public_power", first_day=DE_LU_START,
+                                     last_day=END_DAY)
+        pd.DataFrame(production_summary(prod_days, prod, "energy_charts_public_power")).to_csv(
+            RESULTS_MARKET / "production_checks.csv", index=False)
+        daily = ec.daily_energy(prod)
+        daily.to_parquet(PROCESSED_MARKET / "ec_daily_energy.parquet")
+        ctrl.monthly_controls(daily, DE_LU_START, END_DAY).to_csv(
+            RESULTS_MARKET / "controls_monthly.csv", index=False, float_format="%.6f")
+
+    # 4. Licence log and guard: every response must carry the licence registered for its endpoint
+    check_licences(lic, EXPECTED_LICENCES)
+    lic.groupby(["source", "endpoint", "licence"], dropna=False).agg(
+        n_responses=("file", "size"), first_retrieved_utc=("retrieved_utc", "min"),
+        last_retrieved_utc=("retrieved_utc", "max")).reset_index().to_csv(
+        RESULTS_MARKET / "licence_log.csv", index=False)
+
+    # 5. Cross-check Energy-Charts against SMARD
     def pre(df):
         return df[local_day(df["ts_utc"]) < QH_SWITCH]
 
@@ -97,14 +142,7 @@ def run(with_production: bool = False) -> None:
     pd.concat(mism, ignore_index=True).to_csv(RESULTS_MARKET / "ec_vs_smard_mismatches.csv",
                                               index=False)
 
-    # 4. Licence log (one string per source and endpoint, with the number of responses)
-    lic = pd.concat([lic_ec, lic_sh, lic_sq], ignore_index=True)
-    lic.groupby(["source", "endpoint", "licence"], dropna=False).agg(
-        n_responses=("file", "size"), first_retrieved_utc=("retrieved_utc", "min"),
-        last_retrieved_utc=("retrieved_utc", "max")).reset_index().to_csv(
-        RESULTS_MARKET / "licence_log.csv", index=False)
-
-    # 5. Spreads
+    # 6. Spreads
     d_h = spreads.daily_metrics(hourly, 60)
     d_q = spreads.daily_metrics(qh, 15)
     d_h.assign(basis="hourly").to_parquet(PROCESSED_MARKET / "daily_spreads_hourly.parquet")
@@ -119,15 +157,13 @@ def run(with_production: bool = False) -> None:
             "qh_switch": QH_SWITCH.date(), "ec_requests_this_run": ec_sess.n_requests,
             "smard_requests_this_run": sm_sess.n_requests, "ec_files": len(ec_paths),
             "smard_hour_files": len(sm_h_paths), "smard_quarterhour_files": len(sm_q_paths),
-            "run_utc": pd.Timestamp.now(tz="UTC").isoformat()}
-
-    if with_production:
-        pp = ec.fetch_production(DE_LU_START, END_DAY, ec_sess)
-        prod = pd.concat([ec.parse_production(p.read_bytes()) for p in pp], ignore_index=True)
-        ec.daily_energy(prod).to_parquet(PROCESSED_MARKET / "ec_daily_energy.parquet")
-        meta["ec_production_files"] = len(pp)
+            "ec_production_files": len(pp), "run_utc": pd.Timestamp.now(tz="UTC").isoformat()}
     pd.DataFrame([meta]).to_csv(RESULTS_MARKET / "market_run_meta.csv", index=False)
     print(pd.DataFrame(rows).to_string())
+    if with_production:
+        n_months = len(pd.read_csv(RESULTS_MARKET / "controls_monthly.csv"))
+        print(f"production controls: {n_months} months "
+              f"({RESULTS_MARKET / 'controls_monthly.csv'})")
 
 
 def main() -> None:

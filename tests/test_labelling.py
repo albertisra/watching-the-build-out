@@ -8,6 +8,12 @@ from bo import paths
 from bo.labelling import agreement, blind, labels, queue, review
 from bo.labelling.schema import validate_label
 
+# Produced pilot and queue tables. On a fresh clone the data symlinks are empty, so the tests that
+# read them skip with the make target that builds each file.
+PILOT_SITES_V1 = paths.PROCESSED / "pilot" / "pilot_sites_v1.parquet"
+PILOT_NEGATIVES_V1 = paths.PROCESSED / "pilot" / "negatives_v1.parquet"
+QUEUE_ROUND1 = paths.PROCESSED / "labels" / "queue_round1.parquet"
+
 
 def make_queue(n=40):
     strata = ["positive_battery", "positive_pv", "hard_negative", "random_negative"]
@@ -71,6 +77,9 @@ def test_revealed_site_never_in_relabel_set():
     assert not set(again.loc[again["is_relabel"], "queue_id"]) & hit
 
 
+@pytest.mark.skipif(not (PILOT_SITES_V1.is_file() and PILOT_NEGATIVES_V1.is_file()),
+                    reason="pilot_sites_v1.parquet and negatives_v1.parquet not present (fresh clone; "
+                           "run make pilot)")
 def test_test_queue_schema():
     q = queue.make_test_queue()
     queue.validate_queue(q)
@@ -177,6 +186,8 @@ def test_forbidden_keys_raise(key):
         blind.assert_blind({key: 1})
 
 
+@pytest.mark.skipif(not PILOT_SITES_V1.is_file(),
+                    reason="pilot_sites_v1.parquet not present (fresh clone; run make pilot)")
 def test_registry_row_is_filtered_out_of_view():
     pilot = pd.read_parquet(paths.PROCESSED / "pilot" / "pilot_sites_v1.parquet").iloc[0].to_dict()
     # a full registry row must never pass the whitelist
@@ -198,6 +209,8 @@ def test_dop_view_dates():
     assert not any(blind.is_forbidden(k) for k in blind.dop_view({"date_type": "day"}))
 
 
+@pytest.mark.skipif(not QUEUE_ROUND1.is_file(),
+                    reason="queue_round1.parquet not present (fresh clone; run make queue)")
 def test_reveal_facts_only_via_reveal():
     import pandas as pd
 
