@@ -75,7 +75,7 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
 * Review the H5 link outcome: no association beyond the shared trend (`results/market/association_note.md`).
 * Confirm the fresh-clone test rule (data-dependent tests skip with a reason; STATUS decision of 2026-11-30).
 * `CLAUDE.md`: "make test" to "make test-all" before phase reports?
-* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit aa3f0e5 on 2026-11-26, after a publication audit; `HANDOVER.md` added for anyone continuing the work. The sessions of 2026-11-30 and 2026-12-01 are committed on main (2026-12-01) under the M-BSquared noreply identity.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 03ef844 on 2026-12-01, after a publication audit; it carries the sessions of 2026-11-30 and 2026-12-01 under the M-BSquared noreply identity. The next push again needs "push" and a fresh audit.
 
 ## Parked idea: project website
 

@@ -49,7 +49,7 @@ labels are used only to measure agreement with yours.
   2026-11-30).
 * **`CLAUDE.md`:** change "make test" to "make test-all" before phase reports?
 * **SMARD price licence:** under legal review. Recheck before publication.
-* **GitHub:** pushed on 2026-11-26 (commit aa3f0e5) after a publication audit. The next push again needs
-  your "push" and a fresh audit. The sessions of 2026-11-30 and 2026-12-01 are committed on main
-  (2026-12-01, under the M-BSquared noreply identity); commits from this machine carry the GitHub
-  profile identity MBB <176499089+M-BSquared@users.noreply.github.com> and never a personal email.
+* **GitHub:** pushed on 2026-12-01 (commit 03ef844) after a publication audit; it carries the sessions of
+  2026-11-30 and 2026-12-01. The next push again needs your "push" and a fresh audit. Commits from this
+  machine carry the GitHub profile identity MBB <176499089+M-BSquared@users.noreply.github.com> and never
+  a personal email.
