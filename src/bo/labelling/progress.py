@@ -16,7 +16,7 @@ import pandas as pd
 from bo import paths
 from bo.labelling.labels import read_all_rows
 from bo.models.label_sources import AUTHOR, source_of
-from bo.timeline.splits import SPLIT_FILE, fold_map
+from bo.timeline.splits import SPLIT_FILE
 
 QUEUE_VIEW = paths.PROCESSED / "labels" / "queue_round1_view.parquet"
 
@@ -102,8 +102,10 @@ def build_report(labels_dir: Path | None = None) -> str:
             " Section 13 deviation and needs the author's agreement"
         )
     if SPLIT_FILE.is_file():
-        fmap = fold_map(split_file=SPLIT_FILE)
-        fold0_ids = [q for q, f in fmap.items() if f == 0]
+        # Labels are keyed by queue_id only. `fold_map` also maps registry site_ids, which would count each
+        # positive fold-0 item twice (140 keys for 82 items), so the queue_id column is read directly.
+        split = pd.read_parquet(SPLIT_FILE)
+        fold0_ids = sorted(split.loc[split["fold"].astype(int) == 0, "queue_id"].astype(str).unique())
         st = fold0_status(counts, fold0_ids)
         lines.append(
             f"fold 0 ({SPLIT_FILE.name}): {st['n_fold0']} items; pass 1 done: {st['pass1_done']}"

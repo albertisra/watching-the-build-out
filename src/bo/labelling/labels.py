@@ -37,6 +37,8 @@ from .schema import (
 LABELS_FILE = "labels.csv"
 REVEALS_FILE = "reveals.csv"
 UNLOCKS_FILE = "review_unlocks.csv"
+ALIASES_FILE = "labeller_aliases.csv"
+ALIAS_COLUMNS = ("alias", "canonical", "label_source", "decided_utc", "reason")
 BOOL_COLUMNS = ("is_relabel", "relabel_after_dop_seen", "revealed_before", "registry_date_exposed", "coord_coarse")
 
 
@@ -213,6 +215,51 @@ def log_reveal(queue_id: str, labeller_id: str, directory: Path | None = None,
     })
 
 
+def read_aliases(directory: Path | None = None) -> dict[str, str]:
+    """`labeller_aliases.csv`: labeller ids that belong to the same person as a canonical id (plan Section 13,
+    2026-12-03). Only author ids may be aliased; an alias is never itself a canonical id."""
+    p = (directory or paths.LABELS) / ALIASES_FILE
+    if not p.exists():
+        return {}
+    a = pd.read_csv(p, dtype=str, keep_default_na=False)
+    missing = set(ALIAS_COLUMNS) - set(a.columns)
+    if missing:
+        raise ValueError(f"{p.name} lacks columns {sorted(missing)}")
+    if (a["label_source"] != "author").any():
+        raise ValueError(f"{p.name}: only author labeller ids may be aliased")
+    if a["alias"].duplicated().any() or (a["alias"] == a["canonical"]).any():
+        raise ValueError(f"{p.name}: an alias must be unique and differ from its canonical id")
+    if set(a["alias"]) & set(a["canonical"]):
+        raise ValueError(f"{p.name}: an alias cannot also be a canonical id")
+    return dict(zip(a["alias"], a["canonical"], strict=True))
+
+
+def _apply_aliases(df: pd.DataFrame, aliases: dict[str, str]) -> pd.DataFrame:
+    """Rename aliased author ids to their canonical id. The file keeps the ids as written.
+
+    A second first-pass row of one item by the same person (possible only across two ids, because the writer
+    refuses it under one id) is read as a blind relabel: the earlier row stays the label, the later one is a
+    repeat, flagged `relabel_after_dop_seen` if a pass-2 row of that person for the item comes earlier in the file.
+    """
+    if not aliases or not len(df):
+        return df
+    hit = df["labeller_id"].isin(aliases)
+    if (df.loc[hit, "label_source"] != "author").any():
+        raise ValueError("a labeller alias matches model rows; only author ids may be aliased")
+    df = df.copy()
+    df.loc[hit, "labeller_id"] = df.loc[hit, "labeller_id"].map(aliases)
+    first = (df["record_type"] == "label") & ~df["is_relabel"]
+    later = first & df[first].groupby(["queue_id", "labeller_id"]).cumcount().reindex(df.index, fill_value=0).gt(0)
+    for i in df.index[later]:
+        q, who = df.at[i, "queue_id"], df.at[i, "labeller_id"]
+        before = df.loc[:i - 1] if i > df.index[0] else df.iloc[0:0]
+        seen = ((before["record_type"] == "dop_review") & (before["queue_id"] == q)
+                & (before["labeller_id"] == who)).any()
+        df.at[i, "is_relabel"] = True
+        df.at[i, "relabel_after_dop_seen"] = bool(df.at[i, "relabel_after_dop_seen"] or seen)
+    return df
+
+
 def read_all_rows(directory: Path | None = None) -> pd.DataFrame:
     p = (directory or paths.LABELS) / LABELS_FILE
     if not p.exists():
@@ -222,7 +269,7 @@ def read_all_rows(directory: Path | None = None) -> pd.DataFrame:
     df["label_source"] = df["label_source"].replace("", "author") if "label_source" in df else "author"  # before v4
     for c in BOOL_COLUMNS:
         df[c] = df[c].str.lower().eq("true") if c in df else False  # files written before the column existed
-    return df
+    return _apply_aliases(df, read_aliases(directory))
 
 
 def _not_voided(df: pd.DataFrame, record_type: str) -> pd.DataFrame:

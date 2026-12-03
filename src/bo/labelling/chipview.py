@@ -391,16 +391,22 @@ def chip_usable(arr: np.ndarray) -> bool:
 
 
 def dop_usable(queue_id: str) -> bool:
-    """True if the item has a DOP chip on disk whose pixels are usable (`chip_usable`). Shared by the app (pass 2 is
-    offered only then), the panel exporter and the models gate. Restricted states are decided by `dop_status`."""
+    """True if the item has a DOP chip on disk whose pixels are usable (`chip_usable`) and its state's DOP may be
+    shown (`blind.dop_allowed`, judged from the index `state` column). Shared by the app (pass 2 is offered only
+    then), the panel exporter, the progress counter and the models gate, so a use-restricted state
+    (Mecklenburg-Vorpommern) never counts as an item that needs pass 2 (plan Section 13, 2026-12-03)."""
     if queue_id in _USABLE:
         return _USABLE[queue_id]
+    from .blind import dop_allowed
+
     idx = _dop_index()
     ok = False
     if queue_id in idx.index:
         row = idx.loc[queue_id]
         tif = paths.REPO_ROOT / str(row["chip_path"])
-        if row.get("chip_ok") and tif.exists():
+        if not dop_allowed(row.get("state")):
+            ok = False  # restricted state: the chip stays on disk but is never shown or used
+        elif row.get("chip_ok") and tif.exists():
             import rasterio
 
             try:
