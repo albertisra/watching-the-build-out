@@ -1,0 +1,7 @@
+timestamp_utc,attempt_id,mode,event,labels_sha256,freeze_config_hash,detail
+2026-12-03T19:15:12+00:00,cbaf53c42f5d,rehearsal,started,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,out_dir=run_20261203T191511
+2026-12-03T19:15:54+00:00,cbaf53c42f5d,rehearsal,failed,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,"LeakageError: 2 sites have no fold (first: ['L1-0103', 'L1-0204']); the split owner must add them by block"
+2026-12-03T19:16:53+00:00,5c94ac6d5cb7,rehearsal,started,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,out_dir=run_20261203T191652
+2026-12-03T19:29:11+00:00,5c94ac6d5cb7,rehearsal,failed,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,ValueError: battery: training rows hold one class only
+2026-12-03T19:30:14+00:00,8141a9b1a172,rehearsal,started,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,out_dir=run_20261203T193014
+2026-12-03T19:58:32+00:00,8141a9b1a172,rehearsal,failed,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,ValueError: timeline tuning for battery: no feature set gives a finite J

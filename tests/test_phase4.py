@@ -1049,3 +1049,17 @@ def test_pass2_rows_of_unusable_chips_are_ignored_and_counted(tmp_path):
     meta = ["dop_identity", "dop_footprint"]
     pd.testing.assert_frame_equal(a0.drop(columns=meta), a1.drop(columns=meta))
     assert (a1.set_index("site_id").loc[list(blank), "dop_identity"] == "").all()
+
+
+def test_join_drops_sites_without_targets_but_still_guards_folds():
+    """Rehearsal 2026-12-03: an item labelled "unsure" has no target rows and is absent from the
+    target-restricted splits; the join drops its feature rows instead of refusing. A site with targets but no
+    fold still raises."""
+    feats = pd.DataFrame({"site_id": ["S1", "S1", "S2", "S3"], "month": ["2024-01", "2024-02", "2024-01", "2024-01"]})
+    targets = pd.DataFrame({"site_id": ["S1", "S1"], "month": ["2024-01", "2024-02"], "technology": "pv", "y": [0, 1]})
+    splits = pd.DataFrame({"queue_id": ["S1"], "site_id": [None], "cluster_id": [1], "block_id": ["B1"], "fold": [1],
+                           "role": ["development"]})
+    out = phase4._join(feats, targets, splits)
+    assert set(out["site_id"]) == {"S1"} and len(out) == 2
+    with pytest.raises(LeakageError):
+        phase4._join(feats, targets.assign(site_id=["S2", "S2"]), splits)

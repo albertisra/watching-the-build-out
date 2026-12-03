@@ -449,7 +449,10 @@ def usable_s2_only(df: pd.DataFrame) -> pd.Series:
 
 
 def _join(features: pd.DataFrame, targets: pd.DataFrame, splits: pd.DataFrame) -> pd.DataFrame:
-    f = features.copy()
+    # Sites without any target row (an item labelled "unsure" yields none) cannot enter the inner join below and are
+    # absent from the target-restricted `splits`; drop them before the fold check. A site with targets but no fold
+    # still raises in `attach_folds` (rehearsal of 2026-12-03: L1-0103, L1-0204).
+    f = features[features["site_id"].isin(set(targets["site_id"]))].copy()
     f["usable"] = usable_month(f)
     f["usable_s2"] = usable_s2_only(f)
     f = attach_folds(f, splits)
@@ -676,7 +679,7 @@ class DetVariant:
 
 
 def sensitivity_variants(t: str, tech: str, d: DevChoice, s: Phase4Settings, tds: dict[str, TrackData],
-                         truth_dev: dict[str, pd.DataFrame]) -> list[DetVariant]:
+                         truth_dev: dict[str, pd.DataFrame], not_estimable: list | None = None) -> list[DetVariant]:
     """Every detector sensitivity of the register that needs a fitted or selected component, built on development
     folds only, before the freeze. Refits keep the frozen hyperparameters and window variant of the primary (one
     factor changed at a time); theta is reselected on the development out-of-fold scores of the refit."""
@@ -697,7 +700,17 @@ def sensitivity_variants(t: str, tech: str, d: DevChoice, s: Phase4Settings, tds
     if t == "B":
         refits.append(("dop_area_only", d.cfg, "B_area", t, "struct"))
     for name, cfg, key, tkey, truth in refits:
-        oof = _oof(tds[key], cfg)
+        try:
+            oof = _oof(tds[key], cfg)
+        except ValueError as e:
+            if "one class only" not in str(e):
+                raise
+            # A refit whose development training rows hold one class cannot be fitted (rehearsal 2026-12-03: no
+            # high-confidence model label of a battery in Track A). Recorded, never filled in (plan Section 13).
+            if not_estimable is not None:
+                not_estimable.append({"sensitivity": name, "track": t, "technology": tech, "status": "not_estimable",
+                                      "reason": "development training rows hold one class only"})
+            continue
         out.append(DetVariant(name, t, tech, cfg, d.variant, _theta(oof, truth_dev[tkey], tech), key, truth))
     return out
 
@@ -1188,6 +1201,7 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
     # --- development: detectors, primary and every sensitivity variant (before the freeze)
     dev: dict[tuple[str, str], DevChoice] = {}
     variants: list[DetVariant] = []
+    not_estimable: list[dict] = []
     for t in TRACKS:
         tt = time.perf_counter()
         for tech in design.TECHNOLOGIES:
@@ -1198,7 +1212,7 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
         if sens:
             tt = time.perf_counter()
             for tech in design.TECHNOLOGIES:
-                variants += sensitivity_variants(t, tech, dev[(t, tech)], s, tds, truth_dev)
+                variants += sensitivity_variants(t, tech, dev[(t, tech)], s, tds, truth_dev, not_estimable)
             timing[f"develop_sensitivities_track{t}"] = time.perf_counter() - tt
 
     # --- development: timelines (plan 4.4, 4.3)
@@ -1296,7 +1310,7 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
 
     def fold0_pred(name, t):
         return pd.concat([preds[(name, t, tech)][preds[(name, t, tech)]["fold"] == design.TEST_FOLD]
-                          for tech in design.TECHNOLOGIES], ignore_index=True)
+                          for tech in design.TECHNOLOGIES if (name, t, tech) in preds], ignore_index=True)
 
     def thetas(name, t):
         vs = {v.technology: v for v in variants if v.name == name and v.track == t}
@@ -1544,6 +1558,8 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
 
     # --- development tables, fold audit, cost
     res["detector_variants"] = pd.concat([d.variants for d in dev.values()], ignore_index=True)
+    res["sensitivity_not_estimable"] = pd.DataFrame(
+        not_estimable, columns=["sensitivity", "track", "technology", "status", "reason"])
     res["detector_tuning"] = pd.concat([d.tuning for d in dev.values() if len(d.tuning)], ignore_index=True) \
         if any(len(d.tuning) for d in dev.values()) else pd.DataFrame()
     res["thresholds"] = pd.DataFrame([{"technology": v.technology, "track": v.track, "sensitivity": v.name,
