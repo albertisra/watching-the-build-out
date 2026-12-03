@@ -25,7 +25,11 @@ Read this first in any new session. When the author says "keep going", continue 
 ## The only blocker
 
 The author labels the 82 fold-0 test sites: `make label`, then http://127.0.0.1:8501
-(`app/config/labelling.toml`: `fold0_only = true`, `relabel_fraction = 0.25`). The app is not
+(`app/config/labelling.toml`: `fold0_only = true`, `relabel_fraction = 0.25`). He started on 2026-12-02
+(commit 0eb14fa: 2 of 82 sites done, pass 1 and pass 2) under the labeller id **"AI"** (his initials);
+every tool auto-detects the store's single human id, and since app version 0.2.1 the app prefills that id,
+warns when a different one is typed, and shows fold-0 coverage, pace and a rough remaining time in the sidebar
+(counts and durations only). He must keep the same id in every session. The app is not
 running after the terminal closes; start it again with `make label`. Check progress with
 `make label-progress`: counts only, no label answer and no AI label is ever shown.
 

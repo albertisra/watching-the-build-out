@@ -40,7 +40,10 @@ older header is never rewritten: appending to it is refused until the file is mi
 `read_labels` and `read_two_pass` take `labeller_id` and `label_source` filters (default: no filter, so pass both when
 a result must use author labels only). Model rows are written only by `python -m bo.labelling.model_labels write`, which keeps
 pass 1 immutable and refuses a pass 2 that precedes its pass 1. Model-versus-author agreement on the fold-0 items:
-`make model-author-agreement` -> `results/labels/model_author_agreement.csv` (needs at least 30 pairs).
+`make model-author-agreement` -> `results/labels/model_author_agreement.csv` (needs at least 30 pairs). The author's
+labeller id is whatever single human id the store holds: Phase 4 and the agreement runs auto-detect it
+(`bo.models.label_sources.author_id`), so a personal id such as "AI" works like "author"; two human ids stop the run.
+Use the same id in every session: a pass-1 row is unique per (queue_id, labeller_id) and the app resumes per id.
 
 ## `reveals.csv`
 

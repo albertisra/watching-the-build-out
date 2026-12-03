@@ -334,15 +334,20 @@ def compute_model_author_agreement(rows: pd.DataFrame, author: str, model: str, 
                              labels_sha256=labels_sha256)
 
 
-def run_model_author(author: str = "author", model: str = "ai_v2", labels_dir: Path | None = None,
+def run_model_author(author: str | None = None, model: str = "ai_v2", labels_dir: Path | None = None,
                      out_path: Path | None = None, *, splits=None, fold: int = 0, min_pairs: int = MIN_BLIND_PAIRS,
                      n_boot: int | None = None) -> Path:
     """Write `results/labels/model_author_agreement.csv` for the fold-`fold` items of `splits` (default
-    `bo.models.splits.load_splits()`). Never writes into the label store. As for `run`, a minimum below the registered
-    one may not write under results/."""
+    `bo.models.splits.load_splits()`). `author` None (the default) auto-detects the author's labeller id
+    (`bo.models.label_sources.author_id`: the only labeller whose rows are author rows, so a personal id such as
+    "AI" works like "author"; two human ids stop the run). Never writes into the label store. As for `run`, a
+    minimum below the registered one may not write under results/."""
     from bo.models import label_quality
+    from bo.models.label_sources import author_id
     from bo.models.splits import load_splits
     labels_dir = labels_dir or paths.LABELS
+    if author is None:
+        author = author_id(labels_dir, None)
     out_path = Path(out_path) if out_path else paths.RESULTS / "labels" / MODEL_AUTHOR_FILE
     if min_pairs < MIN_BLIND_PAIRS and out_path.resolve().is_relative_to(paths.RESULTS.resolve()):
         raise ValueError(f"min_pairs {min_pairs} is below the registered minimum {MIN_BLIND_PAIRS}")
@@ -389,7 +394,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n-boot", type=int, default=None)
     ap.add_argument("--model-vs-author", metavar="MODEL_LABELLER", default=None,
                     help="write results/labels/model_author_agreement.csv for the fold-0 items instead")
-    ap.add_argument("--author", default="author")
+    ap.add_argument("--author", default=None, help="author labeller id; default: auto-detect the store's one human id")
     args = ap.parse_args(argv)
     if args.model_vs_author:
         try:

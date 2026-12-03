@@ -265,10 +265,10 @@ def test_model_writer_cli(tmp_path, capsys):
 
 
 # ---------------------------------------------------------------- model-author agreement
-def _two_labellers(d, n=34, n_other=5):
+def _two_labellers(d, n=34, n_other=5, author="author"):
     ids = [f"q{i:03d}" for i in range(n + n_other)]
     for i, q in enumerate(ids):
-        labels.append_label(queue_id=q, labeller_id="author", site_class="battery", confidence=3, events=dict(EV),
+        labels.append_label(queue_id=q, labeller_id=author, site_class="battery", confidence=3, events=dict(EV),
                             stratum="x", directory=d)
         if i < n:
             labels.append_label(queue_id=q, labeller_id="ai_v1", site_class="battery" if i % 4 else "PV", confidence=2,
@@ -294,6 +294,17 @@ def test_model_author_agreement_values_and_gates(tmp_path):
         compute_model_author_agreement(rows, "author", "ai_v1", set(ids[:29]), n_boot=50)
     with pytest.raises(TooFewBlindPairsError):  # model rows of the author labeller do not count
         compute_model_author_agreement(rows, "ai_v1", "author", set(ids), n_boot=50)
+
+
+def test_run_model_author_autodetects_a_personal_author_id(tmp_path):
+    # the author may label under a personal id ("AI", not the default "author"): the run must find those rows
+    d = tmp_path / "lab"
+    ids = _two_labellers(d, author="AI")
+    s = pd.DataFrame({"queue_id": ids, "fold": [0] * 34 + [1] * 5, "block_id": [f"b{i % 12}" for i in range(39)]})
+    out = run_model_author(model="ai_v1", labels_dir=d, out_path=tmp_path / "m.csv", splits=s, n_boot=50)
+    assert (pd.read_csv(out)["n_blind_pairs"] == 34).all()
+    with pytest.raises(TooFewBlindPairsError):  # an explicit wrong id pairs nothing, as before
+        run_model_author("author", model="ai_v1", labels_dir=d, out_path=tmp_path / "m2.csv", splits=s, n_boot=50)
 
 
 def test_run_model_author_writes_csv_with_hash(tmp_path):
