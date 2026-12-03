@@ -14,7 +14,7 @@ from __future__ import annotations
 import streamlit as st
 
 from bo import paths
-from bo.labelling import APP_VERSION, chipview, exposure, labels, queue
+from bo.labelling import APP_VERSION, chipview, exposure, labels, progress, queue
 from bo.labelling.blind import session_columns, view_payload
 from bo.labelling.schema import (
     AFTER_SERIES,
@@ -64,7 +64,7 @@ ss = st.session_state
 
 # ------------------------------------------------------------------ session setup
 def init_session():
-    ss.labeller = ss.get("labeller", "author")
+    ss.labeller = ss.get("labeller", progress.labeller_id_default())  # the store's human id, else "author"
     qpath = paths.REPO_ROOT / CFG["queue"]["view_file"]
     if qpath.exists():
         q = queue.load_view(qpath)
@@ -273,8 +273,13 @@ if "queue" not in ss:
 
 with st.sidebar:
     st.text_input("Labeller ID", key="labeller", on_change=rebuild_queue)
+    labeller_warning = progress.labeller_id_warning(typed=ss.labeller)
+    if labeller_warning:
+        st.warning(labeller_warning)
     st.caption(f"app version {APP_VERSION}")
     st.caption(ss.queue_source)
+    for line in progress.sidebar_text(progress.sidebar_status()):
+        st.caption(line)
     mine = labels.read_labels(labeller_id=ss.labeller)
     st.write(f"labelled by you: {len(mine)}")
     st.write(f"position: {min(ss.pos + 1, len(ss.queue))} of {len(ss.queue)}")

@@ -25,7 +25,11 @@ Read this first in any new session. When the author says "keep going", continue 
 ## The only blocker
 
 The author labels the 82 fold-0 test sites: `make label`, then http://127.0.0.1:8501
-(`app/config/labelling.toml`: `fold0_only = true`, `relabel_fraction = 0.25`). The app is not
+(`app/config/labelling.toml`: `fold0_only = true`, `relabel_fraction = 0.25`). He started on 2026-12-02
+(commit 0eb14fa: 2 of 82 sites done, pass 1 and pass 2) under the labeller id **"AI"** (his initials);
+every tool auto-detects the store's single human id, and since app version 0.2.1 the app prefills that id,
+warns when a different one is typed, and shows fold-0 coverage, pace and a rough remaining time in the sidebar
+(counts and durations only). He must keep the same id in every session. The app is not
 running after the terminal closes; start it again with `make label`. Check progress with
 `make label-progress`: counts only, no label answer and no AI label is ever shown.
 
@@ -75,7 +79,10 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
 * Review the H5 link outcome: no association beyond the shared trend (`results/market/association_note.md`).
 * Confirm the fresh-clone test rule (data-dependent tests skip with a reason; STATUS decision of 2026-11-30).
 * `CLAUDE.md`: "make test" to "make test-all" before phase reports?
-* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 03ef844 on 2026-12-01, after a publication audit; it carries the sessions of 2026-11-30 and 2026-12-01 under the M-BSquared noreply identity. The next push again needs "push" and a fresh audit.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 88e10ac on 2026-12-03, the
+  labelling UX 0.2.1 (id prefill with drift warning, sidebar progress, author-id auto-detect in the agreement run);
+  a same-session mini-audit checked the diff for secrets, per-site data, MV derivations, absolute paths, dashes
+  and emails (11 files, no results, no label store changes). The next push again needs "push" and a fresh audit.
 
 ## Parked idea: project website
 

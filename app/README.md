@@ -7,7 +7,10 @@ fold-0 items (`blocks_v1`, `split_fold = 0`) plus blind relabels at `relabel_fra
 
 Quick start (the app runs offline on `127.0.0.1`, reads chips from `data/chips/`, writes `data/labels/`):
 
-1. `make label` opens the app in the browser. Enter your labeller ID in the sidebar.
+1. `make label` opens the app in the browser. Enter your labeller ID in the sidebar: it is prefilled with the
+   store's human id (yours, for example "AI"); typing a different id draws a warning, because every additional
+   human id stops the Phase 4 gate. The sidebar also shows fold-0 coverage, your median pace between saves and
+   a rough remaining time (counts and durations only; no label answer, no item id, no blind-repeat identity).
 2. `make label` first runs `make queue-view`, which writes `data/processed/labels/queue_round1_view.parquet` (queue_id, lat, lon, bundesland) and a DOP index keyed by queue_id. The app reads only these two files, in file order (already a seeded shuffle), and the Earth Engine stores `data/chips/ee_r1` (one platform for the whole round). Items are keyed by queue_id, which is never shown. Only if the queue file is missing does a development queue from the pilot tables appear (the sidebar says so). The app never loads the full queue, the strata file, registry keys, OSM category or land cover; the stratum is looked up from the strata file only when a label row is written. Each item opens on the first month with clear Sentinel-2 observations; the whole series stays navigable.
 3. Look at the filmstrip (S2 true and false colour, S1 VV and VH; `n` = clear observations, B/D = quality flags).
 4. Class: `b` battery `p` PV `c` battery+PV `o` other `n` none `u` unsure. `w` cycles "other technology visible nearby"
