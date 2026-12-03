@@ -1,5 +1,11 @@
 # Resume point (written 2026-11-24)
 
+> **Update 2026-12-03: start with `docs/runbook_ai_v3_phase4.md`.** The author's fold-0 labels are complete
+> (82 pass 1, 71 pass 2, 23 blind repeats). The Phase 4 rehearsal showed that the ai_v2 training labels cannot
+> support the battery analyses. The stronger model labeller `ai_v3` was pre-registered (plan Section 13,
+> 2026-12-03) and runs on Max's machine, followed by the single `make phase4` run. The runbook gives every step.
+> The sections below are older and are kept for context.
+
 Read this first in any new session. When the author says "keep going", continue from the section
 "Next actions" below. `docs/STATUS.md` is the detailed log; this file is the short handover.
 

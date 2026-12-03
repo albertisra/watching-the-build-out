@@ -5,6 +5,9 @@ bottom before running anything. It was written on 2026-11-26.
 
 ## 1. Read these first, in this order
 
+**Current task (2026-12-03): `docs/runbook_ai_v3_phase4.md`.** It covers the ai_v3 model labeller and the single
+Phase 4 run, step by step.
+
 1. `README.md`: what the project asks and how it is built.
 2. `KICKOFF.md`: the full specification. It is never edited. If any other file disagrees with it, it wins.
 3. `CLAUDE.md`: the working rules, condensed from `KICKOFF.md`. Claude Code loads it automatically.
