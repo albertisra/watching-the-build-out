@@ -79,7 +79,10 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
 * Review the H5 link outcome: no association beyond the shared trend (`results/market/association_note.md`).
 * Confirm the fresh-clone test rule (data-dependent tests skip with a reason; STATUS decision of 2026-11-30).
 * `CLAUDE.md`: "make test" to "make test-all" before phase reports?
-* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 03ef844 on 2026-12-01, after a publication audit; it carries the sessions of 2026-11-30 and 2026-12-01 under the M-BSquared noreply identity. The next push again needs "push" and a fresh audit.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 88e10ac on 2026-12-03, the
+  labelling UX 0.2.1 (id prefill with drift warning, sidebar progress, author-id auto-detect in the agreement run);
+  a same-session mini-audit checked the diff for secrets, per-site data, MV derivations, absolute paths, dashes
+  and emails (11 files, no results, no label store changes). The next push again needs "push" and a fresh audit.
 
 ## Parked idea: project website
 
