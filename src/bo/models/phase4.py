@@ -1073,16 +1073,14 @@ def decision_table(metrics_strata: pd.DataFrame, floors: pd.DataFrame, paired: p
 
 
 def stop_rule(timeline_summary: pd.DataFrame, metrics_strata: pd.DataFrame) -> list[str]:
-    """Plan 3.5 on every fold-0 summary set, track and method (review M5). Pooled sets have no minimum n; split
-    and subset variants need n >= MIN_N_INTERVAL so that a single target cannot fire the rule."""
+    """Plan 3.5 on every fold-0 summary set, track and method (review M5). Every set needs n >= MIN_N_INTERVAL
+    (Section 13, 2026-12-04): a perfect score on fewer targets is reported by `stop_rule_small_n`, not stopped."""
     stop = []
     ts = timeline_summary
     if len(ts):
         ts = ts[ts["set"].astype(str).str.startswith("fold0") & (ts["event"] == "S")
                 & (ts.get("sensitivity", PRIMARY) == PRIMARY)]
-        pooled = ~ts["set"].astype(str).str.contains("split") & ~ts["set"].astype(str).str.contains(SEP)
-        big = ts["n"] >= design.MIN_N_INTERVAL
-        hit = ts[(pooled | big) & (ts["mdae"] == 0) & (ts["share_within_0"] >= 0.9)]
+        hit = ts[(ts["n"] >= design.MIN_N_INTERVAL) & (ts["mdae"] == 0) & (ts["share_within_0"] >= 0.9)]
         if len(hit):
             where = sorted({f"{r['set']} track {r['track']} {r['method']} {r['technology']}"
                             for _, r in hit.iterrows()})
@@ -1092,11 +1090,33 @@ def stop_rule(timeline_summary: pd.DataFrame, metrics_strata: pd.DataFrame) -> l
         m = ms[ms["set"].astype(str).str.startswith("fold0") & (ms["stratum"] == "size_class")
                & (ms["value"] == design.SIZE_CLASS_LABELS[0]) & (ms["metric"] == "recall")
                & (ms["estimate"] == 1.0)]
-        m = m[~m["set"].astype(str).str.contains(SEP) | (m["n"] >= design.MIN_N_INTERVAL)]
+        m = m[m["n"] >= design.MIN_N_INTERVAL]
         if len(m):
             where = sorted({f"{r['set']} track {r['track']} {r['technology']}" for _, r in m.iterrows()})
             stop.append(f"recall 1.0 in the 1 to 5 MW class on fold 0 ({'; '.join(where)})")
     return stop
+
+
+def stop_rule_small_n(timeline_summary: pd.DataFrame, metrics_strata: pd.DataFrame) -> list[str]:
+    """Perfect plan 3.5 scores on fewer than MIN_N_INTERVAL targets: reported as small-sample, never a stop."""
+    flags = []
+    ts = timeline_summary
+    if len(ts):
+        ts = ts[ts["set"].astype(str).str.startswith("fold0") & (ts["event"] == "S")
+                & (ts.get("sensitivity", PRIMARY) == PRIMARY)]
+        for _, r in ts[(ts["n"] < design.MIN_N_INTERVAL) & (ts["mdae"] == 0)
+                       & (ts["share_within_0"] >= 0.9)].iterrows():
+            flags.append(f"start MdAE 0 on n={int(r['n'])}: {r['set']} track {r['track']} {r['method']} "
+                         f"{r['technology']}")
+    ms = metrics_strata
+    if len(ms):
+        m = ms[ms["set"].astype(str).str.startswith("fold0") & (ms["stratum"] == "size_class")
+               & (ms["value"] == design.SIZE_CLASS_LABELS[0]) & (ms["metric"] == "recall")
+               & (ms["estimate"] == 1.0) & (ms["n"] < design.MIN_N_INTERVAL)]
+        for _, r in m.iterrows():
+            flags.append(f"recall 1.0 in 1 to 5 MW on n={int(r['n'])}: {r['set']} track {r['track']} "
+                         f"{r['technology']}")
+    return sorted(set(flags))
 
 
 def quarantine_dir(out_dir: Path) -> Path:
@@ -1670,6 +1690,7 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
     # --- plan 3.5 stop rule (every fold-0 set, track and method)
     stop = stop_rule(res["timeline_errors_summary"], res["metrics_strata"])
     meta["stop_rule"] = stop
+    meta["stop_rule_small_n"] = stop_rule_small_n(res["timeline_errors_summary"], res["metrics_strata"])
     target = quarantine_dir(out_dir) if stop else out_dir
     target.mkdir(parents=True, exist_ok=True)
     for name, df in res.items():

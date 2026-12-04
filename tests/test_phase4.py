@@ -607,7 +607,19 @@ def test_stop_rule_checks_track_a_on_all_of_fold0():
     ms = pd.DataFrame([{"set": "fold0_all__pass1_truth", "track": "A", "technology": "pv", "stratum": "size_class",
                         "value": design.SIZE_CLASS_LABELS[0], "metric": "recall", "estimate": 1.0, "n": 3}])
     assert phase4.stop_rule(pd.DataFrame(), ms) == []  # subset variant with n < 10
-    assert phase4.stop_rule(pd.DataFrame(), ms.assign(set="fold0_all")) != []
+    assert phase4.stop_rule(pd.DataFrame(), ms.assign(set="fold0_all", n=12)) != []
+
+
+def test_stop_rule_needs_ten_targets_in_pooled_sets_too():
+    """Section 13, 2026-12-04: a perfect score on fewer than 10 targets is flagged, not a stop."""
+    ts = pd.DataFrame([{"technology": "battery", "method": "hmm", "event": "S", "n": 2, "sensitivity": "primary",
+                        "set": "fold0_all (Track B: open-DOP)", "track": "B", "mdae": 0.0, "share_within_0": 1.0}])
+    ms = pd.DataFrame([{"set": "fold0_all", "track": "B", "technology": "pv", "stratum": "size_class",
+                        "value": design.SIZE_CLASS_LABELS[0], "metric": "recall", "estimate": 1.0, "n": 6}])
+    assert phase4.stop_rule(ts, ms) == []
+    assert len(phase4.stop_rule_small_n(ts, ms)) == 2
+    assert phase4.stop_rule(ts.assign(n=10), ms.assign(n=10)) != []
+    assert phase4.stop_rule_small_n(ts.assign(n=10), ms.assign(n=10)) == []
 
 
 def test_contradicted_detection_counts_once():

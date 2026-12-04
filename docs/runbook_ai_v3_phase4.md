@@ -150,10 +150,8 @@ make phase4
 * If the run ends with `LeakageAuditStop` (plan 3.5, "too good to be true", for example recall 1.0 in a size
   class), the outputs are quarantined. Do not rerun. Audit for leakage as plan 3.5 describes, write the
   finding to `docs/reviews/phase-4.md`, and report to the author before anything else.
-* Known open point for the author: the plan 3.5 stop rule has no minimum count. In the dry rehearsals it fired on
-  recall 1.0 from 6 of 6 sites in the 1 to 5 MW class (PV, Track B), and on battery start MdAE 0 in Track B,
-  where only about 2 dated battery starts sit in the stand-in fold. Whether to add a minimum is a methods decision that only
-  the author can make, and only as a Section 13 row written before the real run.
+* The stop rule needs n >= 10 targets in a set (Section 13, 2026-12-04). Perfect scores on fewer targets are
+  listed in `phase4_meta.json` under `stop_rule_small_n`; report them as small-sample, they do not stop the run.
 
 ## 9. Review and report
 

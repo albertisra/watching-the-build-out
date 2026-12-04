@@ -13,3 +13,4 @@ date,sha256,note
 2026-12-03,edd83abbb7eba792ff98c6c48c070b87c00b6b9bac5229cee1b191e4bb97e7b6,"Section 13 entry: model labeller ai_v3 replaces ai_v2 unconditionally, pre-registered before any ai_v3 label; rehearsal fixes. Only Section 13 changed"
 2026-12-03,a7ee2a16f061139cc8bc830f2dd57f4b4ab9c5cfb9df7f23e18269cf17ffb7ab,"Section 13 entry: application of (c) and (e) of the ai_v3 entry; orthophoto usability table. Only Section 13 changed"
 2026-12-04,b953ff45eabd337ac8221eed9e457a26f701548830c0e874127a1f28379c9eff,"Section 13 entry: model of the labeller ai_v3. Only Section 13 changed"
+2026-12-04,f5df3160337b19f6ac245540d78269980791f41ef8130f2127c01f74e915b722,"Section 13 entry: minimum n of 10 for the plan 3.5 stop rule. Only Section 13 changed"
