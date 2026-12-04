@@ -6,6 +6,14 @@
 > 2026-12-03) and runs on Max's machine, followed by the single `make phase4` run. The runbook gives every step.
 > The sections below are older and are kept for context.
 
+> **Update 2026-12-04 (collaborator machine):** the runbook has started here. The model of ai_v3 is recorded
+> (plan Section 13, 2026-12-04; commit f00aaa9, pushed before any ai_v3 label exists): GLM 5.3 (B300), one
+> inherited model for every batch agent and both passes. Waiting for the author's private data bundle
+> `power_grid_processed_2026-12-03.tar` (1.8 GB, sha256 to be checked, never through GitHub). The moment it sits
+> in `~/Data/Power_Grid/`, the runbook continues: verify the hash, extract, `make test-all`, isolate the panels
+> outside the repository, pilot batch `v2_batch_00` (cost stop), then all batches. The review-mode fix of the
+> same session (fold-0 gate and id prefill, commit 7297f9c) is merged and pushed.
+
 Read this first in any new session. When the author says "keep going", continue from the section
 "Next actions" below. `docs/STATUS.md` is the detailed log; this file is the short handover.
 
@@ -85,10 +93,11 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
 * Review the H5 link outcome: no association beyond the shared trend (`results/market/association_note.md`).
 * Confirm the fresh-clone test rule (data-dependent tests skip with a reason; STATUS decision of 2026-11-30).
 * `CLAUDE.md`: "make test" to "make test-all" before phase reports?
-* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 88e10ac on 2026-12-03, the
-  labelling UX 0.2.1 (id prefill with drift warning, sidebar progress, author-id auto-detect in the agreement run);
-  a same-session mini-audit checked the diff for secrets, per-site data, MV derivations, absolute paths, dashes
-  and emails (11 files, no results, no label store changes). The next push again needs "push" and a fresh audit.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit f00aaa9 on 2026-12-04, the
+  Section 13 record of the ai_v3 model (GLM 5.3), committed and pushed before any ai_v3 label; same session:
+  7297f9c (registry review mode, fold-0 gate and id prefill) and the push record. A same-session mini-audit
+  checked each diff for secrets, per-site data, MV derivations, absolute paths, dashes and emails. The next push
+  again needs "push" and a fresh audit.
 
 ## Parked idea: project website
 

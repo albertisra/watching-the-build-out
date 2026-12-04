@@ -1,27 +1,13 @@
-# Needs the author's input (updated 2026-11-30)
+# Needs the author's input (updated 2026-12-04)
 
-## 1. Label the 82 fold-0 test sites (the only blocker for Phase 4)
+## 1. Fold-0 labelling: complete (done 2026-12-03)
 
-* Run `make label`, then open http://127.0.0.1:8501.
-* You labelled the first sites under the labeller id **"AI"**. Keep exactly that id in every session: the app now
-  prefills it (app version 0.2.1) and warns if a different id is typed, because a second human id stops the Phase 4
-  gate. Pull the latest main before your next session to get this.
-* The sidebar now shows your fold-0 coverage, your pace and a rough remaining time (counts only, from your own
-  saved rows).
-* Check your progress with `make label-progress`: counts only (pass 1 and pass 2 coverage of fold 0,
-  what the Phase 4 gate still needs); it shows no label answer, no AI label and never which items are
-  blind repeats.
-* The app shows only the 82 test sites, plus blind repeats for about a quarter of them.
-* Sites without a usable DOP have no pass 2. These are blank chips, the MV chips (restricted) and sites with no
-  chip at all, 24 queue items in total.
-* Until you have finished, do not open:
-  * `docs/research/signatures.md`;
-  * the tables in `results/features/`;
-  * STATUS row 3.3e;
-  * the AI labels in `data/labels/labels.csv`.
-
-The model labeller `ai_v2` has labelled all 410 items blind: 410 pass-1 rows and 362 pass-2 rows. Its fold-0
-labels are used only to measure agreement with yours.
+The author labelled all 82 fold-0 test sites: pass 1 for all 82, pass 2 for the 71 with a usable unrestricted
+orthophoto, plus 23 blind repeats; the two labeller ids were resolved by alias (plan Section 13, 2026-12-03).
+The labels are final; never change `data/labels/labels.csv` by hand. The current task is
+`docs/runbook_ai_v3_phase4.md`, which runs on the collaborator's machine: the model labeller `ai_v3` and then the
+single `make phase4` run. The model of ai_v3 is recorded (plan Section 13, 2026-12-04: GLM 5.3, one inherited
+model for every batch and both passes).
 
 ## 2. Confirm or reverse decisions taken under your delegation
 
