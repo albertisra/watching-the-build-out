@@ -264,6 +264,30 @@ def test_review_locked_during_open_round(tmp_path):
     assert len(pd.read_csv(tmp_path / labels.UNLOCKS_FILE)) == 1 and len(labels.read_reveals(tmp_path)) == 1
 
 
+def _splits_file(tmp_path, rows):
+    df = pd.DataFrame(rows, columns=["queue_id", "site_id", "fold", "block_id"])
+    p = tmp_path / "blocks.parquet"
+    df.to_parquet(p)
+    return p
+
+
+def test_review_round_ids_scope_to_fold0_when_the_fold_table_exists(tmp_path):
+    # plan 13, 2026-11-20: the author labels fold 0 only, so fold 0 gates the registry review
+    f = _splits_file(tmp_path, [("L1-1", "S1", 0, "B1"), ("L1-2", None, 0, "B1"), ("L1-3", "S3", 1, "B2")])
+    assert review.review_round_ids({"L1-1", "L1-2", "L1-3"}, split_file=f) == {"L1-1", "L1-2"}
+
+
+def test_review_round_ids_fail_closed_without_the_fold_table(tmp_path):
+    ids = review.review_round_ids({"L1-1", "L1-2"}, split_file=tmp_path / "missing.parquet")
+    assert ids == {"L1-1", "L1-2"}
+
+
+def test_review_round_ids_keep_the_round_gate_for_items_outside_the_fold_table(tmp_path):
+    f = _splits_file(tmp_path, [("X1", None, 0, "B1")])  # a development queue whose ids are not in blocks_v1
+    ids = review.review_round_ids({"L1-1", "L1-2"}, split_file=f)
+    assert ids == {"L1-1", "L1-2"}
+
+
 def test_readers_work_on_an_empty_label_folder(tmp_path):
     r = labels.read_labels(tmp_path, "author")
     assert len(r) == 0 and "labeller_id" in r.columns and "queue_id" in r.columns

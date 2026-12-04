@@ -24,6 +24,8 @@ Quick start (the app runs offline on `127.0.0.1`, reads chips from `data/chips/`
    confirmed, `k` contradicts, `q` cannot tell, `i` footprint answer, revise answers if needed, `Enter` saves and goes on.
 8. The labelling session is blind: no registry data, no stratum, no queue ID or site ID, no size, and no reveal button.
    Registry facts exist only in the separate review mode (`make review`), which locks an item's labels before it shows anything.
+   The review gate covers fold 0 once the fold table exists (the author labels fold 0 only, plan 13 of 2026-11-20;
+   the model-labelled development folds no longer keep the review locked) and the whole round otherwise.
 9. About 10 % of already labelled sites return later without their earlier label. Agreement:
    `uv run python -c "from bo.labelling import labels, agreement as a; print(a.agreement_by_dop_exposure(labels.effective_rows(labels.read_all_rows())))"` (a relabel after the labeller did pass 2 for that item is flagged `relabel_after_dop_seen` and is not a Sentinel-only repeat)
 10. Labels: `data/labels/README.md`. Back up by committing `data/labels/`.

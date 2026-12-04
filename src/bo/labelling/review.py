@@ -52,6 +52,22 @@ class RoundOpenError(ValueError):
     """Review mode is locked while the labeller still has unlabelled items in the round."""
 
 
+def review_round_ids(all_ids: Collection[str], split_file: Path | None = None) -> set[str]:
+    """The items that gate this labeller's registry review: fold 0 once the fold table exists (plan 13,
+    2026-11-20: the author labels fold 0 only; the development folds carry model labels, so they must not
+    keep the review locked), else the whole round. A fold table that cannot be read fails closed to the
+    whole round, and a round whose items are not in the fold table keeps the whole-round gate too."""
+    from bo.timeline.splits import SPLIT_FILE, fold_map
+
+    ids = set(all_ids)
+    try:
+        fold0 = {q for q, f in fold_map(split_file=split_file or SPLIT_FILE).items()
+                 if f == 0 and q in ids}
+    except Exception:  # noqa: BLE001 - missing or unreadable fold table: fail closed to the whole round
+        return ids
+    return fold0 if fold0 else ids
+
+
 def open_items(round_queue_ids: Collection[str], labeller_id: str, directory: Path | None = None) -> set[str]:
     """Round items without a committed pass-1 label of this labeller (blind relabels do not count)."""
     return set(round_queue_ids) - set(labels.read_labels(directory, labeller_id)["queue_id"])
