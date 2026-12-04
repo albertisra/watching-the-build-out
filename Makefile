@@ -121,7 +121,7 @@ export-panels: queue-view ## blind label panels (PNG + JSON) of every queue item
 	$(PY) python -m bo.labelling.panels
 
 model-author-agreement: ## model-versus-author agreement on fold-0 items -> results/labels/model_author_agreement.csv; refuses below 30 pairs
-	$(PY) python -m bo.labelling.relabel_agreement --model-vs-author ai_v2
+	$(PY) python -m bo.labelling.relabel_agreement --model-vs-author ai_v3
 
 label-progress: ## author labelling progress counts only; never shows label content, AI answers or which items are blind repeats
 	$(PY) python -m bo.labelling.progress

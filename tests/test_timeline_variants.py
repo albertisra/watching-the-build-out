@@ -237,3 +237,24 @@ def test_register_names_the_adapter_variants():
     for sid in ("S3", "S15", "S16", "S17"):
         names = {n.strip() for n in reg[sid][4].split(",")}
         assert names == set(tv.variants_of(sid))
+
+
+def test_s15_emission_only_sequence_in_a_start_state_this_technology_never_has():
+    """Rehearsal 2026-12-03: an emission-only sequence (the other technology's site) that starts operational,
+    while no sequence of this technology starts so, was infeasible under this technology's pi. It must fit, and it
+    must not change this technology's initial distribution or exit probabilities."""
+    rng = np.random.default_rng(SEED)
+    mu = np.array([0.0, 1.0, 2.0, 3.0])
+    xs, zs = [], []
+    for i in range(10):
+        z = np.r_[np.zeros(20 + i), -np.ones(2), np.ones(3), -np.ones(2), 2 * np.ones(3), -np.ones(2),
+                  3 * np.ones(8)].astype(int)
+        xs.append((mu[np.clip(z, 0, 3)] + rng.normal(0, 0.3, len(z)))[:, None])
+        zs.append(z)
+    other_z = np.r_[3 * np.ones(5), -np.ones(3), 3 * np.ones(5)].astype(int)
+    other_x = rng.normal(3.0, 0.3, (len(other_z), 1))
+    p_own = tv.fit_variant_params(xs, zs, tv.FOUR)
+    p_pool = tv.fit_variant_params([*xs, other_x], [*zs, other_z], tv.FOUR,
+                                   emission_only=[False] * len(xs) + [True])
+    assert np.all(np.isfinite(p_pool.h)) and p_pool.pi[3] == pytest.approx(p_own.pi[3])
+    np.testing.assert_allclose(p_pool.h, p_own.h, rtol=1e-6)

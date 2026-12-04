@@ -471,3 +471,24 @@ def test_p1c_companion_criterion_passes_and_fails_on_the_bound():
     assert rc.p1c_companion(b, h, margin=rc.p1c_companion(b, h)["upper95"])["pass"]
     with pytest.raises(ValueError):
         rc.p1c_companion([True], [True, False])
+
+
+def test_supervised_fit_when_every_phase_change_sits_in_undetermined_months():
+    """Phase 4 rehearsal 2026-12-03: real labels put undetermined months between all phases, so the determined
+    months hold no transition and the Beta(1, b) prior mode gave h = 0; EM then found every sequence infeasible.
+    The EM start now uses the prior mean; the fit must succeed with positive exit probabilities."""
+    rng = np.random.default_rng(SEED)
+    series, states = [], []
+    for i in range(12):
+        z = np.r_[np.zeros(30 + i), -np.ones(3), np.ones(2), -np.ones(2), 2 * np.ones(3), -np.ones(3),
+                  3 * np.ones(10)].astype(int)
+        mu = np.array([0.0, 1.0, 2.0, 3.0])
+        x = (mu[np.clip(z, 0, 3)] + rng.normal(0, 0.3, len(z)))[:, None]
+        series.append(x)
+        states.append(z)
+    # one sequence that starts operational (built before the series) keeps pi > 0 for state 3
+    series.append(rng.normal(3.0, 0.3, (20, 1)))
+    states.append(np.full(20, 3))
+    p = hmm.fit_supervised(series, states)
+    assert np.all(np.isfinite(p.h)) and np.all(p.h > 0)
+    assert np.all(np.diff(p.mu[:, 0]) > 0)

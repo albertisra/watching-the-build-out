@@ -414,8 +414,33 @@ def dop_usable(queue_id: str) -> bool:
                     ok = chip_usable(r.read([1, 2, 3], out_shape=(3, 400, 400)))
             except rasterio.errors.RasterioIOError:
                 ok = False  # unreadable chip
+        elif row.get("chip_ok"):
+            # A machine without the DOP chips (a collaborator's data bundle) reads the verdict computed from the
+            # chips on the data machine (`write_usable_table`); restricted states were decided above.
+            ok = _usable_from_table(queue_id)
     _USABLE[queue_id] = ok
     return ok
+
+
+DOP_USABLE_TABLE = "dop_usable_queue_round1.csv"
+
+
+def _usable_from_table(queue_id: str) -> bool:
+    p = paths.PROCESSED / "labels" / DOP_USABLE_TABLE
+    if not p.exists():
+        return False
+    t = pd.read_csv(p, dtype={"queue_id": str})
+    hit = t.loc[t["queue_id"] == queue_id, "dop_usable"]
+    return bool(len(hit)) and str(hit.iloc[0]).lower() == "true"
+
+
+def write_usable_table(queue_ids, path: Path | None = None) -> Path:
+    """Write `dop_usable` for `queue_ids`, computed from the chips on this machine, so that a machine without the
+    chips gives the same answers. Run only where the chips exist."""
+    rows = [{"queue_id": q, "dop_usable": dop_usable(q)} for q in queue_ids]
+    out = path or paths.PROCESSED / "labels" / DOP_USABLE_TABLE
+    pd.DataFrame(rows).to_csv(out, index=False)
+    return out
 
 
 _DOP_INDEX: pd.DataFrame | None = None

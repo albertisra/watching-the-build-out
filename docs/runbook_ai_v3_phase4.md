@@ -16,25 +16,43 @@ do not skip any. Read `HANDOVER.md` first, then Section 13 of `docs/analysis_pla
   and pass 2, under the ai_v2 protocol with only the model changed. It then replaces ai_v2 unconditionally.
 * A pilot of one batch ran on the author's machine (20 items, pass 1, all valid). It was not written to the label
   store and is discarded, so all of ai_v3 comes from one model on one machine. Start at batch 00.
+* The code is ready (Section 6 below). Your part is: record the model, label, rehearse, run once, review, report.
 
 ## 1. Prerequisites
 
 1. `git pull`, `uv sync --frozen`, `make setup-data`.
-2. A copy of the author's data folder (`~/Data/Power_Grid/`). You need at least:
-   * `processed/label_panels/` (the blind panels, 410 items, about 1.8 GB);
-   * `processed/splits/`, `processed/labels/`, `processed/features/`, `processed/pilot/` and the chip stores
-     Phase 4 reads.
-   Leave out the Mecklenburg-Vorpommern orthophotos (`chips/dop/`, `raw/dop/`), which are restricted to internal
-   use. No pass-2 panel exists for a Mecklenburg-Vorpommern item.
-3. `make test-all` and `make lint` pass. `make label-progress` shows 82 of 82 and 71 of 71 and "phase 4 gate: ready".
+2. The data bundle from the author: `power_grid_processed_2026-12-03.tar` (1.8 GB) and its `.sha256` file.
+   It is shared privately, never through GitHub, because it holds site coordinates and registry tables.
+   ```sh
+   shasum -a 256 -c power_grid_processed_2026-12-03.tar.sha256
+   tar -xf power_grid_processed_2026-12-03.tar -C ~/Data/Power_Grid/    # gives ~/Data/Power_Grid/processed/
+   ```
+   The bundle holds the blind labelling panels (410 items), the splits, the queue, the feature tables, the
+   registry site table and `labels/dop_usable_queue_round1.csv`. The image chips and the orthophotos are not
+   included and are not needed: orthophoto usability is read from that table, computed on the author's machine.
+   Nothing from Mecklenburg-Vorpommern orthophotos is in the bundle.
+3. `make test-all` and `make lint` pass.
+4. `make label-progress` shows 82 of 82 pass 1, 71 of 71 pass 2, and "phase 4 gate: not ready yet". That is
+   expected: the code already names `ai_v3` as the model labeller, and no ai_v3 label exists yet.
 
-## 2. Fix the model before the first label
+## 2. Record the model before the first label
 
-* Section 13 (b) registers "the strongest available Claude model (Opus class)". Use one model for every batch
-  and both passes, and write down its exact name and version.
-* If you use any other model, first append a Section 13 row that names it, before any ai_v3 label exists. Then
-  record its SHA-256 in `results/timeline/analysis_plan_deviation_hashes.csv` (see the rows there for the format).
-  Section 13 is append-only: never edit an earlier row.
+Any capable model may be used, provided that it is one model for every batch and both passes, and that it is
+recorded before the first label. Section 13 (b) currently says "Opus class". Append this row to the end of
+`docs/analysis_plan.md` (Section 13), filling in the brackets:
+
+```
+| <date> | 5, 9 | **Model of the labeller ai_v3 (amends (b) of the ai_v3 entry of 2026-12-03).** ai_v3 is run with <provider and exact model name and version>, for all 410 items, pass 1 and pass 2, on <machine or service>. Everything else in (b) is unchanged. Written before any ai_v3 label exists | the labelling runs on the collaborator's machine | no |
+```
+
+Then record the hash (Section 13 is append-only; never edit an earlier row):
+
+```sh
+h=$(shasum -a 256 docs/analysis_plan.md | cut -d' ' -f1)
+echo "<date>,$h,\"Section 13 entry: model of the labeller ai_v3. Only Section 13 changed\"" >> results/timeline/analysis_plan_deviation_hashes.csv
+```
+
+Commit and push this before labelling starts, so the timestamp shows it came first.
 
 ## 3. Isolate the labeller
 
@@ -76,22 +94,32 @@ For each batch, start one agent with `BRIEF_P2.md`. Its input is that batch's pa
 is `answers_v3_p2_batch_NN.json`. Items without `pass2/panel.json` are skipped. Then run the same `write` command
 on the pass-2 file. Pass 2 needs the item's pass 1 already in the store.
 
-## 6. Switch the code to ai_v3 (Section 13 (c))
+## 6. Code: already prepared
 
-* `src/bo/models/label_sources.py`: set `MODEL_LABELLER = "ai_v3"`, add `"ai_v2"` to
-  `RETIRED_MODEL_LABELLERS`, and update `TRUTH_SOURCE_DEV`.
-* `Makefile` (`model-author-agreement`) and `run_model_author` in `src/bo/labelling/relabel_agreement.py`:
-  set the default model to `ai_v3`.
-* `src/bo/models/phase4.py` module docstring: replace ai_v2 with ai_v3.
-* Two items are registered but not yet built. Build each with tests before the rehearsal:
-  * **(c) ai_v2 sensitivity.** Phase 4 reports one sensitivity with ai_v2 training labels. It must be fitted
-    before the freeze and scored on fold 0 in the same single run, like the other sensitivities in
-    `sensitivity_variants`.
-  * **(e) Battery timelines not estimable.** If the ai_v3 development labels still hold fewer than 40 dated
-    battery starts, `th.tune` must not crash ("no feature set gives a finite J"). It must record battery
-    timelines as not estimable, in the style of `phase4_sensitivity_not_estimable.csv`, and the run continues
-    for PV.
-* `make test-all` and `make lint`.
+Done on 2026-12-03; nothing to change. For reference:
+
+* `MODEL_LABELLER = "ai_v3"` and ai_v2 retired (`src/bo/models/label_sources.py`); `make model-author-agreement`
+  uses ai_v3.
+* **(c) ai_v2 sensitivity** is built: `train_ai_v2` in `phase4.sensitivity_variants`, fitted before the freeze
+  and scored once on fold 0 like the other sensitivities.
+* **(e) not estimable** is built: if a timeline cannot be fitted even spatial-only, Phase 4 writes
+  `phase4_timeline_not_estimable.csv` and continues.
+* Three further bugs were fixed on 2026-12-03 after end-to-end dry rehearsals (STATUS L.9, L.10): predictions
+  now cover every site of the fold table (the paired track comparison needs it), the timeline HMM no longer
+  starts EM at zero transition probabilities (which had made every timeline, PV included, unfittable), and the
+  S15 variant fits emission-only sequences with neutral dynamics (it had refused a battery sequence starting
+  in a state that technology never shows in training).
+* Runtime: once the timelines fit, the development tuning is long (hours on a laptop CPU). Start the rehearsal
+  and the real run where they can run uninterrupted.
+* The whole path, including `train_ai_v2`, ran end to end on a scratch copy of the store (ai_v2 rows copied as
+  ai_v3) on the author's machine. It ended at the pre-registered leakage-audit stop (plan 3.5) on the stand-in
+  fold, which is the guard working: see Section 8 for what to do if it fires in the real run.
+
+After all ai_v3 labels are written, rerun the development-only sensitivities on the new labels:
+
+```sh
+make dev-sensitivities
+```
 
 ## 7. Agreement, rehearsal, check
 
@@ -119,6 +147,13 @@ make phase4
   minimum ..." (e)): the freeze is renamed, never deleted; recovery runs only with `--recover --reason`. If fold 0
   was already scored, the next run counts as a second evaluation and is reported as such.
 * Do not look at fold-0 results before the run has completed and been logged.
+* If the run ends with `LeakageAuditStop` (plan 3.5, "too good to be true", for example recall 1.0 in a size
+  class), the outputs are quarantined. Do not rerun. Audit for leakage as plan 3.5 describes, write the
+  finding to `docs/reviews/phase-4.md`, and report to the author before anything else.
+* Known open point for the author: the plan 3.5 stop rule has no minimum count. In the dry rehearsals it fired on
+  recall 1.0 from 6 of 6 sites in the 1 to 5 MW class (PV, Track B), and on battery start MdAE 0 in Track B,
+  where only about 2 dated battery starts sit in the stand-in fold. Whether to add a minimum is a methods decision that only
+  the author can make, and only as a Section 13 row written before the real run.
 
 ## 9. Review and report
 

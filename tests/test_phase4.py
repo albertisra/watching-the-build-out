@@ -972,7 +972,7 @@ def test_model_fold0_labels_never_reach_a_fit_threshold_or_freeze(tmp_path):
     pd.testing.assert_frame_equal(ma.reset_index(drop=True), mb.reset_index(drop=True))
     assert set(ma.loc[ma["set"].str.startswith("fold0"), "truth_source"]) == {"author labels (evaluation truth)"}
     assert set(ma.loc[~ma["set"].str.startswith("fold0"), "truth_source"]) == {
-        "model labels (ai_v2): training targets, not evaluation truth"}
+        "model labels (ai_v3): training targets, not evaluation truth"}
 
 
 def test_high_confidence_training_sensitivity_runs_in_the_single_run(dry):
@@ -1051,7 +1051,7 @@ def test_pass2_rows_of_unusable_chips_are_ignored_and_counted(tmp_path):
     assert (a1.set_index("site_id").loc[list(blank), "dop_identity"] == "").all()
 
 
-def test_join_drops_sites_without_targets_but_still_guards_folds():
+def test_join_predicts_every_fold_site_and_still_guards_folds():
     """Rehearsal 2026-12-03: an item labelled "unsure" has no target rows and is absent from the
     target-restricted splits; the join drops its feature rows instead of refusing. A site with targets but no
     fold still raises."""
@@ -1060,6 +1060,42 @@ def test_join_drops_sites_without_targets_but_still_guards_folds():
     splits = pd.DataFrame({"queue_id": ["S1"], "site_id": [None], "cluster_id": [1], "block_id": ["B1"], "fold": [1],
                            "role": ["development"]})
     out = phase4._join(feats, targets, splits)
-    assert set(out["site_id"]) == {"S1"} and len(out) == 2
+    assert set(out["site_id"]) == {"S1"} and len(out) == 4  # two months x two technologies
+    assert out["y"].notna().sum() == 2 and out.loc[out["technology"] == "battery", "y"].isna().all()
+    # a site of the fold table without any label still gets prediction rows, with y unknown
+    sp2 = pd.concat([splits, splits.assign(queue_id="S2", cluster_id=2, block_id="B2")], ignore_index=True)
+    out2 = phase4._join(feats, targets, sp2)
+    assert set(out2["site_id"]) == {"S1", "S2"} and out2.loc[out2["site_id"] == "S2", "y"].isna().all()
     with pytest.raises(LeakageError):
         phase4._join(feats, targets.assign(site_id=["S2", "S2"]), splits)
+
+
+def test_assemble_with_the_earlier_model_labeller_keeps_author_fold0(tmp_path):
+    """Plan Section 13, 2026-12-03 (c): the sensitivity takes development labels from another model labeller;
+    fold-0 rows stay the author's, and the source check names the labeller it was given."""
+    from bo.models import label_sources as ls
+
+    splits = pd.DataFrame({"queue_id": ["Q0", "Q1", "Q2"], "block_id": ["a", "b", "c"], "fold": [0, 1, 2]})
+    d = tmp_path / "l"
+    ev = {"pv_clear_month": "2024-01", "pv_struct_month": "2024-03", "pv_complete_month": "2024-06"}
+    append_label(queue_id="Q0", site_class="PV", events=ev, labeller_id="me", directory=d, stratum="r", confidence=3)
+    for who, cls in (("new_model", "PV"), ("old_model", "none")):
+        for q in ("Q1", "Q2"):
+            append_label(queue_id=q, site_class=cls, events=ev if cls == "PV" else None, labeller_id=who,
+                         directory=d, stratum="r", confidence=3, label_source="model")
+    lab = ls.assemble(d, splits, "A", "me", model_labeller="old_model")
+    by = lab.set_index("site_id")
+    assert by.loc["Q0", "labeller_id"] == "me" and by.loc["Q0", "site_class"] == "PV"
+    assert (by.loc[["Q1", "Q2"], "labeller_id"] == "old_model").all()
+    assert (by.loc[["Q1", "Q2"], "site_class"] == "none").all()
+    with pytest.raises(LeakageError):
+        ls.assert_sources(lab, splits, "me", model="new_model")
+
+
+def test_sensitivity_labeller_is_skipped_while_it_equals_the_primary(monkeypatch):
+    """No ai_v2 sensitivity variant while MODEL_LABELLER is still ai_v2; one per technology once it differs."""
+    from bo.models import label_sources as ls
+
+    assert ls.SENSITIVITY_MODEL_LABELLER == "ai_v2"
+    src = inspect.getsource(phase4.sensitivity_variants)
+    assert "SENSITIVITY_MODEL_LABELLER" in src and "train_{prev}" in src

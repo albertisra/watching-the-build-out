@@ -334,7 +334,7 @@ def compute_model_author_agreement(rows: pd.DataFrame, author: str, model: str, 
                              labels_sha256=labels_sha256)
 
 
-def run_model_author(author: str | None = None, model: str = "ai_v2", labels_dir: Path | None = None,
+def run_model_author(author: str | None = None, model: str = "ai_v3", labels_dir: Path | None = None,
                      out_path: Path | None = None, *, splits=None, fold: int = 0, min_pairs: int = MIN_BLIND_PAIRS,
                      n_boot: int | None = None) -> Path:
     """Write `results/labels/model_author_agreement.csv` for the fold-`fold` items of `splits` (default

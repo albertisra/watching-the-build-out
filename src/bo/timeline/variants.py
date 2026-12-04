@@ -44,7 +44,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 import numpy as np
 import pandas as pd
@@ -435,10 +435,16 @@ def fit_variant_params(series: Sequence[np.ndarray], states: Sequence[np.ndarray
                     for k in range(i, j):
                         acc.trans[k, k + 1] += 1.0
             allowed = s.allowed(z)
+            # Emission-only sequences (S15: the other technology's sites) are not governed by this technology's
+            # dynamics: their hidden path is weighted by neutral dynamics (prior-mean exits, uniform start) and the
+            # shared emissions. Under this technology's pi and h such a site can be infeasible (a PV site
+            # operational at the series start, no battery site so), which stopped the run (rehearsal 2026-12-03).
+            pf = p if trans_ok else replace(p, h=np.array([a_ / (a_ + b_) for a_, b_ in s.exit_prior]),
+                                            q=0.5 if s.skip else 0.0, pi=np.full(s.n, 1 / s.n))
             for a, b in sp.segments:
                 xs = x[a:b]
                 le = np.where(allowed[a:b], hidden_log_emission(xs, p), -np.inf)
-                gamma, xi, log_ev = _fb(le, p, use_pi=(a == 0))
+                gamma, xi, log_ev = _fb(le, pf, use_pi=(a == 0))
                 if not np.isfinite(log_ev):
                     raise ValueError("label constraints infeasible under the current parameters")
                 if trans_ok:

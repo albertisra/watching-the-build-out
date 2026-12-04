@@ -12,7 +12,7 @@ that can touch `results/`, `figures/` or the shared freeze:
   the model-versus-author table (at least 30 pairs) of the current store (`bo.models.label_quality`), no
   sensitivity pending and every Section 13 entry this code relies on logged (`bo.models.sensitivities`).
 
-Labels (`bo.models.label_sources`): training and tuning targets on folds 1 to 4 are the model labeller's (`ai_v2`);
+Labels (`bo.models.label_sources`): training and tuning targets on folds 1 to 4 are the model labeller's (`ai_v3`; `ai_v2` only in the train_ai_v2 sensitivity);
 every fold-0 quantity uses the author's labels; the model's fold-0 labels are never loaded. Every table that names
 an evaluation set carries ``truth_source``.
 
@@ -449,14 +449,19 @@ def usable_s2_only(df: pd.DataFrame) -> pd.Series:
 
 
 def _join(features: pd.DataFrame, targets: pd.DataFrame, splits: pd.DataFrame) -> pd.DataFrame:
-    # Sites without any target row (an item labelled "unsure" yields none) cannot enter the inner join below and are
-    # absent from the target-restricted `splits`; drop them before the fold check. A site with targets but no fold
-    # still raises in `attach_folds` (rehearsal of 2026-12-03: L1-0103, L1-0204).
-    f = features[features["site_id"].isin(set(targets["site_id"]))].copy()
+    """Feature rows of every site in `splits` (and of every site with targets), one row per technology, with the
+    target `y` where a label gives one and NaN elsewhere. Predictions therefore never depend on whether a site is
+    labelled in this track (rehearsal 2026-12-03: an item "unsure" in pass 1 but labelled in pass 2 had Track B
+    predictions and no Track A predictions). Training keeps `y.notna()` rows only (`training_rows`). A site with
+    targets but no fold still raises in `attach_folds`."""
+    keep = set(targets["site_id"]) | set(splits["queue_id"].astype(str))
+    f = features[features["site_id"].isin(keep)].copy()
     f["usable"] = usable_month(f)
     f["usable_s2"] = usable_s2_only(f)
     f = attach_folds(f, splits)
-    t = targets[["site_id", "month", "technology", "y"]]
+    grid = f[["site_id", "month"]].merge(pd.DataFrame({"technology": list(design.TECHNOLOGIES)}), how="cross")
+    t = grid.merge(targets[["site_id", "month", "technology", "y"]], on=["site_id", "month", "technology"],
+                   how="left", validate="one_to_one")
     return t.merge(f, on=["site_id", "month"], how="inner", validate="many_to_one")
 
 
@@ -699,6 +704,13 @@ def sensitivity_variants(t: str, tech: str, d: DevChoice, s: Phase4Settings, tds
               ("train_high_confidence", d.cfg, f"{t}_hc", f"{t}_hc", "struct")]
     if t == "B":
         refits.append(("dop_area_only", d.cfg, "B_area", t, "struct"))
+    prev = label_sources.SENSITIVITY_MODEL_LABELLER
+    if prev != label_sources.MODEL_LABELLER:  # Section 13, 2026-12-03 (c)
+        if f"{t}_prev" in tds:
+            refits.append((f"train_{prev}", d.cfg, f"{t}_prev", f"{t}_prev", "struct"))
+        elif not_estimable is not None:
+            not_estimable.append({"sensitivity": f"train_{prev}", "track": t, "technology": tech,
+                                  "status": "not_estimable", "reason": f"no complete {prev} development labels"})
     for name, cfg, key, tkey, truth in refits:
         try:
             oof = _oof(tds[key], cfg)
@@ -1169,6 +1181,17 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
     tgt_clear = {t: monthly_targets(lab[t], keys, onset=SENSITIVITY_ONSET, brackets=PRIMARY_MAPPING["brackets"])
                  for t in TRACKS} if sens else {}
     tgt_mid = monthly_targets(lab["B"], keys, onset=PRIMARY_MAPPING["onset"], brackets="midpoint") if sens else None
+    # Section 13, 2026-12-03 (c): development training labels from the earlier model labeller, fold-0 truth unchanged
+    prev = label_sources.SENSITIVITY_MODEL_LABELLER
+    tgt_prev: dict[str, pd.DataFrame] = {}
+    if sens and prev != label_sources.MODEL_LABELLER:
+        for t in TRACKS:
+            try:
+                lab_prev = label_sources.assemble(inputs.labels_dir, splits_all, t, inputs.labeller_id,
+                                                  inputs.rehearsal, unusable_dop=unusable, model_labeller=prev)
+            except (LeakageError, ValueError):
+                continue  # the earlier labeller's rows are missing: recorded as not estimable below
+            tgt_prev[t] = monthly_targets(lab_prev, keys, **PRIMARY_MAPPING)
     eval_truth_targets = tgt["B"]  # pass 2 (fallback pass 1, flagged) is the primary truth for both tracks
     splits = validate_splits(inputs.splits)
     splits = splits[splits["queue_id"].isin(set(tgt["A"]["site_id"]) | set(tgt["B"]["site_id"]))]
@@ -1191,12 +1214,16 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
         tds["B_area"] = TrackData("B", inputs, tgt["B"], splits, dop_area)
         for t in TRACKS:
             tds[f"{t}_hc"] = TrackData(t, inputs, tgt_hc[t], splits, dop_cfgs)
+        for t, tp in tgt_prev.items():  # restricted to the sites of the primary population (identical folds)
+            tgt_prev[t] = tp[tp["site_id"].isin(set(splits["queue_id"]))].reset_index(drop=True)
+            tds[f"{t}_prev"] = TrackData(t, inputs, tgt_prev[t], splits, dop_cfgs)
     dstart, dend = design.dev_window()
     hstart, hend = design.holdout_window()
     truth_dev = {t: _truth(tgt[t], splits, dstart, dend) for t in TRACKS}
     if sens:
         truth_dev.update({f"{t}_clear": _truth(tgt_clear[t], splits, dstart, dend) for t in TRACKS})
         truth_dev.update({f"{t}_hc": _truth(tgt_hc[t], splits, dstart, dend) for t in TRACKS})
+        truth_dev.update({f"{t}_prev": _truth(tgt_prev[t], splits, dstart, dend) for t in tgt_prev})
 
     # --- development: detectors, primary and every sensitivity variant (before the freeze)
     dev: dict[tuple[str, str], DevChoice] = {}
@@ -1219,6 +1246,7 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
     dev_sites = list(folds[folds.isin(design.DEV_FOLDS)].index)
     tl_cfg: dict[tuple[str, str], th.TimelineConfig] = {}
     tl_meta, tl_tuning = [], []
+    tl_not_estimable: list[dict] = []
     tl_var: dict[tuple[str, str, str], tlv.VariantFit] = {}
     brackets = {t: {tech: th.label_brackets(lab[t], tech) for tech in design.TECHNOLOGIES} for t in TRACKS}
     eval_brackets = {tech: th.label_brackets(lab["B"], tech) for tech in design.TECHNOLOGIES}
@@ -1232,10 +1260,21 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
                 sites = [x for x in dev_sites if x in pop]
                 base_ok = th.training_base(tgt[t], brackets[t][tech], sites, tech)
                 cfg0 = th.TimelineConfig(tech, (s.timeline_candidates[tech][0],), t)
-                cfg, log = th.tune(inputs.features, tgt[t], brackets[t][tech], folds.to_dict(), sites, cfg0,
-                                   s.timeline_candidates[tech], slot=dev_slot if t == "B" else None,
-                                   spatial_only=not base_ok["met"], max_features=s.timeline_max_features,
-                                   bocpd_grid=s.bocpd_grid)
+                try:
+                    cfg, log = th.tune(inputs.features, tgt[t], brackets[t][tech], folds.to_dict(), sites, cfg0,
+                                       s.timeline_candidates[tech], slot=dev_slot if t == "B" else None,
+                                       spatial_only=not base_ok["met"], max_features=s.timeline_max_features,
+                                       bocpd_grid=s.bocpd_grid)
+                except ValueError as e:
+                    if "no feature set gives a finite J" not in str(e):
+                        raise
+                    # Section 13, 2026-12-03 (e), after plan 4.3 branch 3: no timeline can be fitted on the
+                    # development labels; recorded as not estimable, never filled in. The run continues.
+                    tl_not_estimable.append({**base_ok, "track": t, "n_dev_targets": len(sites),
+                                             "status": "not_estimable", "reason": str(e)})
+                    tl_meta.append({**base_ok, "track": t, "n_dev_targets": len(sites),
+                                    "guard": "not estimable", "features": ""})
+                    continue
                 tl_cfg[(t, tech)] = cfg
                 if sens:  # S3, S15, S16, S17 (docs/research/timeline_sensitivities.md Section 3): fitted before
                     tl_var.update(timeline_variants(inputs.features, tgt[t], brackets[t][tech], folds.to_dict(),
@@ -1460,6 +1499,8 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
         evs = ("S", "S_prime", "E")
         for t in TRACKS:
             for tech in design.TECHNOLOGIES:
+                if (t, tech) not in tl_cfg:  # not estimable on the development labels (Section 13 (e))
+                    continue
                 cfg = tl_cfg[(t, tech)]
                 freeze.guard_test_fold([design.TEST_FOLD], cfg.component(), cfg.as_dict(), fpath)
                 in_track = [x for x in fold0 if t == "A" or x in open0]
@@ -1553,6 +1594,9 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
     res["timeline_exclusions"] = pd.DataFrame(tl_excl).assign(quantity_type="observed (label counts)") \
         if tl_excl else pd.DataFrame()
     res["timeline_config"] = pd.DataFrame(tl_meta)
+    res["timeline_not_estimable"] = pd.DataFrame(
+        tl_not_estimable, columns=["technology", "track", "n_starts", "n_completions", "required", "met",
+                                   "n_dev_targets", "status", "reason"])
     res["timeline_tuning"] = pd.concat(tl_tuning, ignore_index=True) if tl_tuning else pd.DataFrame()
     res["label_noise_floor"] = noise.assign(quantity_type="observed (author labels)")
 

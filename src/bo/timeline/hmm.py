@@ -322,6 +322,18 @@ def _m_step(s: _Stats, n_iter_var: int = 50) -> HmmParams:
     return HmmParams(h, mu, var, pi)
 
 
+def _em_start(p: HmmParams) -> HmmParams:
+    """EM starting point. The determined months alone can hold no observed transition (real labels put
+    undetermined months between phases), and a Beta(1, b) prior then has its mode at h = 0; likewise an initial
+    state never observed gets pi = 0. EM cannot leave such a zero, and every label-constrained sequence becomes
+    infeasible (Phase 4 rehearsal of 2026-12-03). Zeros are replaced by the prior mean, as in `prior_default`.
+    Only the start changes; the estimate EM converges to is the registered MAP."""
+    h = np.where(p.h <= 0, [a / (a + b) for a, b in EXIT_PRIOR], p.h)
+    alpha = np.asarray(INIT_PRIOR)
+    pi = np.where(p.pi <= 0, alpha / alpha.sum(), p.pi)
+    return HmmParams(h, p.mu, p.var, pi / pi.sum())
+
+
 def fit_supervised(series: list[np.ndarray], states: list[np.ndarray], n_iter: int = 100,
                    tol: float = 1e-8) -> HmmParams:
     """Supervised MAP from labelled monthly phase sequences (one label per calendar month).
@@ -346,6 +358,7 @@ def fit_supervised(series: list[np.ndarray], states: list[np.ndarray], n_iter: i
     p = _m_step(s)
     if not any(np.any(z == UNDETERMINED) for _, z in data):
         return p
+    p = _em_start(p)
     for _ in range(n_iter):
         s = _Stats(d)
         for x, z in data:

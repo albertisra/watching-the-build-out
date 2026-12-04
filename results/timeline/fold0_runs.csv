@@ -5,3 +5,7 @@ timestamp_utc,attempt_id,mode,event,labels_sha256,freeze_config_hash,detail
 2026-12-03T19:29:11+00:00,5c94ac6d5cb7,rehearsal,failed,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,ValueError: battery: training rows hold one class only
 2026-12-03T19:30:14+00:00,8141a9b1a172,rehearsal,started,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,out_dir=run_20261203T193014
 2026-12-03T19:58:32+00:00,8141a9b1a172,rehearsal,failed,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,ValueError: timeline tuning for battery: no feature set gives a finite J
+2026-12-03T21:45:15+00:00,b2b75d0a3d11,rehearsal,started,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,out_dir=run_20261203T214515
+2026-12-03T22:14:14+00:00,b2b75d0a3d11,rehearsal,freeze_written,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,ce55b9afa5beb0b040801fff2c6cf74a49218e5a79fe147d87772758d5f5e3c1,
+2026-12-03T22:14:14+00:00,b2b75d0a3d11,rehearsal,fold0_scoring,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,rehearsal: development fold standing in
+2026-12-03T22:17:59+00:00,b2b75d0a3d11,rehearsal,failed,ba0e916c33a7a311fdf3a199a8d235c155ae357b121e1599c8f018eca625a1fc,,"LeakageError: battery, open_dop: the tracks were scored on different fold-0 targets"

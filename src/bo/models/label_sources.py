@@ -31,13 +31,16 @@ from . import design
 from .guards import LeakageError
 from .targets import TRACK_LABEL_PASS, primary_labels
 
-MODEL_LABELLER = "ai_v2"
+MODEL_LABELLER = "ai_v3"  # Section 13, 2026-12-03: replaces ai_v2 unconditionally
 # Retired model labellers (analysis plan 13, 2026-11-23): their rows stay in the store as model rows but are never
 # selected, because training rows are picked by `MODEL_LABELLER` and fold-0 rows by the author's id.
-RETIRED_MODEL_LABELLERS = ("ai_v1",)
+RETIRED_MODEL_LABELLERS = ("ai_v1", "ai_v2")  # ai_v2 rows feed only the train_ai_v2 sensitivity
+# Plan Section 13, 2026-12-03 (c): when `MODEL_LABELLER` is ai_v3, Phase 4 adds one sensitivity whose development
+# training labels come from this earlier labeller. While both names are equal the sensitivity is skipped.
+SENSITIVITY_MODEL_LABELLER = "ai_v2"
 MODEL, AUTHOR = "model", "author"
 TRUTH_SOURCE_FOLD0 = "author labels (evaluation truth)"
-TRUTH_SOURCE_DEV = "model labels (ai_v2): training targets, not evaluation truth"
+TRUTH_SOURCE_DEV = "model labels (ai_v3): training targets, not evaluation truth"
 HIGH_CONFIDENCE = 3  # entry part (e): model item confidence 3 of 1 to 3 (assumption M27)
 
 
@@ -85,28 +88,34 @@ def _fold_sets(splits: pd.DataFrame) -> tuple[set[str], set[str]]:
 
 
 def assemble(labels_dir: Path, splits: pd.DataFrame, track: str, author: str | None = None,
-             rehearsal: bool = False, unusable_dop: Iterable[str] = (), **pass_kw) -> pd.DataFrame:
+             rehearsal: bool = False, unusable_dop: Iterable[str] = (), model_labeller: str | None = None,
+             **pass_kw) -> pd.DataFrame:
     """Labels of one track: model labels for development items, author labels for fold-0 items, nothing else.
     `pass_kw` overrides `TRACK_LABEL_PASS[track]`. `unusable_dop`: items whose DOP chip is unusable; their pass-2
     rows are ignored, so Track B falls back to pass 1 (``label_pass_used = pre_dop``). ``rehearsal``: the splits hold no real fold-0 item and a
-    development fold stands in for fold 0, so every item, the stand-in included, keeps its model label."""
+    development fold stands in for fold 0, so every item, the stand-in included, keeps its model label.
+    `model_labeller`: the development labeller (default `MODEL_LABELLER`; the Section 13 (c) sensitivity passes
+    `SENSITIVITY_MODEL_LABELLER`). Fold-0 rows are the author's in every case."""
     kw = {**TRACK_LABEL_PASS[track], **pass_kw, "unusable_dop": frozenset(map(str, unusable_dop))}
     f0, dev = _fold_sets(splits)
-    m = primary_labels(labels_dir, MODEL_LABELLER, track=track, **kw)
+    model = model_labeller or MODEL_LABELLER
+    m = primary_labels(labels_dir, model, track=track, **kw)
     if rehearsal:
         out = m[m["site_id"].astype(str).isin(f0 | dev)].assign(label_source=MODEL).reset_index(drop=True)
-        assert_sources(out, splits, MODEL_LABELLER)
+        assert_sources(out, splits, model, model=model)
         return out
     aid = author_id(labels_dir, author)
     a = primary_labels(labels_dir, aid, track=track, **kw)
     out = pd.concat([m[m["site_id"].astype(str).isin(dev)].assign(label_source=MODEL),
                      a[a["site_id"].astype(str).isin(f0)].assign(label_source=AUTHOR)], ignore_index=True)
-    assert_sources(out, splits, aid)
+    assert_sources(out, splits, aid, model=model)
     return out
 
 
-def assert_sources(lab: pd.DataFrame, splits: pd.DataFrame, author: str) -> None:
-    """Development rows come from the model labeller, fold-0 rows from the author, one row per item."""
+def assert_sources(lab: pd.DataFrame, splits: pd.DataFrame, author: str, model: str | None = None) -> None:
+    """Development rows come from the model labeller (`model`, default `MODEL_LABELLER`), fold-0 rows from the
+    author, one row per item."""
+    model = model or MODEL_LABELLER
     f0, dev = _fold_sets(splits)
     s = lab["site_id"].astype(str)
     if s.duplicated().any():
@@ -114,9 +123,9 @@ def assert_sources(lab: pd.DataFrame, splits: pd.DataFrame, author: str) -> None
     bad0 = lab[s.isin(f0) & (lab["labeller_id"].astype(str) != author)]
     if len(bad0):
         raise LeakageError(f"{len(bad0)} fold-0 labels not from the author: fold-0 truth is author labels only")
-    badd = lab[s.isin(dev) & (lab["labeller_id"].astype(str) != MODEL_LABELLER)]
+    badd = lab[s.isin(dev) & (lab["labeller_id"].astype(str) != model)]
     if len(badd):
-        raise LeakageError(f"{len(badd)} development labels not from {MODEL_LABELLER}")
+        raise LeakageError(f"{len(badd)} development labels not from {model}")
     if (~s.isin(f0 | dev)).any():
         raise LeakageError("labels of items without a fold")
 
