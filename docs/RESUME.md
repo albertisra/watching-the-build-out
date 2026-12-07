@@ -94,10 +94,11 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
   stage 2 on a measured flagged fraction; `docs/decisions_pending.md`); the plan 3.5 stop-rule minimum
   (n of at least 10 in every set, smaller perfect scores flagged as small-sample; author entry in Section 13,
   commit 18268f9).
-* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 98d5fad on 2026-12-07, the
-  team decisions of 2026-12-04 (staged option D for Phase 5, the website skeleton, LFS for benign artifacts)
-  plus the team working documents; a same-session mini-audit checked the diff for secrets, per-site data, MV
-  derivations, absolute paths, dashes and emails. The next push again needs "push" and a fresh audit.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 767b487 on 2026-12-07, the
+  website upgrade (the "How it works" flow diagram and the phase status table). Earlier the same day: ad0f227
+  and 98d5fad (the team decisions of 2026-12-04, the website skeleton, LFS for benign artifacts, the team
+  working documents). A same-session mini-audit checked each diff for secrets, per-site data, MV derivations,
+  absolute paths, dashes and emails. The next push again needs "push" and a fresh audit.
 
 ## Parked idea: project website (skeleton built 2026-12-04)
 

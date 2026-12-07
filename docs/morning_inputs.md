@@ -40,8 +40,9 @@ model for every batch and both passes).
   2026-11-30).
 * **`CLAUDE.md`:** change "make test" to "make test-all" before phase reports?
 * **SMARD price licence:** under legal review. Recheck before publication.
-* **GitHub:** pushed on 2026-12-07 (commit 98d5fad: the team decisions of 2026-12-04, the website skeleton,
-  LFS for benign artifacts, the team working documents). The next push again needs your "push" and a fresh
+* **GitHub:** pushed on 2026-12-07 (commits 98d5fad, ad0f227 and 767b487: team decisions of 2026-12-04,
+  the website skeleton and its "How it works" diagram upgrade, LFS for benign artifacts, the team working
+  documents). The next push again needs your "push" and a fresh
   audit. Commits from this
   machine carry the GitHub profile identity MBB <176499089+M-BSquared@users.noreply.github.com> and never
   a personal email.
