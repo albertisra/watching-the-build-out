@@ -17,6 +17,7 @@
   <a class="wordmark" href="#top">Watching the Build-out</a>
   <nav>
     <a href="#method">Method</a>
+    <a href="#how">How it works</a>
     <a href="#hypotheses">Hypotheses</a>
     <a href="#results">Results</a>
     <a href="#data">Data</a>
@@ -59,7 +60,6 @@
         <circle cx="150" cy="115" r="3" fill="#2f7a5f"/>
         <circle cx="270" cy="215" r="3" fill="#2f7a5f"/>
         <circle cx="305" cy="68" r="3" fill="#2f7a5f"/>
-        <text x="60" y="272" fill="#8fa3b5" font-family="Georgia, serif" font-size="15">a transparent grid of candidate cells, then the four-band read of the flagged ones</text>
       </svg>
     </figure>
   </div>
@@ -110,7 +110,101 @@
   </div>
 </section>
 
-<section class="section alt" id="hypotheses">
+<section class="section alt" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p>The whole system on one page: what flows in, what each stage does, and where the five tested
+    claims come from. Every box is code in the repository.</p>
+    <!-- Authored flow diagram, same content as the Mermaid graph in docs/PROJECT_OVERVIEW.md. No results, only structure. -->
+    <figure class="diagram" role="img" aria-label="Pipeline flow: registry, satellite and orthophoto inputs feed the queue, chips, features and labels; detectors and timelines lead to one registered run scored on the untouched test fold; durations feed scenarios; outputs are the five hypotheses and the write-up.">
+      <svg viewBox="0 0 920 640" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink)"/>
+          </marker>
+          <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)"/>
+          </marker>
+        </defs>
+        <style>
+          .box { fill: var(--alt); stroke: var(--ink); stroke-width: 1; }
+          .src { fill: none; stroke: var(--muted); stroke-width: 1; }
+          .out { fill: #e4efe9; stroke: var(--green); stroke-width: 1.2; }
+          .edge { stroke: var(--ink); stroke-width: 1.2; fill: none; marker-end: url(#arr); }
+          .edgeg { stroke: var(--green); stroke-width: 1.2; fill: none; marker-end: url(#arrg); }
+          .lbl { font-family: var(--sans); font-size: 12px; fill: var(--ink); }
+          .cap { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+          .hcap { font-family: var(--serif); font-size: 13px; fill: var(--muted); font-style: italic; }
+        </style>
+        <!-- column captions -->
+        <text x="16" y="14" class="hcap">Inputs (observed, free)</text>
+        <text x="300" y="14" class="hcap">Pipeline stages</text>
+        <text x="680" y="14" class="hcap">Tested claims</text>
+        <!-- inputs -->
+        <rect x="16" y="24" width="184" height="44" class="src"/><text x="26" y="42" class="lbl">MaStR registry</text><text x="26" y="58" class="cap">site dates, status, capacity</text>
+        <rect x="16" y="150" width="184" height="44" class="src"/><text x="26" y="168" class="lbl">Sentinel-1 / Sentinel-2</text><text x="26" y="184" class="cap">radar and optical time series</text>
+        <rect x="16" y="206" width="184" height="44" class="src"/><text x="26" y="224" class="lbl">Open state orthophotos</text><text x="26" y="240" class="cap">12 states, 20 to 40 cm</text>
+        <rect x="16" y="452" width="184" height="44" class="src"/><text x="26" y="470" class="lbl">BNetzA commitments</text><text x="26" y="486" class="cap">connection statistics, CC BY 4.0</text>
+        <rect x="16" y="508" width="184" height="44" class="src"/><text x="26" y="526" class="lbl">Energy-Charts</text><text x="26" y="542" class="cap">production and prices, CC BY 4.0</text>
+        <!-- stages -->
+        <rect x="300" y="24" width="252" height="40" class="box"/><text x="312" y="48" class="lbl">Registry site table <tspan class="cap">make registry</tspan></text>
+        <rect x="300" y="80" width="252" height="40" class="box"/><text x="312" y="98" class="lbl">Queue: 410 labelled areas</text><text x="312" y="112" class="cap">82 test fold, 328 development</text>
+        <rect x="300" y="136" width="252" height="40" class="box"/><text x="312" y="160" class="lbl">Image chips (S1, S2, DOP)</text>
+        <rect x="300" y="192" width="252" height="40" class="box"/><text x="312" y="216" class="lbl">Physics features, monthly stacks</text>
+        <rect x="300" y="248" width="252" height="46" class="box"/><text x="312" y="266" class="lbl">Labels, blind</text><text x="312" y="282" class="cap">human on the test fold; model labeller on all 410</text>
+        <rect x="300" y="310" width="252" height="46" class="box"/><text x="312" y="328" class="lbl">Detectors, two tracks, and</text><text x="312" y="344" class="lbl">HMM phase timelines</text>
+        <rect x="300" y="372" width="252" height="46" class="box"/><text x="312" y="390" class="lbl">The single registered run</text><text x="312" y="406" class="cap">scored once on the untouched test fold</text>
+        <rect x="300" y="434" width="252" height="46" class="box"/><text x="312" y="452" class="lbl">Discovery scan and capacity</text><text x="312" y="468" class="lbl">scenarios, Monte Carlo</text>
+        <!-- outputs -->
+        <rect x="680" y="290" width="224" height="40" class="out"/><text x="692" y="314" class="lbl">H1 detection performance</text>
+        <rect x="680" y="340" width="224" height="40" class="out"/><text x="692" y="364" class="lbl">H2 construction phases</text>
+        <rect x="680" y="390" width="224" height="40" class="out"/><text x="692" y="414" class="lbl">H3 lead time vs registry</text>
+        <rect x="680" y="452" width="224" height="40" class="out"/><text x="692" y="476" class="lbl">H4 pipeline gap</text>
+        <rect x="680" y="502" width="224" height="40" class="out"/><text x="692" y="526" class="lbl">H5 market link, descriptive</text>
+        <rect x="680" y="556" width="224" height="40" class="out"/><text x="692" y="580" class="lbl">Review, paper, this page</text>
+        <!-- edges: inputs to stages -->
+        <path class="edge" d="M200 46 L300 46"/>
+        <path class="edge" d="M200 172 C 250 172, 260 152, 300 152"/>
+        <path class="edge" d="M200 228 C 250 228, 260 160, 300 158"/>
+        <!-- stage chain -->
+        <path class="edge" d="M426 64 L426 80"/>
+        <path class="edge" d="M426 120 L426 136"/>
+        <path class="edge" d="M426 176 L426 192"/>
+        <path class="edge" d="M426 232 L426 248"/>
+        <path class="edge" d="M426 294 L426 310"/>
+        <path class="edge" d="M426 356 L426 372"/>
+        <path class="edge" d="M426 418 L426 434"/>
+        <!-- evaluation truth: human labels straight to the run, dashed -->
+        <path class="edge" d="M312 276 C 268 300, 268 380, 300 392" stroke-dasharray="4 4"/>
+        <text x="228" y="360" class="cap" transform="rotate(-90 228 360)">evaluation truth (human test fold)</text>
+        <!-- run to H1 H2 H3 -->
+        <path class="edgeg" d="M552 395 C 610 395, 620 310, 680 310"/>
+        <path class="edgeg" d="M552 400 L680 360"/>
+        <path class="edgeg" d="M552 405 C 610 405, 620 410, 680 410"/>
+        <!-- registry dates enter only afterwards -->
+        <path class="edgeg" d="M100 68 C 60 160, 40 400, 690 404" stroke-dasharray="3 4"/>
+        <text x="120" y="392" class="cap">registry dates compared only after the run</text>
+        <!-- run and scan to scenarios chain already drawn; scan to H4, H5 -->
+        <path class="edgeg" d="M552 460 L680 472"/>
+        <path class="edgeg" d="M552 470 C 610 470, 620 522, 680 522"/>
+        <path class="edgeg" d="M200 474 C 300 474, 500 470, 680 472" stroke-dasharray="2 4"/>
+        <path class="edgeg" d="M200 530 C 300 530, 560 524, 680 522"/>
+        <!-- outputs to paper -->
+        <path class="edgeg" d="M792 330 C 660 330, 660 576, 680 576"/>
+        <path class="edgeg" d="M792 380 C 668 380, 668 576, 680 576"/>
+        <path class="edgeg" d="M792 542 L792 556"/>
+        <!-- guards band -->
+        <rect x="16" y="608" width="888" height="26" fill="none" stroke="var(--muted)" stroke-dasharray="4 3"/>
+        <text x="26" y="625" class="cap">Blind labelling | spatial block cross-validation | temporal hold-out | leakage audit with stop | one registered run | append-only deviation log</text>
+      </svg>
+    </figure>
+    <p class="diagram-key">Solid arrows are data flow into and through the pipeline. The dashed arrow from the
+    labels is the evaluation truth: the human labels of the test fold score the run after all training and
+    tuning. Registry dates are compared only after the run, never as an input.</p>
+  </div>
+</section>
+
+<section class="section" id="hypotheses">
   <div class="wrap">
     <h2>Hypotheses</h2>
     <!-- KICKOFF.md 2.3, unchanged wording of the five hypotheses, compressed for the page. -->
@@ -129,7 +223,7 @@
   </div>
 </section>
 
-<section class="section" id="results">
+<section class="section alt" id="results">
   <div class="wrap">
     <h2>Results</h2>
     <p>None are published yet. The evaluation runs under a pre-registered plan; this page states findings when
@@ -146,11 +240,22 @@
       <figure class="slot"><figcaption>Pipeline gap against connection commitments</figcaption>
         <p class="src">from <code>results/scenarios/</code> against <code>results/registry/bnetza_commitments.csv</code> (H4)</p></figure>
     </div>
+    <!-- Phase states: docs/RESUME.md and docs/STATUS.md, 2026-12-07. Facts, not results. -->
+    <h3>Where the eight phases stand</h3>
+    <table class="phases">
+      <tr><th>Phase</th><th>State (2026-12-07)</th></tr>
+      <tr><td>0 to 2: setup, registry ground truth, imagery pipelines</td><td>complete and reviewed</td></tr>
+      <tr><td>3: physics features, labelling app, labels</td><td>complete: all 82 test areas labelled by hand, model labeller prepared</td></tr>
+      <tr><td>4: detection and timelines</td><td>code complete and rehearsed end to end; the single registered run is next</td></tr>
+      <tr><td>5: discovery scan and scenarios</td><td>machinery built; scan design decided (a staged national pre-screen)</td></tr>
+      <tr><td>6: market link</td><td>executed under the pre-registered plan; write-up pending a licence review</td></tr>
+      <tr><td>7 and 8: review, paper, polish</td><td>not started; this page is filled then</td></tr>
+    </table>
     <!-- Price derived figures stay off this page until the SMARD licence review closes (docs/morning_inputs.md item 3). -->
   </div>
 </section>
 
-<section class="section alt" id="data">
+<section class="section" id="data">
   <div class="wrap">
     <h2>Data and sources</h2>
     <table class="sources">

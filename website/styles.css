@@ -62,6 +62,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--green); outline
 .schematic { margin: 0; border: 1px solid var(--line); }
 .schematic svg { display: block; width: 100%; height: auto; }
 
+.diagram { margin: 0; border: 1px solid var(--line); background: var(--paper); }
+.diagram svg { display: block; width: 100%; height: auto; }
+.diagram-key { color: var(--muted); font-size: 14px; margin-top: 12px; max-width: 46em; }
+
+h3 { font-family: var(--serif); font-size: 21px; margin: 40px 0 8px; }
+.phases { border-collapse: collapse; max-width: 46em; margin-top: 12px; }
+.phases th, .phases td { text-align: left; padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; vertical-align: top; }
+.phases th { font-family: var(--serif); font-size: 16px; border-bottom: 1px solid var(--ink); }
+
 .actions { margin-top: 28px; }
 .button {
   display: inline-block; background: var(--green); color: var(--paper);

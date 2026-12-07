@@ -1,7 +1,9 @@
 # Project page (skeleton)
 
 One static page, no JavaScript, no external requests. Files: `index.html`, `styles.css`, `design.md`
-(the design brief: palette, type, what is deferred and why).
+(the design brief: palette, type, what is deferred and why). Since 2026-12-07 the page also carries
+the full pipeline flow diagram ("How it works", an authored SVG mirroring the Mermaid graph in
+`docs/PROJECT_OVERVIEW.md`) and a phase status table whose states come from `docs/RESUME.md`.
 
 ## Publishing (later, on the word of the team)
 
