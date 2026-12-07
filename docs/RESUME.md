@@ -94,11 +94,10 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
   stage 2 on a measured flagged fraction; `docs/decisions_pending.md`); the plan 3.5 stop-rule minimum
   (n of at least 10 in every set, smaller perfect scores flagged as small-sample; author entry in Section 13,
   commit 18268f9).
-* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit f00aaa9 on 2026-12-04, the
-  Section 13 record of the ai_v3 model (GLM 5.3), committed and pushed before any ai_v3 label; same session:
-  7297f9c (registry review mode, fold-0 gate and id prefill) and the push record. A same-session mini-audit
-  checked each diff for secrets, per-site data, MV derivations, absolute paths, dashes and emails. The next push
-  again needs "push" and a fresh audit.
+* Push to GitHub (only on "push", after a fresh publication audit). Last push: commit 98d5fad on 2026-12-07, the
+  team decisions of 2026-12-04 (staged option D for Phase 5, the website skeleton, LFS for benign artifacts)
+  plus the team working documents; a same-session mini-audit checked the diff for secrets, per-site data, MV
+  derivations, absolute paths, dashes and emails. The next push again needs "push" and a fresh audit.
 
 ## Parked idea: project website (skeleton built 2026-12-04)
 
