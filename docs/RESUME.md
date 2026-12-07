@@ -87,26 +87,29 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
 ## Open author decisions (`docs/morning_inputs.md`)
 
 * Confirm or reverse P1/P4, the label mapping, Phases 1 and 2.
-* Phase 5 discovery design: a 12-month national scan projects about 208,116 PU on Sentinel Hub or
-  about 1,767 GB on Planetary Computer, both far over the free caps. Choose a cheaper candidate-area
-  design, a regional subset, or an explicit budget exception.
 * Review the H5 link outcome: no association beyond the shared trend (`results/market/association_note.md`).
 * Confirm the fresh-clone test rule (data-dependent tests skip with a reason; STATUS decision of 2026-11-30).
 * `CLAUDE.md`: "make test" to "make test-all" before phase reports?
+* Decided 2026-12-04, closed: Phase 5 discovery design (staged option D: national SCL pre-screen first,
+  stage 2 on a measured flagged fraction; `docs/decisions_pending.md`); the plan 3.5 stop-rule minimum
+  (n of at least 10 in every set, smaller perfect scores flagged as small-sample; author entry in Section 13,
+  commit 18268f9).
 * Push to GitHub (only on "push", after a fresh publication audit). Last push: commit f00aaa9 on 2026-12-04, the
   Section 13 record of the ai_v3 model (GLM 5.3), committed and pushed before any ai_v3 label; same session:
   7297f9c (registry review mode, fold-0 gate and id prefill) and the push record. A same-session mini-audit
   checked each diff for secrets, per-site data, MV derivations, absolute paths, dashes and emails. The next push
   again needs "push" and a fresh audit.
 
-## Parked idea: project website
+## Parked idea: project website (skeleton built 2026-12-04)
 
-The author wants a GitHub Pages project page, modelled on the structure of
+A GitHub Pages project page, modelled on the structure of
 https://m-bsquared.github.io/CorvusGCS/ (sticky nav, hero with buttons, fact strip, numbered
-workflow, figure-backed features, background story, footer). Deferred until there are results.
-Plan: page plus a polished README; pipeline as numbered steps; figures only from `results/`;
-aggregates only, no per-site coordinates or MV data; motivation left as a placeholder for the
-author; build locally, push only on "push".
+workflow, figure-backed features, background story, footer). The skeleton now exists in `website/`
+(one static page, no JavaScript, no external requests; placeholders name the future results files;
+brief in `website/design.md`, procedure in `website/README.md`). The Pages switch is a later step;
+price derived figures stay off the page until the SMARD licence review closes. Aggregates only,
+no per-site coordinates or MV data; motivation left as a placeholder for the author; build locally,
+push only on "push".
 
 ## Standing rules (also in CLAUDE.md and memory)
 

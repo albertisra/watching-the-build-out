@@ -16,6 +16,26 @@ review r2 m3).
    or `figures/`. The author does not request permission from the state for now and may do so later.
    The existing guards (`bo.imagery.dop.restricted_states`, `drop_restricted`) stay in force.
 
+## Decided 2026-12-04 (team)
+
+1. **Phase 5 discovery design: staged option D.** Stage 1 runs first: a national SCL-only pre-screen over the
+   20 km candidate grid on Planetary Computer, the measured route; projected 18.59 GB and 2.5 h, inside the
+   50 GB rule (`results/imagery/scan_design_options_planning.csv`, option `D_stage1_national`, planning
+   quantities, SCL anchor `results/imagery/scan_benchmark_saarland_scl.md`). A screen rule must be designed
+   first and is pre-registered in Section 13 before stage 1 runs; it flags cells and delivers a measured
+   flagged fraction f instead of a planning variable. Stage 2, the four-band read of the flagged cells, is
+   decided only after f is measured, within the caps or with an explicit budget exception. Options A and B
+   are not taken; pilot states (option C) may complement the staged start. The Hessen question stays open
+   for any later Track B scan; stage 1 is national. Menu: `docs/research/scan_design_options.md`.
+2. **Project website: static skeleton now, filled in Phase 7 and 8.** `website/` holds one static page
+   (no JavaScript, no external requests) with placeholders naming the future results files; the
+   GitHub Pages switch is a later step; price derived figures stay off the page until the SMARD licence
+   review closes. Brief: `website/design.md`; procedure: `website/README.md`.
+3. **Git LFS: enabled for benign, publishable large artifacts only.** `.gitattributes` tracks future
+   animation files under `figures/` and `website/assets/`. Data bundles, image chips and anything with
+   site coordinates are never committed; the private data bundle `power_grid_processed_2026-12-03.tar`
+   moves between machines outside GitHub (runbook section 1.2; `docs/reviews/publication-audit.md`).
+
 ## Decided 2026-11-19 by the orchestrator under the author's delegation
 
 The author wrote on 2026-11-19: "Just do everything that is needed. You have permission Jarvis". No label
@@ -67,11 +87,10 @@ existed at the time of these decisions (`data/labels/` empty), so no result was 
 
 ## Later
 
-6. **Phase 5 discovery design (decision needed before any scan; asked 2026-11-30).** A 12-month
-   national scan projects about 208,116 PU on Sentinel Hub or about 1,767 GB on Planetary Computer
-   (`make scan-plan`, planning quantities), against 9,500 PU per month (author rule 2026-11-18) and
-   the 50 GB stop rule (KICKOFF rule 12). Choose: a cheaper candidate-area design, a regional subset,
-   or an explicit budget exception.
+6. **Phase 5 discovery design: DECIDED 2026-12-04 (team), staged option D; see "Decided 2026-12-04 (team)"
+   above.** The earlier cost summary (12-month national scan about 208,116 PU on Sentinel Hub or about
+   1,767 GB on Planetary Computer, planning) is superseded by the staged SCL pre-screen; stage 2 is decided
+   on a measured flagged fraction f.
 7. **H5 link outcome (executed 2026-11-30, review asked).** All three spread metrics have 95 %
    intervals spanning zero (`results/market/association_note.md`); the write-up will state that no
    association beyond the shared trend was found.

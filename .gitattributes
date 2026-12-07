@@ -1,0 +1,9 @@
+# Git LFS is enabled for large, publishable artifacts only (team decision of 2026-12-04).
+# Never committed through any pattern: data bundles (*.tar), image chips, parquet or GeoTIFF data,
+# label panels, and anything carrying site coordinates or registry tables
+# (docs/runbook_ai_v3_phase4.md section 1.2; docs/reviews/publication-audit.md).
+# The private data bundle moves between machines outside GitHub.
+figures/**/*.gif filter=lfs diff=lfs merge=lfs -text
+figures/**/*.mp4 filter=lfs diff=lfs merge=lfs -text
+website/assets/**/*.gif filter=lfs diff=lfs merge=lfs -text
+website/assets/**/*.mp4 filter=lfs diff=lfs merge=lfs -text

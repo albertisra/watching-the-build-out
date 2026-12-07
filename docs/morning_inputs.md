@@ -21,14 +21,14 @@ model for every batch and both passes).
 4. **H5 link outcome (executed 2026-11-30, no new decision was taken).** The pre-registered descriptive
    association is in `results/market/association_note.md`: every 95 % interval spans zero, so the write-up
    will state that no association beyond the shared trend was found. Review it.
-5. **Phase 5 discovery design (decision needed before any scan).** The decision menu with measured and
-   projected costs is `docs/research/scan_design_options.md`: A national full scan (1,770 GB or
-   1,226 GB depending on the anchor, both far over the 50 GB rule), B Track B open-DOP states
-   (1,534 or 1,063 GB; only Berlin and Bremen fit as single states), C state pilots (Saarland
-   measured 9.10 GB; Brandenburg projected 149 or 103 GB), D a two-stage SCL pre-screen, now
-   costed: stage 1 measured at 18.59 GB national (inside the byte cap), stage 2 fits only if the
-   screen flags less than about 3 to 4 percent of cells. Beyond the Saarland benchmarks
-   (9.10 GB four-band, 0.14 GB SCL-only) nothing was fetched. Choose an option or a combination.
+5. **Phase 5 discovery design: DECIDED 2026-12-04 (team), staged option D.** Stage 1 is the national
+   SCL-only pre-screen over the 20 km grid on Planetary Computer (projected 18.59 GB, 2.5 h, inside the
+   byte cap); a screen rule must be designed and pre-registered in Section 13 before it runs. Stage 2, the
+   four-band read of the flagged cells, is decided only after the flagged fraction f is measured.
+   Full menu: `docs/research/scan_design_options.md`; decision record: `docs/decisions_pending.md`.
+   Also decided the same day: the project website is built as a static skeleton now and filled in Phase 7
+   and 8 (`website/`), and Git LFS is enabled for benign, publishable large artifacts only (`.gitattributes`);
+   the data bundle keeps moving privately, never through GitHub.
 
 ## 3. Small items
 
