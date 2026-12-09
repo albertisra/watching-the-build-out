@@ -20,3 +20,7 @@ whose numbering is authoritative.
 | `market_data.md` | Energy-Charts, SMARD, 15-minute switch, controls, literature |
 | `neighbour_registries.md` | Registries in neighbouring countries |
 | `signatures.md` | Physical rationale of every feature, measured signatures, confusers, cloud-mask follow-up, minimum detectable size prediction (Phase 3) |
+| `dop_sources.md` | Orthophoto sources of the sixteen states (Phase 2) |
+| `precision_floor.md` | Precision floor for the detector, synthetic study (Phase 4 prep) |
+| `scan_design_options.md` | Discovery scan design options with measured cost anchors (Phase 5 prep) |
+| `scan_screen_rule.md` | Draft screen rule for the stage-1 SCL pre-screen (Phase 5 prep, proposal, not pre-registered) |

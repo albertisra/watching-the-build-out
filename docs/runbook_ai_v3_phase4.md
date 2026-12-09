@@ -4,6 +4,16 @@ Written 2026-12-03 for the person who runs these steps on their own machine. Do 
 do not skip any. Read `HANDOVER.md` first, then Section 13 of `docs/analysis_plan.md`, the two entries of
 2026-12-03. They are the binding rules for everything below. If anything here disagrees with them, they win.
 
+> **Update 2026-12-09: ai_v3 runs on the author's machine again.** The attempt on the collaborator's machine
+> failed at the pilot batch: the model recorded on 2026-12-04 (GLM 5.3) has no image input in that machine's
+> agent harness, so the labeller could not view `s2_true.png`, `s2_true_zoom.png`, `s1_vv.png` or `dop.png`
+> and answered `unsure` for all 20 items of `v2_batch_00`. Nothing entered the label store (0 ai_v3 rows);
+> the invalid attempt is kept under `data/processed/model_labeller_ai_v3_raw/invalid_attempt_2026-12-09/`
+> and must never be ingested. Everything below now runs on the author's machine, with a vision-capable model
+> recorded in a new Section 13 row before the first label (Section 2). The panels, batches and briefs are
+> unchanged. The collaborator machine stays useful for everything that does not need vision (see
+> `docs/STATUS.md` rows R.13 and following).
+
 ## 0. Where things stand
 
 * The author has labelled all 82 fold-0 test sites: pass 1 for all 82, pass 2 for the 71 with a usable,

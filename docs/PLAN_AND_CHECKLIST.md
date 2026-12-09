@@ -3,6 +3,21 @@
 *Arbeitsdokument für das Projektteam, ergänzt um die Erklärung der letzten acht Commits. Alle Zahlen belegen
 ihre Quelle; Hashes und Dateipfade stehen jeweils dabei.*
 
+## 0. Update 2026-12-09 (Arbeitsmaschine)
+
+Das Datenpaket liegt jetzt auf dieser Maschine, die Umgebung steht (uv installiert, Suite 795 passed,
+2 skipped, 4 xfailed nach Wiederherstellung der Symlink-Struktur, `docs/STATUS.md` R.13), und das Gate ist
+grün (82 von 82 Pass 1, 71 von 71 Pass 2). Der ai_v3-Pilotbatch `v2_batch_00` scheiterte aber an einem
+harten Limit: das hier registrierte Modell erhält im Agent-Harness dieser Maschine keine Bild-Eingabe, kann
+die Panels also nicht sehen, und hat alle 20 Items ehrlich mit „unsure" beantwortet. Nichts ist in den
+Label-Store gelangt (0 ai_v3-Zeilen); der Versuch liegt unter
+`data/processed/model_labeller_ai_v3_raw/invalid_attempt_2026-12-09/` (R.14). Entscheidung vom 09.12.:
+**ai_v3 läuft wieder auf Alberts Maschine mit einem bildfähigen Modell**, eingetragen in Section 13 vor dem
+ersten Label; der registrierte Fallback (Phase 4 auf ai_v2) bleibt Alberts Option. Solange hat diese Maschine:
+das Analyse-Workbench `make analyse` gebaut (`src/bo/analysis/`, `app/analyse_app.py`, 31 Tests, R.15), die
+Website-Unterseite `website/progress.html` (Fortschritt und nächste Schritte, R.16) und den Entwurf der
+Screen-Regel für den Stage-1-SCL-Pre-Screen (`docs/research/scan_screen_rule.md`, R.17) geliefert.
+
 ## 1. Wo wir gerade stehen, in drei Sätzen
 
 Die Autor-Labels sind komplett (82 von 82 Pass 1, 71 von 71 benötigten Pass 2, 23 Blind-Repeats), damit existiert

@@ -1,7 +1,7 @@
 # One command per stage. Stages are filled in phase by phase.
 # PY clears PYTHONPATH so system trees (for example ROS) cannot shadow the pinned environment.
 PY := env -u PYTHONPATH uv run
-.PHONY: test-all dev-features dev-registry dev-sensitivities relabel-agreement model-author-agreement export-panels phase4 precision-floor dop-features signatures label label-progress review pilot help setup setup-data test lint queue-view scan scan-plan scan-options chips-s1 chips-s2 registry chips features models-synthetic detect timelines scenarios scenarios-synthetic market market-link figures-market figures all
+.PHONY: test-all dev-features dev-registry dev-sensitivities relabel-agreement model-author-agreement export-panels phase4 precision-floor dop-features signatures label label-progress review analyse pilot help setup setup-data test lint queue-view scan scan-plan scan-options chips-s1 chips-s2 registry chips features models-synthetic detect timelines scenarios scenarios-synthetic market market-link figures-market figures all
 
 help:
 	@grep -E '^[a-z-]+:.*##' "$(MAKEFILE_LIST)" | sed 's/:.*##/ -/'
@@ -128,3 +128,6 @@ label-progress: ## author labelling progress counts only; never shows label cont
 
 review: ## post-labelling registry review (locks the labels of each item revealed); not for use while labelling
 	$(PY) streamlit run app/review_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false --server.headless true
+
+analyse: ## local analysis workbench (registry, features, market, label counts); exploration only, never touches fold 0
+	$(PY) streamlit run app/analyse_app.py --server.address 127.0.0.1 --browser.gatherUsageStats false --server.headless true

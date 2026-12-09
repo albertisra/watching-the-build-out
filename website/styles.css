@@ -62,6 +62,12 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--green); outline
 .schematic { margin: 0; border: 1px solid var(--line); }
 .schematic svg { display: block; width: 100%; height: auto; }
 
+/* ---- subpage header (progress.html) ---- */
+.pagehead { border-bottom: 1px solid var(--line); padding-top: 56px; padding-bottom: 44px; }
+.pagehead h1 { font-size: 34px; margin: 0 0 14px; }
+.pagehead .lede { font-size: 18px; }
+.pagehead .status { margin-top: 18px; }
+
 .diagram { margin: 0; border: 1px solid var(--line); background: var(--paper); }
 .diagram svg { display: block; width: 100%; height: auto; }
 .diagram-key { color: var(--muted); font-size: 14px; margin-top: 12px; max-width: 46em; }

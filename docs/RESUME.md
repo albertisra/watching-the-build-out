@@ -1,5 +1,18 @@
 # Resume point (written 2026-11-24)
 
+> **Update 2026-12-09 (collaborator machine):** the runbook cannot run here. The data bundle is present and
+> the environment is green (full suite 763 passed after the symlink layout was restored; lint clean; gate
+> ready: 82 of 82 author pass 1, 71 of 71 pass 2), but the pilot batch `v2_batch_00` showed that the recorded
+> ai_v3 model (GLM 5.3, Section 13 row of 2026-12-04) has no image input in this machine's agent harness: the
+> labeller cannot view the panel images and answered `unsure` for all 20 items. Nothing entered the label store
+> (0 ai_v3 rows); the invalid attempt is kept under
+> `data/processed/model_labeller_ai_v3_raw/invalid_attempt_2026-12-09/`. Decision of 2026-12-09 (machine owner
+> and orchestrator): **ai_v3 returns to the author's machine with a vision-capable model**, recorded in a new
+> Section 13 row before the first label. The registered fallback of entry (d) (Phase 4 on ai_v2) stays open for
+> the author. This machine continues with the non-vision work: the analysis workbench (`make analyse`,
+> `app/analyse_app.py`, `src/bo/analysis/`), the website progress subpage (`website/progress.html`) and
+> documentation (`docs/STATUS.md` rows R.13 ff.).
+
 > **Update 2026-12-03: start with `docs/runbook_ai_v3_phase4.md`.** The author's fold-0 labels are complete
 > (82 pass 1, 71 pass 2, 23 blind repeats). The Phase 4 rehearsal showed that the ai_v2 training labels cannot
 > support the battery analyses. The stronger model labeller `ai_v3` was pre-registered (plan Section 13,

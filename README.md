@@ -143,6 +143,7 @@ notebooks/          exploration only, nothing canonical
 | `make market`, `make market-link`, `make figures-market` | day-ahead prices with checks and spreads; the pre-registered descriptive capacity link; the descriptive figures |
 | `make phase4` | the one registered Phase 4 run on the author's fold-0 labels (refuses until they exist) |
 | `make label`, `make review` | labelling app and post-labelling review app, local only |
+| `make analyse` | local analysis workbench: registry, Sentinel features, market data and label counts, exploration only |
 
 The Earth Engine chips for the labelling queue are built with `uv run python -m bo.imagery.eequeue` and have no make target yet. The stage `scenarios` and the Phase 4 machinery are complete and refuse with a message until their inputs exist; `detect`, `timelines` and `figures` are not implemented, so `make all` stops there. The scan design options for the Phase 5 discovery decision are in `docs/research/scan_design_options.md`.
 

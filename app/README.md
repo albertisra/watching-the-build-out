@@ -5,6 +5,18 @@ fold-0 items (`blocks_v1`, `split_fold = 0`) plus blind relabels at `relabel_fra
 `relabel_min_position` items). The fold number and every registry field stay hidden. Start: `make label`.
 `make export-panels` writes the same blind images for a model labeller to `data/processed/label_panels/`.
 
+# Analysis workbench (`make analyse`)
+
+`app/analyse_app.py` is a local exploration tool over the processed tables, started with `make analyse`. Five
+tabs: project state and data inventory, registry ground truth (capacity by state, event months, size
+distribution, operating stock), Sentinel features (one site's monthly series and the climatology by queue
+stratum), market data (daily spreads with the cap-change date, daily price range) and labelling coverage
+(counts only, never a label answer). It fits no model, picks no threshold and never touches fold 0 as an
+evaluation; fold-0 sites are marked with a warning in the feature explorer. Loaders live in
+`src/bo/analysis/loaders.py` and check every table against the schema of its producing stage; aggregations
+in `src/bo/analysis/aggregate.py`; tests in `tests/test_analysis.py`. Registry and market views are observed
+quantities, feature views are imagery-derived, and the tool shows no coordinates.
+
 Quick start (the app runs offline on `127.0.0.1`, reads chips from `data/chips/`, writes `data/labels/`):
 
 1. `make label` opens the app in the browser. Enter your labeller ID in the sidebar: it is prefilled with the

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watching the Build-out: progress and next steps</title>
+<meta name="description" content="Where the Watching the Build-out project stands, what is being worked on, and the next steps in order. Facts only, each number from a named file.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16222c">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<header class="nav">
+  <a class="wordmark" href="index.html">Watching the Build-out</a>
+  <nav>
+    <a href="index.html#method">Method</a>
+    <a href="index.html#how">How it works</a>
+    <a href="index.html#results">Results</a>
+    <a href="progress.html">Progress</a>
+    <a href="index.html#about">About</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="pagehead" id="progress">
+  <div class="wrap">
+    <!-- This page is a work log: states and counts from the repository files named in the comments. No result is stated. -->
+    <h1>Progress and next steps</h1>
+    <p class="lede">A work log for the project: where the eight phases stand, what is being worked on now,
+    and what happens next, in order. Every number on this page comes from a file named next to it in the
+    page source. The page states no scientific result: results appear on the main page once the registered
+    run and its review are complete.</p>
+    <p class="status">Updated 2026-12-09.</p>
+  </div>
+</section>
+
+<section class="section" id="phases">
+  <div class="wrap">
+    <h2>Where the eight phases stand</h2>
+    <!-- Phase states: docs/RESUME.md and docs/STATUS.md (rows R.10 ff.), read on 2026-12-09. Facts, not results. -->
+    <table class="phases">
+      <tr><th>Phase</th><th>State (2026-12-09)</th></tr>
+      <tr><td>0: setup and research brief</td><td>complete and approved</td></tr>
+      <tr><td>1: registry ground truth</td><td>complete and approved</td></tr>
+      <tr><td>2: imagery pipelines, both tracks</td><td>complete and approved</td></tr>
+      <tr><td>3: physics features and labelling</td><td>features, app and queue complete; the author labelled all
+      82 test areas in pass 1 and all 71 with a usable orthophoto in pass 2, plus 23 blind repeats</td></tr>
+      <!-- Counts: make label-progress on data/labels/labels.csv, run 2026-12-09 (82 of 82 pass 1, 71 of 71 pass 2). -->
+      <tr><td>4: detection and timelines</td><td>code, guards and run procedure complete and rehearsed end to
+      end; the single registered run waits for the model labeller described below</td></tr>
+      <tr><td>5: discovery and scenarios</td><td>scan planner, cost anchors and scenario machinery built; the
+      staged national pre-screen is decided, its screen rule is written next</td></tr>
+      <tr><td>6: market link</td><td>executed under the pre-registered plan; the write-up states that no
+      association beyond the shared trend was found; author review and a licence review pending</td></tr>
+      <!-- H5 outcome: results/market/association_note.md, wording from docs/RESUME.md; no price-derived number on this page. -->
+      <tr><td>7 and 8: review, write-up, polish</td><td>not started</td></tr>
+    </table>
+  </div>
+</section>
+
+<section class="section alt" id="now">
+  <div class="wrap">
+    <h2>Current work: the model labeller</h2>
+    <p>The training labels for the 328 development areas come from a model labeller that reads the same blind
+    image panels the labelling app shows. The first model labeller, ai_v2, labelled all 410 areas in pass 1
+    and 362 in pass 2, but its battery answers proved too thin for the timeline training base, so a stronger
+    labeller, ai_v3, was pre-registered in the append-only part of the analysis plan before any of its labels
+    existed.</p>
+    <!-- ai_v2 counts: data/labels/labels.csv (772 ai_v2 rows: 410 pass 1, 362 pass 2); ai_v3 pre-registration: docs/analysis_plan.md Section 13, 2026-12-03. -->
+    <p>On 2026-12-09 the first ai_v3 pilot batch ran on the collaborator machine and failed for a plain
+    reason: the recorded model receives no image input in that machine's agent harness, so the labeller could
+    not view the panel images. It answered "unsure" for all 20 items of the pilot batch instead of guessing,
+    and none of its answers entered the label store, which still holds no ai_v3 row. The attempt is kept for
+    the record and the labelling returns to the author's machine with a vision-capable model, to be recorded
+    in the analysis plan before the first label.</p>
+    <!-- Pilot facts: docs/STATUS.md row R.14 and docs/runbook_ai_v3_phase4.md, update of 2026-12-09 (20 items, all unsure, 0 store rows). -->
+    <p>Everything around the labeller is ready: the blind panels for all 410 areas, the 21 batch files, the
+    validating writer, the agreement tables, the rehearsal mode and the single registered run. The full test
+    suite passes on the collaborator machine, 795 tests passed, 2 skipped, 4 expected failures, after the
+    data folder layout there was restored to the project rule of symlinked data outside the repository.</p>
+    <!-- 410 areas and 21 batches: docs/workflow/model_labeller_ai_v3/batches/ (21 files, 410 items); suite: docs/STATUS.md row R.13 (make test-all, 2026-12-09: 795 passed, 2 skipped, 4 xfailed). -->
+  </div>
+</section>
+
+<section class="section" id="next">
+  <div class="wrap">
+    <h2>Next steps, in order</h2>
+    <ol class="steps">
+      <li><strong>Record the labeller model.</strong> The author names the vision-capable model of ai_v3 in
+      the analysis plan before the first label, as the pre-registration requires.</li>
+      <!-- docs/runbook_ai_v3_phase4.md, Section 2. -->
+      <li><strong>Label all 410 areas.</strong> Pass 1 on Sentinel panels only, in 21 batches, then pass 2
+      with the orthophoto where one exists and the state licence allows it. The writer validates every
+      answer against the panel schema.</li>
+      <!-- Batch plan: docs/workflow/model_labeller_ai_v3/batches/ (21 batch files, 410 items); writer: src/bo/labelling/model_labels.py. -->
+      <li><strong>Rebuild the development sensitivities, then rehearse.</strong> The development-only
+      sensitivity runs are rebuilt on the new labels, the agreement tables are written, and the whole code
+      path is rehearsed without touching the test fold.</li>
+      <li><strong>The single registered run.</strong> Detectors and timelines are trained on the development
+      folds and scored once on the untouched test fold against the author's labels. An independent review
+      and the phase report follow before anything else moves.</li>
+      <li><strong>Phase 5.</strong> The national pre-screen of the discovery scan runs first, projected at
+      18.59 GB and about 2.5 hours on the measured anchor, inside the byte cap; the four-band read of
+      flagged cells is decided only after the screen delivers a measured flagged fraction. Capacity scenarios
+      follow from the run's measured durations.</li>
+      <!-- Stage 1 planning quantities: results/imagery/scan_design_options_planning.csv, option D_stage1_national (planning, not analysis results). -->
+      <li><strong>Phases 6 to 8.</strong> The author reviews the executed market link, then come the
+      independent review, the write-up and the polish, and this site is filled with the registered
+      results.</li>
+    </ol>
+    <p class="guard">Two rules hold throughout: nothing is tuned on the test fold, and the fold is scored
+    exactly once in the registered run. Every deviation from the pre-registered plan is written into the
+    plan's append-only section before its results are seen.</p>
+  </div>
+</section>
+
+<section class="section alt" id="workbench">
+  <div class="wrap">
+    <h2>New on the collaborator machine: the analysis workbench</h2>
+    <p>A local analysis workbench now sits next to the labelling app: <code>make analyse</code> starts it.
+    It reads the processed tables at run time and shows the registry site table, monthly Sentinel features,
+    the market data and the labelling coverage in five tabs, each labelled by quantity type. It is an
+    exploration tool, not an evaluation: it fits no model, picks no threshold and never touches the test
+    fold, and its loaders check every table against the schema of the stage that produced it. The registry
+    and market views are observed quantities; the feature views are derived from imagery; the label view
+    shows counts only and never a label answer.</p>
+    <!-- Workbench: app/analyse_app.py, src/bo/analysis/, tests/test_analysis.py; make target analyse (Makefile). No numbers stated here. -->
+    <p>The same session restored the repository data layout on that machine, so the large data folders are
+    symlinks outside the repository again, as the project rules require, and documented the invalid labeller
+    attempt so it can never be mistaken for a label.</p>
+    <!-- docs/STATUS.md rows R.13 and R.14, 2026-12-09. -->
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Watching the Build-out. Code under the MIT licence. Data under the licences named on the
+    <a href="index.html#data">main page</a>. This page states states and counts only: detected and modelled
+    quantities are labelled as such and appear on the main page once the registered run and its review are
+    complete.</p>
+    <p class="fine">Sentinel data: Copernicus, processed by the project. Registry data: Marktstammdatenregister.
+    Commitment statistics: &ldquo;Bundesnetzagentur | SMARD.de&rdquo;, CC BY 4.0. Orthophotos: the state
+    surveys, credited per figure.</p>
+  </div>
+</footer>
+</body>
+</html>

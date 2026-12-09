@@ -1,13 +1,20 @@
-# Needs the author's input (updated 2026-12-04)
+# Needs the author's input (updated 2026-12-09)
 
-## 1. Fold-0 labelling: complete (done 2026-12-03)
+## 1. Fold-0 labelling: complete; ai_v3 returns to your machine (2026-12-09)
 
 The author labelled all 82 fold-0 test sites: pass 1 for all 82, pass 2 for the 71 with a usable unrestricted
 orthophoto, plus 23 blind repeats; the two labeller ids were resolved by alias (plan Section 13, 2026-12-03).
-The labels are final; never change `data/labels/labels.csv` by hand. The current task is
-`docs/runbook_ai_v3_phase4.md`, which runs on the collaborator's machine: the model labeller `ai_v3` and then the
-single `make phase4` run. The model of ai_v3 is recorded (plan Section 13, 2026-12-04: GLM 5.3, one inherited
-model for every batch and both passes).
+The labels are final; never change `data/labels/labels.csv` by hand.
+
+**Update 2026-12-09:** the ai_v3 attempt on the collaborator's machine failed at the pilot batch
+(`v2_batch_00`): the recorded model (Section 13, 2026-12-04: GLM 5.3) has no image input in that machine's
+agent harness, so the labeller could not view the panel images and answered `unsure` for all 20 items.
+Nothing entered the label store (0 ai_v3 rows); the attempt is kept under
+`data/processed/model_labeller_ai_v3_raw/invalid_attempt_2026-12-09/` and documented in `docs/STATUS.md`
+row R.14. **The task returns to your machine:** run ai_v3 with a vision-capable model per
+`docs/runbook_ai_v3_phase4.md`, record the model in a new Section 13 row before the first label (the
+template is in runbook Section 2), then pass 1 and pass 2 for all 410 items, rehearsal, and the single
+`make phase4` run. The registered fallback of entry (d) (Phase 4 on ai_v2) stays available if you prefer it.
 
 ## 2. Confirm or reverse decisions taken under your delegation
 
