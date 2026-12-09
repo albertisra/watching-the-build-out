@@ -15,3 +15,4 @@ date,sha256,note
 2026-12-04,b953ff45eabd337ac8221eed9e457a26f701548830c0e874127a1f28379c9eff,"Section 13 entry: model of the labeller ai_v3. Only Section 13 changed"
 2026-12-04,f5df3160337b19f6ac245540d78269980791f41ef8130f2127c01f74e915b722,"Section 13 entry: minimum n of 10 for the plan 3.5 stop rule. Only Section 13 changed"
 2026-12-09,2c09412397b11c334b4f75402c08045266157e5d501b65ade35378ea9bb8f5c8,"Section 13 entry: model of the labeller ai_v3 (glm-5.3-flash-nvfp4, vision-capable). Only Section 13 changed"
+2026-12-09,8796004d0a78a0fa08f04808049ed23d6da26edbb53d3dadb9a010ff5e9a1153,"Section 13 entry: detector components not estimable on one-class development splits. Only Section 13 changed"
