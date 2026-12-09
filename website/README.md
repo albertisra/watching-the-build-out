@@ -1,11 +1,13 @@
 # Project page (skeleton)
 
-One static page, no JavaScript, no external requests. Files: `index.html`, `progress.html`, `styles.css`,
-`design.md` (the design brief: palette, type, what is deferred and why). Since 2026-12-07 the main page
-also carries the full pipeline flow diagram ("How it works", an authored SVG mirroring the Mermaid graph in
-`docs/PROJECT_OVERVIEW.md`) and a phase status table whose states come from `docs/RESUME.md`. Since
-2026-12-09 the subpage `progress.html` is the work log: phase states, the current task and the next steps
-in order, every number citing its file in an HTML comment, no result stated anywhere.
+One static page, no JavaScript, no external requests. Files: `index.html`, `progress.html`, `screen-rule.html`,
+`styles.css`, `design.md` (the design brief: palette, type, what is deferred and why). Since 2026-12-07 the main
+page also carries the full pipeline flow diagram ("How it works", an authored SVG mirroring the Mermaid graph in
+`docs/PROJECT_OVERVIEW.md`) and a phase status table whose states come from `docs/RESUME.md`. Since 2026-12-09
+the subpage `progress.html` is the work log: phase states, the current task and seven workstreams broken into
+tasks with status tags (done, next, open, blocked), every number citing its file in an HTML comment, no result
+stated anywhere; the subpage `screen-rule.html` explains the discovery screen design, its limits and its open
+decisions for a reader who has not seen the repository.
 
 ## Publishing (later, on the word of the team)
 

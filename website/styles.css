@@ -68,6 +68,24 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--green); outline
 .pagehead .lede { font-size: 18px; }
 .pagehead .status { margin-top: 18px; }
 
+/* ---- task lists (progress.html, screen-rule.html) ---- */
+.tasks { list-style: none; padding-left: 0; margin: 20px 0 8px; max-width: 46em; }
+.tasks li { position: relative; padding: 0 0 16px 118px; }
+.tasks li > strong { display: block; }
+.task-status {
+  position: absolute; left: 0; top: 1px; width: 100px; text-align: center;
+  font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.05em;
+  padding: 2px 0; border: 1px solid var(--line); border-radius: 2px; color: var(--muted);
+}
+.task-status.done { color: var(--green); border-color: var(--green); }
+.task-status.next { background: var(--green); border-color: var(--green); color: var(--paper); }
+.task-status.blocked { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.tasks .sub { list-style: none; padding-left: 0; margin: 6px 0 0; }
+.tasks .sub li { position: relative; padding: 0 0 6px 118px; font-size: 15px; color: var(--ink); }
+.tasks .sub li::before { content: ""; position: absolute; left: 104px; top: 10px; width: 8px; height: 1px; background: var(--line); }
+.stream { margin-top: 52px; }
+.stream h3 { margin-top: 0; }
+
 .diagram { margin: 0; border: 1px solid var(--line); background: var(--paper); }
 .diagram svg { display: block; width: 100%; height: auto; }
 .diagram-key { color: var(--muted); font-size: 14px; margin-top: 12px; max-width: 46em; }

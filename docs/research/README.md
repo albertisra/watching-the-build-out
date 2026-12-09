@@ -24,3 +24,7 @@ whose numbering is authoritative.
 | `precision_floor.md` | Precision floor for the detector, synthetic study (Phase 4 prep) |
 | `scan_design_options.md` | Discovery scan design options with measured cost anchors (Phase 5 prep) |
 | `scan_screen_rule.md` | Draft screen rule for the stage-1 SCL pre-screen (Phase 5 prep, proposal, not pre-registered) |
+| `scan_screen_decision.md` | Decision menu for the screen rule: options, costs, recommendations, Section 13 template (Phase 5 prep) |
+| `market_data_smard_recheck_2026-12.md` | SMARD price licence recheck including the HEDWIG determination of 2026-11-27 (Phase 6 prep) |
+| `bnetza_stats_recheck_2026-12.md` | Recheck of the official storage statistics; commitments unchanged, optional second anchor from the Monitoringbericht 2026 (Phase 5 prep) |
+| `dop_sources_recheck_2026-12.md` | Recheck of the open orthophoto gaps: Saarland and Hamburg closable, Hessen closed, Brandenburg and Schleswig-Holstein partly closable (Track B) |

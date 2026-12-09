@@ -46,7 +46,32 @@ template is in runbook Section 2), then pass 1 and pass 2 for all 410 items, reh
   the producing stage, so `make test-all` passes after clone and `uv sync --frozen` (STATUS decision of
   2026-11-30).
 * **`CLAUDE.md`:** change "make test" to "make test-all" before phase reports?
-* **SMARD price licence:** under legal review. Recheck before publication.
+* **SMARD price licence:** under legal review. Recheck before publication. **Recheck of 2026-12-09**
+  (`docs/research/market_data_smard_recheck_2026-12.md`): the SMARD caveat still stands today, but the
+  Bundesnetzagentur issued the HEDWIG determination on 2026-11-27, and its own reasoning states that the
+  platform data, wholesale prices included, will be published under an open licence allowing unrestricted
+  reuse, with research named as a protected use; the concrete licence terms are not yet published (the
+  reworked platform is reported for summer 2027). Your legal review now has the Festlegung text as primary
+  material; the publication gate stands until you close it.
+* **Storage statistics recheck (2026-12-09, no action forced):** no newer commitments statistics exist, so
+  the registered anchor stands for H4 (`docs/research/bnetza_stats_recheck_2026-12.md`). Optional, your
+  call: the Monitoringbericht 2026 (published 2026-11-25) adds an observed statistic that could become a
+  second H4 anchor, expected battery additions to 2030 of 3,097 MW from plants of at least 10 MW per site
+  in construction or trial operation; using it needs a data sources row (the PDF states no licence) and a
+  code path, never hand edits.
+* **Orthophoto gaps recheck (2026-12-09):** the public facts moved for several states
+  (`docs/research/dop_sources_recheck_2026-12.md`): **Saarland** now lists its 20 cm orthophotos as open
+  geobasisdata under dl-de/by-2.0 with flight periods on the product page, so the last excluded state
+  besides Mecklenburg-Vorpommern may be closable (your go or no-go needed); **Hamburg** now documents
+  which years are satellite and which aerial; **Hessen** is re-verified with a live flight day;
+  **Brandenburg** has a new open flight-planning service with per-lot flight days; **Schleswig-Holstein**
+  states its cycle and has per-tile flight dates as metadata records. Using any of this needs code and a
+  decision; nothing was fetched beyond terms and metadata pages.
+* **S2 pilot chips, one explicit call needed (flagged by the task tree):** the planning files disagree:
+  the Phase 1 and 2 approval note says the remaining Sentinel-2 pilot chips follow after the December
+  Sentinel Hub reset, while the later decisions of 2026-11-19 and 2026-11-30 keep December Sentinel Hub
+  use cancelled and the pilot stores as a cross-check. Until you say otherwise, the cancelled state
+  stands (`docs/TASK_TREE.md` item W7.6a).
 * **GitHub:** pushed on 2026-12-07 (commits 98d5fad, ad0f227 and 767b487: team decisions of 2026-12-04,
   the website skeleton and its "How it works" diagram upgrade, LFS for benign artifacts, the team working
   documents). The next push again needs your "push" and a fresh

@@ -41,9 +41,11 @@ Where SCL statistics exist today, and what that means for calibration:
 * The stage-1 scan itself reads the SCL layer from Planetary Computer through the COG overviews
   (`results/imagery/scan_benchmark_saarland_scl.md`), so a calibration read on the **same platform and
   resolution** is the methodologically matched choice: a one-off SCL-only read of the 410 queue areas at
-  20 m, two growing seasons, order 1 to 3 GB on the benchmark's measured per-read bytes, planned through
-  the counting proxy and logged in `results/imagery/quota_log.csv`. No labels are needed for that fetch;
-  it is label-free observation. The fetch waits for the author's go (quota rule).
+  20 m, two growing seasons (24 months), projected at 4.72 to 9.44 GB and 0.6 to 1.3 hours from the
+  measured anchor (planning, arithmetic in `docs/research/scan_screen_decision.md` section 3), 9 to 19
+  percent of the 50 GB rule, planned through the counting proxy and logged in
+  `results/imagery/quota_log.csv`. No labels are needed for that fetch; it is label-free observation. The
+  fetch waits for the author's go (quota rule).
 
 Honest limits:
 
@@ -68,11 +70,16 @@ not-vegetated fraction can never see a single site. The score therefore works on
 cell: sub-windows whose size is a design parameter (proposal: 100 m, 5 x 5 SCL pixels; sensitivity 200 m),
 aggregated from the same stage-1 reads at no extra byte cost.
 
-1. **Base statistics.** For each cell, block and month: p5 = share of valid (SCL 4/5/6) pixels classed 5;
-   p2 = share classed 2; n_valid = valid-pixel count. Months with n_valid below a floor are missing,
-   never interpolated (method guard).
+1. **Base statistics.** For each cell, block and month: p5 = share of valid pixels classed 5;
+   p2 = share classed 2; n_valid = valid-pixel count, with the A5 count (SCL 4/5/6) reported alongside.
+   The valid set is a decision point with a recommendation in `docs/research/scan_screen_decision.md`
+   row (c): the A29 blacklist (SCL 2, 4, 5, 6, 7 valid), because a 4/5/6-only valid set makes p2
+   identically zero and hides class 2, which is where a finished PV field may read (V5c not proven
+   safe). Months with n_valid below a floor are missing, never interpolated (method guard).
 2. **Change score.** Growing season April to September only (snow and harvest confusion concentrate
-   outside it). The score of a block in year Y is the median over the season's months of
+   outside it; the year-over-year score needs both seasons inside the stage-1 read window, see
+   `docs/research/scan_screen_decision.md` section 2.2 for the month-set options). The score of a block
+   in year Y is the median over the season's months of
    (p5_month - p5_season_median(Y-1)), the year-over-year not-vegetated gain, requiring at least 3 valid
    months in both seasons; otherwise the block-year is missing.
 3. **Flag.** A cell is flagged when any block-year score in the scan window exceeds a threshold

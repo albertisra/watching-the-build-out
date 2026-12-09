@@ -18,6 +18,7 @@
     <a href="index.html#how">How it works</a>
     <a href="index.html#results">Results</a>
     <a href="progress.html">Progress</a>
+    <a href="screen-rule.html">Screen rule</a>
     <a href="index.html#about">About</a>
   </nav>
 </header>
@@ -57,6 +58,153 @@
       <!-- H5 outcome: results/market/association_note.md, wording from docs/RESUME.md; no price-derived number on this page. -->
       <tr><td>7 and 8: review, write-up, polish</td><td>not started</td></tr>
     </table>
+  </div>
+</section>
+
+<section class="section" id="workstreams">
+  <div class="wrap">
+    <h2>Workstreams and their next steps</h2>
+    <p>Every task below comes from the project's own planning files, broken into steps that can be worked off
+    one by one. The label after each step is its state today; the page source names the file every state
+    comes from. No scientific result is stated anywhere on this page.</p>
+    <p class="status">Legend: <span class="task-status done" style="position:static;display:inline-block;width:auto;padding:2px 8px;">done</span>
+    <span class="task-status next" style="position:static;display:inline-block;width:auto;padding:2px 8px;">next</span>
+    <span class="task-status" style="position:static;display:inline-block;width:auto;padding:2px 8px;">open</span>
+    <span class="task-status blocked" style="position:static;display:inline-block;width:auto;padding:2px 8px;">blocked</span></p>
+
+    <div class="stream">
+      <h3>1. Model labeller ai_v3</h3>
+      <!-- Sources: docs/STATUS.md rows R.14 and R.17; docs/runbook_ai_v3_phase4.md; data/labels/labels.csv (0 ai_v3 rows). -->
+      <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Invalid pilot attempt documented and quarantined.</strong>
+          The 2026-12-09 pilot on the collaborator machine answered "unsure" for all 20 items because the
+          recorded model gets no image input there; nothing entered the label store; the attempt is kept
+          under an invalid-attempt folder and must never be ingested.</li>
+        <li><span class="task-status next">next</span><strong>Record the vision-capable model in the analysis plan.</strong>
+          One row in the append-only Section 13 before the first label, naming the model, machine and scope
+          (all 410 areas, both passes). Owner: the author.</li>
+        <li><span class="task-status blocked">blocked</span><strong>Pass 1, all 21 batches.</strong>
+          Sentinel-only labelling of the 410 areas on the blind panels; waits for the recorded model.</li>
+        <li><span class="task-status blocked">blocked</span><strong>Pass 2, orthophoto where usable.</strong>
+          Same batches, DOP chips where the state licence allows; waits for pass 1 to finish completely.</li>
+        <li><span class="task-status open">open</span><strong>Rebuild the development sensitivities.</strong>
+          The development-only sensitivity runs are rebuilt on the new labels once both passes are written.</li>
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>2. Phase 4: the single registered run</h3>
+      <!-- Sources: docs/runbook_ai_v3_phase4.md sections 7 to 9; results/labels/relabel_agreement.csv; docs/STATUS.md row R.20. -->
+      <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Author labels complete.</strong>
+          Pass 1 on all 82 test areas, pass 2 on the 71 with a usable unrestricted orthophoto, 23 blind
+          repeats; the gate is ready.</li>
+        <li><span class="task-status done">done</span><strong>Self-consistency table reproduced.</strong>
+          The author's agreement table was recomputed on the collaborator machine byte-identically, which
+          verifies that the transferred data, the code and the label store agree.</li>
+        <li><span class="task-status blocked">blocked</span><strong>Model-author agreement.</strong>
+          Needs the labeller's answers on the 82 test areas; the guard refuses below 30 pairs, and the
+          store holds no ai_v3 row yet.</li>
+        <li><span class="task-status open">open</span><strong>Rehearsal without the test fold.</strong>
+          The whole code path runs on development folds until it completes; every fix gets a test and a
+          log row.</li>
+        <li><span class="task-status blocked">blocked</span><strong>The single registered run.</strong>
+          Scores the untouched test fold once; the run log is append-only and recovery needs a written
+          reason. Then the independent review and the phase report, and the author's approval before
+          Phase 5 starts.</li>
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>3. Screen rule for the discovery scan</h3>
+      <!-- Sources: docs/research/scan_screen_rule.md (revised 2026-12-09); docs/decisions_pending.md 2026-12-04; results/imagery/scan_benchmark_saarland_scl.md. -->
+      <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Design draft, block-based.</strong>
+          The score works on blocks inside each candidate cell, because a cell mean can never see a
+          utility-scale site; the draft names the calibration path and its data gap honestly.</li>
+        <li><span class="task-status done">done</span><strong>Decision menu prepared.</strong>
+          Options, costs and a recommendation per open point (block size, season window, valid-pixel
+          set, threshold choice, calibration read), so the author can decide in one sitting.</li>
+        <li><span class="task-status done">done</span><strong>Scoring code implemented and tested.</strong>
+          The block statistics, the season gain and the flag logic exist as a pure tested module, so
+          the calibration can run the moment the decisions and the labels exist; the threshold itself
+          stays open until then.</li>
+        <li><span class="task-status next">next</span><strong>Author decides the rule points.</strong>
+          Threshold, block size, season window, valid-pixel floor, and the go or no-go for the
+          label-free calibration read of the queue areas on the stage-1 platform.</li>
+        <li><span class="task-status open">open</span><strong>Calibration.</strong>
+          A one-off classification-layer read of the queue areas, 4.72 to 9.44 GB and 0.6 to 1.3 hours over
+          two growing seasons (planning, from the measured anchor), then the threshold chosen on the 328
+          development areas only; the test fold stays untouched.</li>
+        <li><span class="task-status open">open</span><strong>Pre-registration.</strong>
+          One row in the append-only Section 13 with the threshold, the recall and the flagged share,
+          written before stage 1 runs.</li>
+        <li><span class="task-status open">open</span><strong>Stage 1: the national pre-screen.</strong>
+          Projected 18.59 GB and about 2.5 hours (planning, measured anchor), inside the byte cap; it
+          delivers the measured flagged fraction that decides stage 2.</li>
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>4. Phase 5: discovery and scenarios, after approval</h3>
+      <!-- Sources: docs/PLAN_AND_CHECKLIST.md section 5; docs/analysis_plan.md sections 7.4 and 7.5; docs/research/scan_design_options.md. -->
+      <ul class="tasks">
+        <li><span class="task-status open">open</span><strong>Stage 2 of the scan.</strong>
+          The four-band read of the flagged cells, decided only on the measured flagged fraction and the
+          budget line.</li>
+        <li><span class="task-status open">open</span><strong>Feed the scenario machinery.</strong>
+          The run's duration draws, posterior and pipeline tables with their block identifiers flow into
+          the scenario stage, which refuses to run on anything else.</li>
+        <li><span class="task-status open">open</span><strong>Capacity scenarios and the pipeline gap.</strong>
+          Monte Carlo paths with the full uncertainty layer, and the gap between construction stock and
+          connection commitments, quantified with its interval.</li>
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>5. Phase 6: market link closure</h3>
+      <!-- Sources: results/market/association_note.md; docs/morning_inputs.md item 3; docs/research/market_data.md. -->
+      <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Pre-registered link executed.</strong>
+          The descriptive association ran under the plan; the write-up states that no association beyond
+          the shared trend was found, because every interval spans zero.</li>
+        <li><span class="task-status open">open</span><strong>Author review of the outcome.</strong></li>
+        <li><span class="task-status open">open</span><strong>Price licence review closes.</strong>
+          Price-derived figures stay unpublished until the SMARD licence review closes; the public terms
+          were refreshed in a research note in December 2026.</li>
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>6. Phases 7 and 8: review, paper, polish</h3>
+      <!-- Sources: docs/paper/project_description.md; docs/reviews/publication-audit.md; docs/RESUME.md. -->
+      <ul class="tasks">
+        <li><span class="task-status open">open</span><strong>Independent review of the outputs.</strong>
+          The reviewer sees outputs and specification only, never the builder's reasoning.</li>
+        <li><span class="task-status open">open</span><strong>Paper and write-up.</strong>
+          Author order fixed; contact details are the very last step; the motivation paragraph stays
+          the author's own.</li>
+        <li><span class="task-status open">open</span><strong>This site receives the registered results.</strong>
+          The placeholder frames name their future results files; the Pages switch comes after the
+          publication audit.</li>
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>7. Standing items the files leave with the author</h3>
+      <!-- Sources: docs/morning_inputs.md; docs/decisions_pending.md; docs/STATUS.md rows 2A.30 and 2B.8. -->
+      <ul class="tasks">
+        <li><span class="task-status open">open</span><strong>Confirm or reverse the timeline criteria P1 and P4</strong>,
+          changed after the synthetic diagnostics; the companion rule passes with a small margin.</li>
+        <li><span class="task-status open">open</span><strong>Confirm the fresh-clone test rule</strong>
+          (data-dependent tests skip with a reason naming the producing stage) and the exact test
+          command before phase reports.</li>
+        <li><span class="task-status blocked">blocked</span><strong>Two development sensitivities stay not run</strong>
+          by the author's quota decision; they are reported as not run in the phase report.</li>
+        <li><span class="task-status open">open</span><strong>The Hessen orthophoto question</strong>,
+          open for any later Track B scan; the public portal situation was refreshed in December 2026.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -102,36 +250,13 @@
   </div>
 </section>
 
-<section class="section" id="next">
+<section class="section" id="guard-rules">
   <div class="wrap">
-    <h2>Next steps, in order</h2>
-    <ol class="steps">
-      <li><strong>Record the labeller model.</strong> The author names the vision-capable model of ai_v3 in
-      the analysis plan before the first label, as the pre-registration requires.</li>
-      <!-- docs/runbook_ai_v3_phase4.md, Section 2. -->
-      <li><strong>Label all 410 areas.</strong> Pass 1 on Sentinel panels only, in 21 batches, then pass 2
-      with the orthophoto where one exists and the state licence allows it. The writer validates every
-      answer against the panel schema.</li>
-      <!-- Batch plan: docs/workflow/model_labeller_ai_v3/batches/ (21 batch files, 410 items); writer: src/bo/labelling/model_labels.py. -->
-      <li><strong>Rebuild the development sensitivities, then rehearse.</strong> The development-only
-      sensitivity runs are rebuilt on the new labels, the agreement tables are written, and the whole code
-      path is rehearsed without touching the test fold.</li>
-      <li><strong>The single registered run.</strong> Detectors and timelines are trained on the development
-      folds and scored once on the untouched test fold against the author's labels. An independent review
-      and the phase report follow before anything else moves.</li>
-      <li><strong>Phase 5.</strong> The author decides the screen-rule points (threshold, block size, season
-      window, valid-pixel floor) and the calibration fetch; then stage 1 of the national pre-screen runs,
-      projected at 18.59 GB and about 2.5 hours on the measured anchor, inside the byte cap. The four-band
-      read of flagged cells is decided only after the screen delivers a measured flagged fraction. Capacity
-      scenarios follow from the run's measured durations.</li>
-      <!-- Screen-rule draft and open decisions: docs/research/scan_screen_rule.md section 5; stage 1 planning quantities: results/imagery/scan_design_options_planning.csv, option D_stage1_national (planning, not analysis results). -->
-      <li><strong>Phases 6 to 8.</strong> The author reviews the executed market link, then come the
-      independent review, the write-up and the polish, and this site is filled with the registered
-      results.</li>
-    </ol>
-    <p class="guard">Two rules hold throughout: nothing is tuned on the test fold, and the fold is scored
-    exactly once in the registered run. Every deviation from the pre-registered plan is written into the
-    plan's append-only section before its results are seen.</p>
+    <h2>Two rules that order everything above</h2>
+    <p>Nothing is tuned on the test fold, and the fold is scored exactly once, in the registered run.
+    Every deviation from the pre-registered plan is written into the plan's append-only section before its
+    results are seen; the deviations and their hashes are public in the repository.</p>
+    <!-- Guard rules: KICKOFF.md sections 3.3 and 9; deviation log: docs/analysis_plan.md Section 13 with results/timeline/analysis_plan_deviation_hashes.csv. -->
   </div>
 </section>
 
