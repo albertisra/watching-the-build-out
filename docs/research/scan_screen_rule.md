@@ -20,7 +20,7 @@ or 0.028 (Bremen anchor) to stay inside the 50 GB rule; both figures are plannin
 therefore a recall-first filter with a budget-checked false-positive rate: it may pass many empty cells,
 and it may not miss construction events.
 
-## 2. What SCL can and cannot see
+## 2. What SCL can and cannot see, and where its statistics live
 
 SCL is the 20 m scene classification of Sentinel-2 L2A. The project already relies on classes 4
 (vegetation), 5 (not vegetated) and 6 (water) as the clear-pixel rule A5, and classes 8 to 11 for clouds
@@ -30,10 +30,28 @@ tens of hectares, and the change persists for months to years. Finished PV field
 read as class 2 (dark area) or stay 5; containers and gravel read as 5 or 2. SCL has no built-up class, so
 the rule must detect **change**, not state.
 
+Where SCL statistics exist today, and what that means for calibration:
+
+* The queue's Earth Engine chip stores (`data/chips/ee_r1`) keep **clear-pixel counts only** (SCL 4/5/6,
+  the alternative rule, Cloud Score+; `docs/imagery_chip_store.md`). They do not keep per-pixel SCL
+  classes, and the Earth Engine pipeline writes no scene logs, so the class-5 share of a queue area is
+  **not stored anywhere yet**.
+* Per-scene SCL class fractions exist only for the Planetary Computer pilot chips (`scene_logs/`), about
+  ten sanity sites.
+* The stage-1 scan itself reads the SCL layer from Planetary Computer through the COG overviews
+  (`results/imagery/scan_benchmark_saarland_scl.md`), so a calibration read on the **same platform and
+  resolution** is the methodologically matched choice: a one-off SCL-only read of the 410 queue areas at
+  20 m, two growing seasons, order 1 to 3 GB on the benchmark's measured per-read bytes, planned through
+  the counting proxy and logged in `results/imagery/quota_log.csv`. No labels are needed for that fetch;
+  it is label-free observation. The fetch waits for the author's go (quota rule).
+
 Honest limits:
 
-* Seasonal agriculture is the main confounder. Harvest and tillage also flip 4 to 5, but they repeat
-  annually and reverse within a season; construction does not reverse.
+* Seasonal agriculture is the main confuser, and it is large: a crop-rotation change (grassland to maize,
+  a new plantation) produces the same year-over-year vegetation loss as a construction site, at the same
+  area scale. The screen will flag agricultural conversions; the flagged fraction f therefore measures
+  land-cover conversion in general, and the theta trade-off (construction recall against agricultural
+  false positives) is an empirical quantity the calibration must measure, not assume.
 * Winter snow (class 11) and cloud (8 to 10) mask months; the benchmark's scene filter (cloud cover below
   60 percent from STAC) keeps some, not all.
 * A 20 m pixel cannot resolve a 1 MW battery site (R2, `docs/research/signatures.md` section 7); the
@@ -45,42 +63,43 @@ Honest limits:
 
 ## 3. Proposed rule (one primary, one sensitivity)
 
-All quantities are per 20 km candidate cell and calendar month, computed from the same windowed SCL reads
-as the benchmark (no extra bytes; the stage-1 run already decodes the SCL layer per cell):
+A 20 km cell spans 1,000 x 1,000 SCL pixels; a 10 ha site covers about 250 of them, so a cell-level
+not-vegetated fraction can never see a single site. The score therefore works on **blocks** inside the
+cell: sub-windows whose size is a design parameter (proposal: 100 m, 5 x 5 SCL pixels; sensitivity 200 m),
+aggregated from the same stage-1 reads at no extra byte cost.
 
-1. **Base statistics.** For each cell and month: p5 = fraction of valid (SCL 4/5/6) pixels classed 5;
-   p2 = fraction classed 2; n_valid = valid-pixel count. Months with n_valid below a floor are missing,
+1. **Base statistics.** For each cell, block and month: p5 = share of valid (SCL 4/5/6) pixels classed 5;
+   p2 = share classed 2; n_valid = valid-pixel count. Months with n_valid below a floor are missing,
    never interpolated (method guard).
 2. **Change score.** Growing season April to September only (snow and harvest confusion concentrate
-   outside it). The score of a cell in year Y is the median over the season's months of
+   outside it). The score of a block in year Y is the median over the season's months of
    (p5_month - p5_season_median(Y-1)), the year-over-year not-vegetated gain, requiring at least 3 valid
-   months in both seasons; otherwise the cell-year is missing.
-3. **Flag.** A cell is flagged when its score exceeds a threshold theta_screen in any cell-year of the
-   scan window. **theta_screen is not set in this draft**; section 4 says how it is chosen.
+   months in both seasons; otherwise the block-year is missing.
+3. **Flag.** A cell is flagged when any block-year score in the scan window exceeds a threshold
+   theta_screen. **theta_screen is not set in this draft**; section 4 says how it is chosen.
 4. **Sensitivity rule S-scr-1.** The same flag with p2 + p5 (dark plus bare), to catch finished PV fields
-   that read as class 2; run inside the same stage-1 read, reported next to the primary.
+   that read as class 2; computed from the same reads, reported next to the primary.
 
 The primary is deliberately simple: one interpretable statistic, one threshold, one sensitivity. Anything
-more fitted would need calibration data this machine does not hold (section 4).
+more fitted would need calibration data that does not exist yet (sections 2 and 4).
 
 ## 4. Calibration and the choice of theta_screen
 
-The chip stores hold the per-pixel SCL stacks of all 410 queue areas
-(`docs/imagery_chip_store.md`; stores are on the author's machine, `data/chips/ee_r1`). From them the
-score of section 3 can be computed for every queue area without any new imagery: positives (battery and PV
-strata) carry labelled construction months, negatives (hard and random) carry none.
+Calibration inputs: the labelled construction events of the queue areas (development folds only; the ai_v3
+labels carry the dated events) and the per-area SCL statistics of section 2's platform-matched fetch.
 
-Proposed procedure, to run on the author's machine after the ai_v3 labels exist:
+Proposed procedure, after the author agrees to the calibration fetch and the ai_v3 labels exist:
 
-1. Compute the section-3 score for the 328 **development** areas only. Fold 0 stays untouched: the screen
-   rule is a Phase 5 component and the fold-0 author labels remain the Phase 4 evaluation truth, but
-   calibrating a later component on the evaluation fold would still spend it; the development folds are
-   enough (they hold the labelled clear and struct months of the ai_v3 labels).
-2. Choose theta_screen as the smallest value whose cell-level recall of labelled construction years is at
-   least 0.9 on the development positives, then report the flagged fraction on the development negatives.
-3. Bound-check f: if the development flagged fraction exceeds the budget line (about 0.041 Saarland anchor,
-   planning), raise theta_screen and report the recall loss; the author decides the trade-off before the
-   national run.
+1. Compute the block-level score for every sub-window of each of the 328 **development** areas. Fold 0
+   stays untouched: the screen rule is a Phase 5 component and the fold-0 author labels remain the Phase 4
+   evaluation truth, but calibrating a later component on the evaluation fold would still spend it; the
+   development folds are enough (they hold the labelled clear and struct months of the ai_v3 labels).
+2. Choose theta_screen as the smallest value whose block-level recall of labelled construction years is at
+   least 0.9 on the development positives, then report the flagged share on the development negatives and
+   the agricultural false positives among them.
+3. Bound-check f: scale the development flagged share to the national grid and compare with the budget
+   line (about 0.041 Saarland anchor, planning); if it exceeds the line, raise theta_screen and report
+   the recall loss; the author decides the trade-off before the national run.
 4. Pre-register theta_screen, the recall, the development flagged fraction and the rule text in Section 13
    before stage 1 runs; the national f is then a **measurement** that decides stage 2 (team decision of
    2026-12-04).
@@ -88,11 +107,14 @@ Proposed procedure, to run on the author's machine after the ai_v3 labels exist:
 ## 5. What this draft does not decide (author decisions)
 
 1. theta_screen and the recall floor (0.9 is a proposal).
-2. The growing-season window (April to September is a proposal; harvest of winter wheat ends in July and
+2. The block size (100 m is a proposal; 200 m the sensitivity).
+3. The growing-season window (April to September is a proposal; harvest of winter wheat ends in July and
    maize in October, both inside or at the edge of the window, and the year-over-year comparison largely
    cancels the seasonal cycle, but the window is still a choice).
-3. Whether the n_valid floor is the A5 count or the Cloud Score+ count (both exist in the stores).
-4. Whether stage 2 also reads the flagged cells' orthophotos where states are open (Track B, option C of
+4. Whether the n_valid floor is the A5 count or the Cloud Score+ count (both exist in the stores).
+5. The calibration fetch: a one-off SCL-only Planetary Computer read of the 410 queue areas at 20 m, two
+   growing seasons, order 1 to 3 GB (section 2). It needs the author's go under the quota rule.
+6. Whether stage 2 also reads the flagged cells' orthophotos where states are open (Track B, option C of
    the design menu names the state pilots; this draft leaves Track B out of stage 2).
 
 ## 6. Sources of every existing number quoted

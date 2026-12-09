@@ -81,6 +81,24 @@
     suite passes on the collaborator machine, 795 tests passed, 2 skipped, 4 expected failures, after the
     data folder layout there was restored to the project rule of symlinked data outside the repository.</p>
     <!-- 410 areas and 21 batches: docs/workflow/model_labeller_ai_v3/batches/ (21 files, 410 items); suite: docs/STATUS.md row R.13 (make test-all, 2026-12-09: 795 passed, 2 skipped, 4 xfailed). -->
+    <h3>Preparations completed on the collaborator machine</h3>
+    <ul class="hyp-list">
+      <li><strong>The pre-registered lead-time estimator check now runs on the cohort's real bounds.</strong>
+      The registered rerun of the synthetic estimator checks (plan Section 13, P7 (d)) uses the empirical
+      distribution of the lead bound over the H3 cohort, 51 eligible test-fold areas with bounds from 4 to
+      142 months, and passes its registered criteria: no failing grid point in the bias rule, and the
+      mean sup error at four times the sample size falls to 0.42 of the original, below the 0.6 line. The
+      joint lead check confirms the registered bivariate rule and reproduces the known bias of the naive
+      sensitivity exactly where the plan predicts it. No evaluation result is computed; the test fold is
+      untouched as an evaluation, and only counts per bound value are recorded.</li>
+      <!-- 51 areas and bounds: results/timeline/cohort_bounds_fold0.csv; criteria outcomes: results/timeline/diag_registry_mix_real_bounds_summary.csv and review_lc_selection_real_bounds_summary.csv (docs/STATUS.md row R.19, 2026-12-09). -->
+      <li><strong>The discovery screen rule exists as a draft for the author.</strong> Stage 1 of the national
+      pre-screen needs a rule that flags candidate cells from the classification layer alone. The draft
+      works on blocks inside each cell, names the calibration path (a label-free classification read of
+      the queue areas on the stage-1 platform, order 1 to 3 GB, awaiting the author's go) and lists the
+      open decisions: the threshold, the block size, the season window and the valid-pixel floor.</li>
+      <!-- docs/research/scan_screen_rule.md (draft of 2026-12-09, revised same day); cost anchor: results/imagery/scan_benchmark_saarland_scl.md. -->
+    </ul>
   </div>
 </section>
 
@@ -101,11 +119,12 @@
       <li><strong>The single registered run.</strong> Detectors and timelines are trained on the development
       folds and scored once on the untouched test fold against the author's labels. An independent review
       and the phase report follow before anything else moves.</li>
-      <li><strong>Phase 5.</strong> The national pre-screen of the discovery scan runs first, projected at
-      18.59 GB and about 2.5 hours on the measured anchor, inside the byte cap; the four-band read of
-      flagged cells is decided only after the screen delivers a measured flagged fraction. Capacity scenarios
-      follow from the run's measured durations.</li>
-      <!-- Stage 1 planning quantities: results/imagery/scan_design_options_planning.csv, option D_stage1_national (planning, not analysis results). -->
+      <li><strong>Phase 5.</strong> The author decides the screen-rule points (threshold, block size, season
+      window, valid-pixel floor) and the calibration fetch; then stage 1 of the national pre-screen runs,
+      projected at 18.59 GB and about 2.5 hours on the measured anchor, inside the byte cap. The four-band
+      read of flagged cells is decided only after the screen delivers a measured flagged fraction. Capacity
+      scenarios follow from the run's measured durations.</li>
+      <!-- Screen-rule draft and open decisions: docs/research/scan_screen_rule.md section 5; stage 1 planning quantities: results/imagery/scan_design_options_planning.csv, option D_stage1_national (planning, not analysis results). -->
       <li><strong>Phases 6 to 8.</strong> The author reviews the executed market link, then come the
       independent review, the write-up and the polish, and this site is filled with the registered
       results.</li>

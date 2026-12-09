@@ -168,3 +168,34 @@ Source: `results/timeline/review_p1_paired.csv` (`uv run python -m bo.timeline.r
 * On the registered 200 series the same bound would fail in two scenarios: 0.135 with no gaps and 0.121 with winter gaps.
 * In every scenario the HMM is detectably worse than the Bayes rule: the lower 95 % bounds of the gap are 0.019, 0.053 and 0.065.
 * The 6.4 outcome is reported as "original criterion failed; information-limited per the Bayes comparison".
+
+## 8. P7 (d) discharged (2026-12-09): registry_mix and the joint check under the cohort's real bounds
+
+Source: `uv run python -m bo.timeline.cohort_bounds` (`src/bo/timeline/cohort_bounds.py`, run 2026-12-09 on the
+collaborator machine). Synthetic draws; the bound distribution is the one real input, as P7 (d) registers
+("bounds and counts only, no site dates as model input"). Per-item bound values never leave the module; the
+committed table `results/timeline/cohort_bounds_fold0.csv` holds counts per bound value only.
+
+* **The cohort's bounds.** The H3-eligible fold-0 positives (author labels, pass-2 truth with pass-1
+  fallback, the H2/H3 exclusions applied: no `registry_date_exposed`, no `coord_coarse`, no co-located item,
+  no start before the series; labelled start = the dated clear month, else the next visible event) number
+  **51**, with v = T_x − S from 4 to 142 months: 39 primary (v ≥ 24, A79) and 12 secondary. The labelled
+  start is the pre-run proxy for the detected start; the analysis itself uses detected starts after the
+  freeze. Discovered share 0: every Phase 4 cohort site is registry-sampled.
+* **Univariate NPMLE, P4 (a) and (b): pass for both cohorts.** With v drawn from the empirical bounds
+  (`diag_registry_mix_real_bounds.csv`, 20 seeds, n = 2,000 and 8,000, squarem): 0 failing grid points at
+  every configuration; the worst bias is 0.0031 (0.97 MC SE) on the primary cohort at n = 2,000; the mean
+  sup error falls from 0.0169 (n = 2,000) to 0.0071 (n = 8,000), ratio 0.424 (all_eligible 0.440), at most
+  0.6 as P4 (b) requires (`diag_registry_mix_real_bounds_summary.csv`).
+* **Joint (L_R, L_C), A91: the registered bivariate rule passes everywhere; the naive sensitivity fails
+  exactly where the registered entry says it should.** Under the primary bounds the selection never bites
+  (v ≥ 24 against leads of a few months), so the naive univariate L_C fit and the bivariate margin agree
+  (0 failing grid points at rho 0, 0.5 and 0.9; `review_lc_selection_real_bounds_summary.csv`). Under the
+  all-eligible bounds, where recent starts make the selection bite, the naive fit fails P4 (a) at rho 0.9
+  (4 grid points, worst bias 4.66 MC SE) while the bivariate margin passes at every rho and both leads.
+  This reproduces the pattern of the U(0, 16) stress run (`review_lc_selection_summary.csv`) on the real
+  bound distribution, and supports the registered rule that H3's L_C is the bivariate margin.
+* **Reading for H3.** Under the primary cohort's real bounds the H3 estimand is effectively interval
+  censoring with weak truncation; the truncation and joint-selection machinery is exercised mainly in the
+  stress scenarios, which also pass (`review_lc_selection_summary.csv`, 2026-11-19). The pre-registered
+  P4 criteria hold on the real bound distribution; nothing in the estimator needs a deviation.
