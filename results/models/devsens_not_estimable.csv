@@ -1,0 +1,19 @@
+arm,track,technology,reason
+primary_choice,A,battery,"Only 1 class/es in training fold, but 2 in overall dataset. This is not supported for decision_function with imbalanced folds. To fix this, use a cross-validation technique resulting in properly stratified folds"
+primary_choice,B,battery,"Only 1 class/es in training fold, but 2 in overall dataset. This is not supported for decision_function with imbalanced folds. To fix this, use a cross-validation technique resulting in properly stratified folds"
+reference_spatial,A,battery,primary choice not estimable (one-class development labels)
+reference_spatial,B,battery,primary choice not estimable (one-class development labels)
+blocks_25km,A,battery,primary choice not estimable (one-class development labels)
+blocks_25km,B,battery,primary choice not estimable (one-class development labels)
+blocks_100km,A,battery,primary choice not estimable (one-class development labels)
+blocks_100km,B,battery,primary choice not estimable (one-class development labels)
+blocks_state,A,battery,primary choice not estimable (one-class development labels)
+blocks_state,B,battery,primary choice not estimable (one-class development labels)
+reference_holdout_12,A,battery,primary choice not estimable (one-class development labels)
+reference_holdout_12,B,battery,primary choice not estimable (one-class development labels)
+holdout_6,A,battery,primary choice not estimable (one-class development labels)
+holdout_6,B,battery,primary choice not estimable (one-class development labels)
+holdout_24,A,battery,primary choice not estimable (one-class development labels)
+holdout_24,B,battery,primary choice not estimable (one-class development labels)
+orbit_second,A,battery,primary choice not estimable (one-class development labels)
+orbit_second,B,battery,primary choice not estimable (one-class development labels)

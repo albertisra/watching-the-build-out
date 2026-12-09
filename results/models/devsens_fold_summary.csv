@@ -1,0 +1,13 @@
+scheme,fold,n_sites,n_blocks,n_battery,n_pv,n_negative,quantity_type
+blocks_25km,1,81,54,28,29,24,observed (queue composition counts)
+blocks_25km,2,82,55,28,30,24,observed (queue composition counts)
+blocks_25km,3,81,54,27,30,24,observed (queue composition counts)
+blocks_25km,4,81,54,28,29,24,observed (queue composition counts)
+blocks_100km,1,80,11,27,29,24,observed (queue composition counts)
+blocks_100km,2,83,11,28,32,23,observed (queue composition counts)
+blocks_100km,3,81,11,27,30,24,observed (queue composition counts)
+blocks_100km,4,81,11,29,27,25,observed (queue composition counts)
+blocks_state,1,86,3,32,34,20,observed (queue composition counts)
+blocks_state,2,80,4,26,28,26,observed (queue composition counts)
+blocks_state,3,73,3,26,21,26,observed (queue composition counts)
+blocks_state,4,86,5,27,35,24,observed (queue composition counts)

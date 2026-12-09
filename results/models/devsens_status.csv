@@ -1,0 +1,23 @@
+register_id,spec,kind,value,affects,producer,status,detail
+S1,blocks_25km,folds,25000.0,H1+H2,bo.models.devsens,run,
+S1,blocks_100km,folds,100000.0,H1+H2,bo.models.devsens,run,
+S1,blocks_state,folds,state,H1+H2,bo.models.devsens,run,
+"S2, M3",holdout_6,holdout,6,H1+H2,bo.models.devsens,run,
+"S2, M3",holdout_24,holdout,24,H1+H2,bo.models.devsens,run,
+S6,scl_blacklist,features,scl_blacklist,H1+H2,imagery-engineer: alternative composites or second orbit in the chip store (not cached),input_missing,features_ee_r1__scl_blacklist.parquet does not exist
+S6,cld_10,features,cld_10,H1+H2,imagery-engineer: alternative composites or second orbit in the chip store (not cached),input_missing,features_ee_r1__cld_10.parquet does not exist
+S6,cld_30,features,cld_30,H1+H2,imagery-engineer: alternative composites or second orbit in the chip store (not cached),input_missing,features_ee_r1__cld_30.parquet does not exist
+S6,cld_50,features,cld_50,H1+H2,imagery-engineer: alternative composites or second orbit in the chip store (not cached),input_missing,features_ee_r1__cld_50.parquet does not exist
+S7,keep_bright,features,keep_bright,H1+H2,bo.models.devsens,input_missing,features_ee_r1__keep_bright.parquet does not exist
+S8,two_month,features,two_month,H1+H2,imagery-engineer: alternative composites or second orbit in the chip store (not cached),input_missing,features_ee_r1__two_month.parquet does not exist
+S18,orbit_second,features,orbit_second,H1+H2,imagery-engineer: alternative composites or second orbit in the chip store (not cached),run,
+"F1, F2, F4",centre_20m,features,centre_20m,H1+H2,bo.models.devsens,input_missing,features_ee_r1__centre_20m.parquet does not exist
+"F1, F2, F4",centre_80m,features,centre_80m,H1+H2,bo.models.devsens,input_missing,features_ee_r1__centre_80m.parquet does not exist
+"F1, F2, F4",valid_0.3,features,valid_0.3,H1+H2,bo.models.devsens,input_missing,features_ee_r1__valid_0.3.parquet does not exist
+"F1, F2, F4",valid_0.8,features,valid_0.8,H1+H2,bo.models.devsens,input_missing,features_ee_r1__valid_0.8.parquet does not exist
+"F1, F2, F4",trail_6,features,trail_6,H1+H2,bo.models.devsens,input_missing,features_ee_r1__trail_6.parquet does not exist
+"F1, F2, F4",trail_24,features,trail_24,H1+H2,bo.models.devsens,input_missing,features_ee_r1__trail_24.parquet does not exist
+"S9, S10",grouping_100m,sizes,100.0,H1,bo.models.devsens,run,
+"S9, S10",grouping_1000m,sizes,1000.0,H1,bo.models.devsens,run,
+"S9, S10",coloc_100m,colocation,100.0,H1+H2,bo.models.devsens,run,
+"S9, S10",coloc_1000m,colocation,1000.0,H1+H2,bo.models.devsens,run,
