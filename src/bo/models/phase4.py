@@ -53,7 +53,14 @@ from . import design, dopclf, freeze, label_quality, label_sources, sensitivitie
 from . import timeline_hook as th
 from .assemble import usable_month
 from .bootstrap import block_bootstrap, block_indices, replicate_draws
-from .detector import Detector, DetectorConfig, default_grid, oof_predictions, tune
+from .detector import (
+    Detector,
+    DetectorConfig,
+    default_grid,
+    one_class_condition,
+    oof_predictions,
+    tune,
+)
 from .floor import floor_check
 from .guards import LeakageError, assert_model_inputs, assert_no_test_fold
 from .metrics import brier, calibration_table, prf_table, region, season, size_class
@@ -715,13 +722,13 @@ def sensitivity_variants(t: str, tech: str, d: DevChoice, s: Phase4Settings, tds
         try:
             oof = _oof(tds[key], cfg)
         except ValueError as e:
-            if "one class only" not in str(e):
+            if not one_class_condition(str(e)):
                 raise
             # A refit whose development training rows hold one class cannot be fitted (rehearsal 2026-12-03: no
             # high-confidence model label of a battery in Track A). Recorded, never filled in (plan Section 13).
             if not_estimable is not None:
                 not_estimable.append({"sensitivity": name, "track": t, "technology": tech, "status": "not_estimable",
-                                      "reason": "development training rows hold one class only"})
+                                      "reason": str(e)})
             continue
         out.append(DetVariant(name, t, tech, cfg, d.variant, _theta(oof, truth_dev[tkey], tech), key, truth))
     return out
@@ -1249,16 +1256,29 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
     dev: dict[tuple[str, str], DevChoice] = {}
     variants: list[DetVariant] = []
     not_estimable: list[dict] = []
+    det_not_estimable: list[dict] = []
     for t in TRACKS:
         tt = time.perf_counter()
         for tech in design.TECHNOLOGIES:
-            d = develop_track(tds[t], tech, s, truth_dev[t])
+            try:
+                d = develop_track(tds[t], tech, s, truth_dev[t])
+            except ValueError as e:
+                # Plan Section 13, 2026-12-09 (extends (f) of 2026-12-03 to the primary choice): a detector
+                # component that cannot be fitted on the development labels is recorded, never filled in,
+                # and the run continues with the other technologies.
+                if not one_class_condition(str(e)):
+                    raise
+                det_not_estimable.append({"component": PRIMARY, "track": t, "technology": tech,
+                                           "status": "not_estimable", "reason": str(e)})
+                continue
             dev[(t, tech)] = d
             variants.append(DetVariant(PRIMARY, t, tech, d.cfg, d.variant, d.theta, t, "struct"))
         timing[f"develop_track{t}"] = time.perf_counter() - tt
         if sens:
             tt = time.perf_counter()
             for tech in design.TECHNOLOGIES:
+                if (t, tech) not in dev:  # the primary choice is not estimable; its refits cannot exist either
+                    continue
                 variants += sensitivity_variants(t, tech, dev[(t, tech)], s, tds, truth_dev, not_estimable)
             timing[f"develop_sensitivities_track{t}"] = time.perf_counter() - tt
 
@@ -1392,10 +1412,11 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
         st0s = score(p0, truths["pass1"], theta, hstart, hend)
         sets[f"fold0_all{SEP}pass1_truth"][t] = st0s
         sets[f"fold0_open_dop{SEP}pass1_truth"][t] = st0s[st0s["open_dop"].astype(bool)]
-        sets["dev_oof_spatial"][t] = score(pd.concat([dev[(t, tech)].oof for tech in design.TECHNOLOGIES],
-                                                     ignore_index=True), eval_truth_dev, theta, dstart, dend)
+        sets["dev_oof_spatial"][t] = score(pd.concat(
+            [dev[(t, tech)].oof for tech in design.TECHNOLOGIES if (t, tech) in dev], ignore_index=True),
+            eval_truth_dev, theta, dstart, dend)
         pdev = pd.concat([preds[(PRIMARY, t, tech)][preds[(PRIMARY, t, tech)]["fold"].isin(design.DEV_FOLDS)]
-                          for tech in design.TECHNOLOGIES], ignore_index=True)
+                          for tech in design.TECHNOLOGIES if (PRIMARY, t, tech) in preds], ignore_index=True)
         sets["dev_sites_temporal_holdout"][t] = score(pdev, truths["struct"], theta, hstart, hend)
         # calibration (primary and the M6 isotonic variant) and monthly (season) classification on fold 0 over H
         for name in (PRIMARY, "isotonic") if sens else (PRIMARY,):
@@ -1624,6 +1645,8 @@ def _run(inputs: Phase4Inputs, out_dir: Path, s: Phase4Settings, real: bool, run
     res["detector_variants"] = pd.concat([d.variants for d in dev.values()], ignore_index=True)
     res["sensitivity_not_estimable"] = pd.DataFrame(
         not_estimable, columns=["sensitivity", "track", "technology", "status", "reason"])
+    res["detector_not_estimable"] = pd.DataFrame(
+        det_not_estimable, columns=["component", "track", "technology", "status", "reason"])
     res["detector_tuning"] = pd.concat([d.tuning for d in dev.values() if len(d.tuning)], ignore_index=True) \
         if any(len(d.tuning) for d in dev.values()) else pd.DataFrame()
     res["thresholds"] = pd.DataFrame([{"technology": v.technology, "track": v.track, "sensitivity": v.name,

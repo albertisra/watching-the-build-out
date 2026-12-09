@@ -127,6 +127,39 @@ def test_signal_is_recovered_out_of_fold(dev_run):
     assert (r["estimate"] > 0.5).all()  # the fixture carries a strong signal
 
 
+@pytest.mark.slow
+def test_one_class_technology_is_recorded_not_estimable_and_the_run_continues(tmp_path):
+    """Plan Section 13 (f) of 2026-12-03, applied to the development sensitivities: a technology whose
+    development training rows hold one class is recorded with its reason and never filled in; the other
+    technologies and the whole run continue. Here every model-row battery item becomes `none`, so every
+    battery training fold holds class 0 only."""
+    from bo.models.label_sources import MODEL_LABELLER
+
+    root = tmp_path / "one_class"
+    di = _dev_inputs(root, n_sites=80)
+    p = di.base.labels_dir / "labels.csv"
+    store = pd.read_csv(p, dtype=str, keep_default_na=False)
+    model = store["labeller_id"] == MODEL_LABELLER
+    bat_cols = [c for c in store.columns if c.startswith("bat_") and
+                c.endswith(("_month", "_earliest", "_latest"))]
+    is_battery = model & store["site_class"].isin(["battery", "battery+PV"])
+    store.loc[is_battery, "site_class"] = "none"
+    store.loc[is_battery, bat_cols] = ""
+    store.to_csv(p, index=False)
+    s = devsens.DevSettings(p4=_settings(root, detector_grid=None,
+                                         variants={"single_month": ((), ("mean",))}),
+                            specs=(), run_timeline=False)
+    res = devsens.run(di, root / "out", s)
+    ne = res["not_estimable"]
+    assert len(ne) == 4  # the reference choice (2 tracks) plus the reference arm (2 tracks), battery only
+    assert set(ne["technology"]) == {"battery"} and set(ne["track"]) == set(devsens.TRACKS)
+    assert (ne["arm"] == "primary_choice").sum() == 2
+    assert ne["reason"].str.contains("one.class", regex=True).all()
+    assert (res["h1"]["technology"] == "battery").sum() == 0
+    assert (res["h1"]["technology"] == "pv").any()  # the other technology still produced metrics
+    assert (root / "out" / "devsens_not_estimable.csv").is_file()
+
+
 def test_dev_only_drops_fold0_everywhere(tmp_path):
     inp = make_fixture(tmp_path, n_sites=40, n_unsure=0)
     di = devsens.DevInputs(inp, _coords(inp.splits), {"keep_bright": inp.features}, {}, {})

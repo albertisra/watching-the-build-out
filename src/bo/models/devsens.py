@@ -50,7 +50,7 @@ from bo.timeline.guard import assert_no_registry_inputs
 from . import design, dopclf, label_sources, phase4, sensitivities
 from . import timeline_hook as th
 from .bootstrap import block_indices, replicate_draws
-from .detector import Detector, DetectorConfig
+from .detector import Detector, DetectorConfig, one_class_condition
 from .floor import floor_check
 from .guards import LeakageError, assert_model_inputs, assert_no_test_fold
 from .metrics import _count_metric, _counts, prf_table
@@ -427,20 +427,38 @@ def _arm_inputs(ctx: _Ctx, arm: Arm) -> phase4.Phase4Inputs:
     return dataclasses.replace(ctx.di.base, features=arm.features, splits=arm.splits)
 
 
-def detector_arm(ctx: _Ctx, arm: Arm) -> pd.DataFrame:
-    """Out-of-fold site tables of both tracks and technologies for one arm (reference configuration refit)."""
+def detector_arm(ctx: _Ctx, arm: Arm) -> tuple[pd.DataFrame, list[dict]]:
+    """Out-of-fold site tables of both tracks and technologies for one arm (reference configuration refit).
+
+    Returns the site table and the not-estimable records. A technology whose development training rows
+    hold one class cannot be fitted: per plan Section 13 (f) of 2026-12-03 (the same rule the single run
+    applies to its sensitivity refits) the piece is recorded with its reason and never filled in, and the
+    arm continues with the other technologies; an arm whose every piece is not estimable returns an empty
+    table with its records.
+    """
     inp = _arm_inputs(ctx, arm)
     folds = tuple(sorted(int(f) for f in arm.splits["fold"].unique()))
     assert_no_test_fold(folds, "development sensitivity folds")
     tds = {t: phase4.TrackData(t, inp, ctx.tgt[t], arm.splits, ctx.dop_cfgs) for t in TRACKS}
     eval_truth = phase4._truth(ctx.tgt["B"], arm.splits, *arm.window)
-    out = []
+    out, not_estimable = [], []
     for t in TRACKS:
         track_truth = phase4._truth(ctx.tgt[t], arm.splits, *arm.window)
         for tech in design.TECHNOLOGIES:
+            if (t, tech) not in ctx.choice:
+                not_estimable.append({"arm": arm.name, "track": t, "technology": tech,
+                                      "reason": "primary choice not estimable (one-class development labels)"})
+                continue
             cfg = ctx.choice[(t, tech)].cfg
             assert_model_inputs(phase4._input_cols(cfg), track=t)
-            pred = _oof_detector(tds[t], cfg, folds, arm.fit_end, ctx.fold0)
+            try:
+                pred = _oof_detector(tds[t], cfg, folds, arm.fit_end, ctx.fold0)
+            except ValueError as e:
+                if not one_class_condition(str(e)):
+                    raise
+                not_estimable.append({"arm": arm.name, "track": t, "technology": tech,
+                                      "reason": "development training rows hold one class only"})
+                continue
             st = _cross_theta_sites(pred, track_truth, eval_truth, arm.window, folds)
             if st.empty:
                 continue
@@ -448,9 +466,11 @@ def detector_arm(ctx: _Ctx, arm: Arm) -> pd.DataFrame:
             st["cv_block_id"] = st["block_id"]
             st["block_id"] = st["site_id"].map(ctx.blocks50)
             out.append(st.assign(track=t, arm=arm.name))
+    if not out:
+        return pd.DataFrame(), not_estimable
     res = pd.concat(out, ignore_index=True)
     assert_no_fold0(res, ctx.fold0, f"site table {arm.name}")
-    return res
+    return res, not_estimable
 
 
 def timeline_arm(ctx: _Ctx, arm: Arm) -> pd.DataFrame:
@@ -465,6 +485,8 @@ def timeline_arm(ctx: _Ctx, arm: Arm) -> pd.DataFrame:
     errs = []
     for t in TRACKS:
         for tech in design.TECHNOLOGIES:
+            if (t, tech) not in ctx.tl:
+                continue  # the reference timeline is not estimable (Section 13 (e) handling of the choice loop)
             cfg, spatial_only = ctx.tl[(t, tech)]
             if spatial_only and temporal:
                 continue  # plan 4.3 branch 3 has no temporal guard, so there is no hold-out analogue
@@ -582,11 +604,20 @@ def run(di: DevInputs, out_dir: Path, settings: DevSettings | None = None) -> di
                splits.set_index("queue_id")["block_id"], {t: dopclf.DopClfConfig(t) for t in design.TECHNOLOGIES})
 
     # reference choice: the development code path of the single run, on the same development rows
+    not_estimable: list[dict] = []
     truth_dev = {t: phase4._truth(tgt[t], splits, *design.dev_window()) for t in TRACKS}
     tds = {t: phase4.TrackData(t, b, tgt[t], splits, ctx.dop_cfgs) for t in TRACKS}
     for t in TRACKS:
         for tech in design.TECHNOLOGIES:
-            ctx.choice[(t, tech)] = phase4.develop_track(tds[t], tech, p4, truth_dev[t])
+            try:
+                ctx.choice[(t, tech)] = phase4.develop_track(tds[t], tech, p4, truth_dev[t])
+            except ValueError as e:
+                if not one_class_condition(str(e)):
+                    raise
+                # Plan Section 13, 2026-12-09: the reference choice of a technology the labels cannot
+                # support is recorded, never filled in; the arms record the missing piece per arm.
+                not_estimable.append({"arm": "primary_choice", "track": t, "technology": tech,
+                                      "reason": str(e)})
     specs = selected(s)
     need_tl = s.run_timeline and any("H2" in x.affects for x in specs)
     if need_tl:
@@ -597,11 +628,20 @@ def run(di: DevInputs, out_dir: Path, settings: DevSettings | None = None) -> di
                 br = th.label_brackets(lab[t], tech)
                 sites = [x for x in folds.index if x in th.date_population(tgt[t], tech)]
                 ok = th.training_base(tgt[t], br, sites, tech)
-                cfg, _ = th.tune(b.features, tgt[t], br, folds.to_dict(), sites,
-                                 th.TimelineConfig(tech, (p4.timeline_candidates[tech][0],), t),
-                                 p4.timeline_candidates[tech], slot=dev_slot if t == "B" else None,
-                                 spatial_only=not ok["met"], max_features=p4.timeline_max_features,
-                                 bocpd_grid=p4.bocpd_grid)
+                try:
+                    cfg, _ = th.tune(b.features, tgt[t], br, folds.to_dict(), sites,
+                                     th.TimelineConfig(tech, (p4.timeline_candidates[tech][0],), t),
+                                     p4.timeline_candidates[tech], slot=dev_slot if t == "B" else None,
+                                     spatial_only=not ok["met"], max_features=p4.timeline_max_features,
+                                     bocpd_grid=p4.bocpd_grid)
+                except ValueError as e:
+                    if "no feature set gives a finite J" not in str(e):
+                        raise
+                    # Section 13, 2026-12-03 (e), the same handling as the single run: the reference
+                    # timeline of a technology the labels cannot support is recorded, never filled in.
+                    not_estimable.append({"arm": "primary_timeline", "track": t, "technology": tech,
+                                          "reason": str(e)})
+                    continue
                 ctx.tl[(t, tech)] = (cfg, not ok["met"])
 
     status, h1, size, delta, h2, h2d, fsum = [], [], [], [], [], [], []
@@ -610,7 +650,8 @@ def run(di: DevInputs, out_dir: Path, settings: DevSettings | None = None) -> di
 
     def arm_results(arm: Arm, with_tl: bool):
         if arm.name not in st_cache:
-            st_cache[arm.name] = detector_arm(ctx, arm)
+            st_cache[arm.name], ne = detector_arm(ctx, arm)
+            not_estimable.extend(ne)
             a, z = _h1_rows(st_cache[arm.name], arm.name, p4.n_boot)
             h1.extend(a)
             size.extend(z)
@@ -717,6 +758,7 @@ def run(di: DevInputs, out_dir: Path, settings: DevSettings | None = None) -> di
         "h2": pd.concat(h2, ignore_index=True) if h2 else pd.DataFrame(),
         "h2_delta": pd.DataFrame(h2d),
         "fold_summary": pd.concat(fsum, ignore_index=True) if fsum else pd.DataFrame(),
+        "not_estimable": pd.DataFrame(not_estimable),
         "reference_config": pd.DataFrame(
             [{"track": t, "technology": tech, "variant": d.variant, **d.cfg.hyperparameters(),
               "features": "+".join(phase4._input_cols(d.cfg))} for (t, tech), d in ctx.choice.items()]

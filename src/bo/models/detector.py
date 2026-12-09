@@ -89,6 +89,15 @@ def training_rows(df: pd.DataFrame, cfg: DetectorConfig) -> pd.DataFrame:
     return d
 
 
+def one_class_condition(message: str) -> bool:
+    """True for both one-class conditions of a detector fit: our own training-rows check
+    ("... hold one class only") and scikit-learn's inner-split check of the Platt calibration
+    ("Only 1 class/es in training fold ..."), which CalibratedClassifierCV raises through
+    cross_val_predict when an inner calibration split's training part holds one class.
+    Plan Section 13, 2026-12-09: either condition makes the component not estimable."""
+    return "one class only" in message or "Only 1 class" in message
+
+
 class Detector:
     """Fitted, calibrated detector for one technology."""
 
