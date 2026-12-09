@@ -1,5 +1,21 @@
 # Resume point (written 2026-11-24)
 
+> **Update 2026-12-09, evening (collaborator machine):** the day's autonomous work is complete; everything left
+> needs the author's decisions or the ai_v3 labels. Done since the morning: the P7 (d) rerun discharged on the
+> cohort's real bounds (`src/bo/timeline/cohort_bounds.py`, Section 8 of the simulation diagnosis, STATUS R.19);
+> a six-agent round with the task tree (`docs/TASK_TREE.md`, 65 sourced subtasks), the screen-rule decision menu
+> (`docs/research/scan_screen_decision.md`, with a Section 13 template; it caught the p2 bug in the draft), the
+> tested block-score code (`src/bo/imagery/screen_score.py`), three licence and source rechecks (HEDWIG
+> determination read in full; storage statistics unchanged; Saarland DOP now open under dl-de/by-2.0, verified),
+> and the one-page summary draft (`docs/paper/one_page_summary.md`, KICKOFF Phase 4 instruction, no result
+> claimed). The website now holds the detailed work log with status-tagged tasks (`website/progress.html`) and
+> the screen-rule subpage (`website/screen-rule.html`). Fast suite 804 passed, 2 skipped, 4 xfailed; ruff clean;
+> label store untouched (960 rows, 0 ai_v3; agreement table reproduces byte-identically). Commits a97c98e,
+> 8f871fb, efb5b1b, 990aa68, 6520f6b (not pushed). **Waiting for the author:** the vision-capable model for
+> ai_v3 (runbook Section 2), the screen-rule decisions (menu, `docs/research/scan_screen_decision.md`), the
+> calibration fetch go, the Saarland and Hamburg DOP go, the S2 pilot chips call, the P1/P4 and fresh-clone
+> confirmations (`docs/morning_inputs.md`).
+
 > **Update 2026-12-09 (collaborator machine):** the runbook cannot run here. The data bundle is present and
 > the environment is green (full suite 763 passed after the symlink layout was restored; lint clean; gate
 > ready: 82 of 82 author pass 1, 71 of 71 pass 2), but the pilot batch `v2_batch_00` showed that the recorded
