@@ -13,6 +13,13 @@ do not skip any. Read `HANDOVER.md` first, then Section 13 of `docs/analysis_pla
 > recorded in a new Section 13 row before the first label (Section 2). The panels, batches and briefs are
 > unchanged. The collaborator machine stays useful for everything that does not need vision (see
 > `docs/STATUS.md` rows R.13 and following).
+>
+> **Same day, evening: self-contained labeller prompts.** For a labeller model that runs outside this
+> repository or cannot read the brief files, `PROMPT_P1.md` and `PROMPT_P2.md` in
+> `docs/workflow/model_labeller_ai_v3/` hold the whole task in one text: brief, answer format, judgement
+> guidance, output path and report, with `<PANELS>` and `<RAW>` placeholders. They are the same protocol as
+> `BRIEF_P1.md` and `BRIEF_P2.md`; a model with repository access may use either. The vision-capable model
+> still needs the Section 13 row first, and one model still covers every batch and both passes.
 
 ## 0. Where things stand
 
