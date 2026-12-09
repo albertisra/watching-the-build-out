@@ -5,7 +5,7 @@ tasks as a structured work breakdown, assembled from the current planning and st
 not a publication artifact. `docs/STATUS.md` stays the single source of truth; this file only
 restructures it and points at what is left.
 
-**Same-day update (orchestrator, 2026-12-09, after this tree was assembled):** three items landed
+**Same-day update (orchestrator, 2026-12-09, after this tree was assembled):** four items landed
 while the tree was being written and update it as follows. (1) The screen-rule decision menu now
 exists (`docs/research/scan_screen_decision.md`, STATUS row R.22), so the author decisions of W3.2
 have decision material with options, costs and recommendations, and W3.3a's calibration cost is
@@ -13,7 +13,10 @@ superseded: 4.72 to 9.44 GB over 24 months (planning), not the older "order 1 to
 (2) The block-level screen score is implemented and tested
 (`src/bo/imagery/screen_score.py`, `tests/test_screen_score.py`, 12 tests, STATUS row R.24), so W3.4
 has its scoring code; theta_screen stays a bracket. (3) The valid-set decision of the menu (row (c),
-the A29 blacklist) amends the draft's own text and is one of the W3.2 decisions.
+the A29 blacklist) amends the draft's own text and is one of the W3.2 decisions. (4) The one-page
+summary of W2.6d is drafted (`docs/paper/one_page_summary.md`, STATUS row R.26): a first draft for
+the author per the KICKOFF instruction to draft it now, no result claimed, motivation placeholder
+left for him; the fold-0 numbers slot in when the registered run and its review are done.
 
 Every status below traces to a file and row or section named in the source column. No status is
 invented and no number is filled from memory: every number names the file it comes from. Where no
