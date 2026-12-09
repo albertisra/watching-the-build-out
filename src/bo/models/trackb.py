@@ -52,7 +52,11 @@ def attach_dop(features: pd.DataFrame, dop: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"rows already carry {clash}")
     d = dop[list(DOP_READ_COLUMNS)].copy()
     d["flight_month"] = pd.to_datetime(d["flight_month"]).dt.to_period("M").dt.to_timestamp()
+    # the produced DOP table can carry microsecond resolution (pandas/pyarrow write) while the feature
+    # months are nanoseconds; merge_asof refuses mixed datetime resolutions, so both keys are normalised
+    d["flight_month"] = d["flight_month"].astype("datetime64[ns]")
     left = features.reset_index(drop=True).assign(_row=lambda x: np.arange(len(x)))
+    left["month"] = left["month"].astype("datetime64[ns]")
     left = left.sort_values("month")
     right = d.sort_values("flight_month")
     m = pd.merge_asof(left, right, left_on="month", right_on="flight_month", by="site_id",

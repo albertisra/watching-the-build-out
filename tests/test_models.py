@@ -483,6 +483,18 @@ def test_attach_dop_never_looks_forward():
     assert out["dop_months_since_flight"].iloc[2] == 1
 
 
+def test_attach_dop_normalises_mixed_datetime_resolutions():
+    """The produced DOP table carries microsecond months (pandas/pyarrow write) while the feature months are
+    nanoseconds; the as-of join must normalise both, not raise MergeError."""
+    f = pd.DataFrame({"site_id": "a", "month": pd.date_range("2024-01-01", periods=3, freq="MS"),
+                      "s1_vv_c": 0.0})
+    flight = pd.to_datetime(["2024-01-01", "2024-03-01"]).as_unit("us")
+    dop = pd.DataFrame({"site_id": ["a", "a"], "flight_month": flight,
+                        "dop_p_battery": [0.1, 0.9], "dop_p_pv": [0.0, 0.0]})
+    out = attach_dop(f, dop)
+    assert out["dop_p_battery"].tolist() == [0.1, 0.1, 0.9]  # backward as-of: each month sees the last flight
+
+
 def test_paired_difference_and_subset():
     n = 40
     base = pd.DataFrame({"site_id": [f"s{i}" for i in range(n)], "technology": "pv", "truth": 1,
