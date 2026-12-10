@@ -800,15 +800,16 @@ def h1_rule(t: pd.DataFrame | None) -> str:
 
 def _paired_timeline(err_a: pd.DataFrame, err_b: pd.DataFrame, blocks: pd.Series, n_boot: int, label: str
                      ) -> list[dict]:
-    """Paired difference of the capped error, second minus first. The two sides must hold the same targets (site,
-    technology); otherwise `LeakageError` (review m6). An event inside one side's series but outside the other's
-    (series bounds differ with the features) is counted in ``n_unmatched_events``, never silently dropped."""
+    """Paired difference of the capped error, second minus first, on the targets both sides hold. Targets that
+    only one side holds (plan 7.2's registered series-bounds rule can drop a bracket from one side's series)
+    are counted in ``n_only_first`` and ``n_only_second`` and enter no pair, exactly like the detector's paired
+    comparison; the leakage guard of the L.9 fix applies to the decoded population, which this function cannot
+    see. An event inside one side's series but outside the other's is counted in ``n_unmatched_events``."""
     rows = []
     key = ["site_id", "technology", "event"]
     ta = set(map(tuple, err_a[["site_id", "technology"]].drop_duplicates().to_numpy()))
     tb = set(map(tuple, err_b[["site_id", "technology"]].drop_duplicates().to_numpy()))
-    if ta != tb:
-        raise LeakageError(f"{label}: the two sides hold different targets ({len(ta ^ tb)} differ)")
+    only_first, only_second = len(ta - tb), len(tb - ta)
     m = err_a[key + ["capped_abs_error"]].merge(err_b[key + ["capped_abs_error"]], on=key, suffixes=("_a", "_b"),
                                                 how="outer", indicator=True)
     for (tech, ev), g0 in m.groupby(["technology", "event"]):
@@ -820,8 +821,9 @@ def _paired_timeline(err_a: pd.DataFrame, err_b: pd.DataFrame, blocks: pd.Series
         if len(g) >= design.MIN_N_INTERVAL and len(groups) >= 2:
             for draw in replicate_draws(len(groups), n_boot, paths.SEED):
                 vals.append(diff[np.concatenate([groups[j] for j in draw])].mean())
-        lo, hi = (np.quantile(vals, [0.025, 0.975]) if vals else (np.nan, np.nan))
+        lo, hi = (np.quantile(vals, [0.025, 0.975]) if vals else (float("nan"), float("nan")))
         rows.append({"comparison": label, "technology": tech, "event": ev, "n_targets": len(g),
+                     "n_only_first": only_first, "n_only_second": only_second,
                      "n_unmatched_events": int((g0["_merge"] != "both").sum()),
                      "mean_capped_abs_error_diff_second_minus_first": est, "lo": float(lo), "hi": float(hi),
                      "level": 0.95, "interval": "paired spatial block bootstrap, percentile",

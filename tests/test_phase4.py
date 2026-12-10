@@ -646,14 +646,18 @@ def test_author_contradiction_uses_the_pass2_answer():
     assert author_contradicted(sites, lab, tr).tolist() == [True, False, False, False]
 
 
-def test_paired_timeline_refuses_different_targets():
-    """Review m6: unmatched targets raise instead of being dropped by an inner merge."""
+def test_paired_timeline_counts_one_sided_targets():
+    """Plan Section 13, 2026-12-10: the paired timeline comparison runs on the common targets and counts the
+    one-sided ones (plan 7.2's series-bounds rule can drop a target from one side's series); nothing raises,
+    nothing is silently dropped."""
     e = pd.DataFrame({"site_id": ["a", "b"], "technology": "pv", "event": "S", "capped_abs_error": [1.0, 2.0]})
     blocks = pd.Series({"a": "b1", "b": "b2"})
-    with pytest.raises(LeakageError):
-        phase4._paired_timeline(e, e.iloc[:1], blocks, 10, "x")
-    r = phase4._paired_timeline(e, e.assign(event=["S", "E"]), blocks, 10, "x")
-    assert sum(x["n_unmatched_events"] for x in r) > 0  # event mismatch is counted, not hidden
+    r = phase4._paired_timeline(e, e.iloc[:1], blocks, 10, "x")  # only site a is common
+    assert len(r) == 1
+    assert r[0]["n_targets"] == 1 and r[0]["n_only_first"] == 1 and r[0]["n_only_second"] == 0
+    assert r[0]["mean_capped_abs_error_diff_second_minus_first"] == 0.0
+    r2 = phase4._paired_timeline(e, e.assign(event=["S", "E"]), blocks, 10, "x")
+    assert sum(x["n_unmatched_events"] for x in r2) > 0  # event mismatch is counted, not hidden
 
 
 def test_quarantine_never_under_results(tmp_path):
