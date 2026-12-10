@@ -53,7 +53,7 @@ def lag_draws():
         drawn = np.interp(u, cdf, grid)
         rows.append(pd.DataFrame({
             "technology": tech, "size_class": cls, "draw": np.arange(N_DRAWS),
-            "lag_months": np.rint(drawn)}))
+            "lag_months": np.rint(np.clip(drawn, 0, None))}))  # scenario schema: lag >= 0
     out = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=list(SCHEMA_LAG))
     # fill every (technology, size_class) cell that the duration draws have, even with pooled draws
     dur = pd.read_parquet(paths.RESULTS / "timeline" / "duration_draws.parquet")
