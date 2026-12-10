@@ -97,9 +97,9 @@ def _events_posterior(ft: th.FittedTimeline, features: pd.DataFrame, site: str, 
     base = np.array([month_index(f"{m:%Y-%m}") for m in s.months])
     return {
         "s_status": ev.estimate_event(gamma, "S").status,
-        "s_month": ev.estimate_event(gamma, "S").median,
+        "s_month": base[ev.estimate_event(gamma, "S").median] if ev.estimate_event(gamma, "S").median is not None else np.nan,
         "e_status": ev.estimate_event(gamma, "E").status,
-        "e_month": ev.estimate_event(gamma, "E").median,
+        "e_month": base[ev.estimate_event(gamma, "E").median] if ev.estimate_event(gamma, "E").median is not None else np.nan,
         "s_cdf": ev.event_cdf(gamma, "S"),
         "p_construction": np.asarray(gamma)[:, CONSTRUCTION_STATES].sum(axis=1),
         "months": list(s.months),
@@ -308,7 +308,7 @@ def mixture_sd(lo: np.ndarray, hi: np.ndarray, v: np.ndarray, trunc: bool,
 
 
 def _draw_starts(cdfs: list[np.ndarray], firsts: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """One S draw per site from its smoothed event CDF, as an absolute month index."""
+    """One S draw per site from its smoothed event CDF, as a relative series index."""
     out = np.full(len(cdfs), np.nan)
     for i, f in enumerate(cdfs):
         if f is None:
@@ -317,7 +317,7 @@ def _draw_starts(cdfs: list[np.ndarray], firsts: np.ndarray, rng: np.random.Gene
         p = np.maximum(p, 0.0)
         if p.sum() <= 0:
             continue
-        out[i] = float(rng.choice(len(p), p=p / p.sum())) + float(firsts[i])
+        out[i] = float(rng.choice(len(p), p=p / p.sum()))
     return out
 
 
@@ -344,7 +344,7 @@ def lead_cells_bootstrap(leads: pd.DataFrame, n_boot: int = B_BOOT, seed: int = 
         draws = _block_draws(g["block_id"].to_numpy(), n_boot, rng)
         for b, idx in enumerate(draws):
             sub = g.loc[idx].reset_index(drop=True)
-            starts = _draw_starts([cdfs[i] for i in idx], firsts[idx], rng)
+            starts = _draw_starts([cdfs[i] for i in idx], firsts[idx], rng) + firsts[idx]
             ok_s = np.isfinite(starts)
             v = T_X - starts
             lr_ok = sub["lr_ok"].to_numpy() & ok_s & ~sub["pre_registry"].to_numpy() \
@@ -535,13 +535,7 @@ def sc9_tables(det: pd.DataFrame, frame: pd.DataFrame, blocks: pd.Series) -> dic
                         "state": r["bundesland"] if isinstance(r["bundesland"], str) else "unknown",
                         "block_id": r["block_id"]})
         if r["s_status"] == "detected" and np.isfinite(r["s_month"]):
-            start = pd.Period(int(r["first"]) + int(r["s_month"]) - 1, "M").to_timestamp() \
-                if False else None
-            # s_month is an absolute month index; convert to a calendar month
-            mi = int(r["s_month"])
-            year = mi // 12
-            month = mi % 12 + 1
-            start = pd.Timestamp(year=year, month=month, day=1)
+            start = pd.Timestamp(year=int(r["s_month"]) // 12, month=int(r["s_month"]) % 12 + 1, day=1)
             pipe.append({"site_id": r["site_id"], "start_month": start,
                          "capacity_mw": float(r["capacity_mw"]),
                          "capacity_mwh": float(r["capacity_mwh"]), "technology": r["technology"]})
