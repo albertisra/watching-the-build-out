@@ -66,13 +66,18 @@ def frozen_timeline_configs(freeze_path: Path | None = None) -> dict[tuple[str, 
 
 def h3_frame(registry: pd.DataFrame, queue_strata: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
     """The H3 frame (Section 13 (b)): the queue's registry sites with technology, registry dates and the
-    exclusion flags. Negatives carry no registry dates and never enter."""
-    strata = queue_strata.rename(columns={"queue_id": "site_id"})
-    frame = strata[strata["stratum"].isin(PRIMARY_STRATA)][["site_id", "stratum"]].copy()
+    exclusion flags. Negatives carry no registry dates and never enter. The frame's ``site_id`` is the
+    queue_id (the key of the feature, label and split tables); the registry site key from the strata file
+    joins the registry fields, so the queue's site_id column is never confused with the registry key."""
+    strata = queue_strata[["queue_id", "site_id", "stratum"]].rename(
+        columns={"site_id": "site_id_reg"}).copy()
+    frame = strata[strata["stratum"].isin(PRIMARY_STRATA)].rename(
+        columns={"queue_id": "site_id"}).copy()
     frame = frame.merge(
-        registry[["site_id", "technology", "reg_status", "bundesland", "power_kw", "gross_kw",
-                  "usable_kwh", "reg_registration_date_first", "reg_commissioning_date_first"]],
-        on="site_id", how="left", validate="one_to_one")
+        registry.rename(columns={"site_id": "site_id_reg"})[
+            ["site_id_reg", "technology", "reg_status", "bundesland", "power_kw", "gross_kw",
+             "usable_kwh", "reg_registration_date_first", "reg_commissioning_date_first"]],
+        on="site_id_reg", how="left", validate="many_to_one")
     lab = labels.drop_duplicates("site_id").set_index("site_id")
     for col in ("colocated", "registry_date_exposed", "coord_coarse"):
         frame[col] = frame["site_id"].map(lab[col]).fillna(False).astype(bool)
@@ -111,7 +116,7 @@ def fit_and_decode(inp, tgt, folds: pd.Series, cfgs, tech_map: dict[str, str],
     dev_folds = list(design.DEV_FOLDS)
     dev_sites = [s for s in folds.index if folds[s] in dev_folds]
     dop_cfgs = {t: dopclf.DopClfConfig(t) for t in design.TECHNOLOGIES}
-    tds = {t: phase4.TrackData(t, inp, tgt[t], inp.splits, dop_cfgs) for t in label_sources.TRACKS}
+    tds = {t: phase4.TrackData(t, inp, tgt[t], inp.splits, dop_cfgs) for t in ("A", "B")}
     dev_slot = tds["B"].slot_for(dev_folds)
     det = {}
     for track in ("A", "B"):
@@ -581,14 +586,14 @@ def run(freeze_path: Path | None = None, n_boot: int = B_BOOT, seed: int = paths
     splits_all = phase4.validate_splits(inp.splits)
     usable, _ = phase4.dop_usability(inp)
     lab = {t: label_sources.assemble(inp.labels_dir, splits_all, t, inp.labeller_id, inp.rehearsal,
-                                    unusable_dop=usable) for t in label_sources.TRACKS}
+                                    unusable_dop=usable) for t in ("A", "B")}
     keys = inp.features[["site_id", "month"]]
     from bo.models.targets import (  # the same mapping the single run uses
         PRIMARY_MAPPING,
         monthly_targets,
     )
 
-    tgt = {t: monthly_targets(lab[t], keys, **PRIMARY_MAPPING) for t in label_sources.TRACKS}
+    tgt = {t: monthly_targets(lab[t], keys, **PRIMARY_MAPPING) for t in ("A", "B")}
     folds = splits_all.set_index("queue_id")["fold"].astype(int)
     blocks = splits_all.set_index("queue_id")["block_id"]
     registry = pd.read_parquet(paths.PROCESSED / "registry" / "registry_sites.parquet")
