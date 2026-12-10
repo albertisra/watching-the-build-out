@@ -1,0 +1,2 @@
+sensitivity,track,technology,status,reason
+train_high_confidence,A,pv,not_estimable,"Only 1 class/es in training fold, but 2 in overall dataset. This is not supported for decision_function with imbalanced folds. To fix this, use a cross-validation technique resulting in properly stratified folds"

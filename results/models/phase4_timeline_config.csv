@@ -1,0 +1,5 @@
+technology,n_starts,n_completions,required,met,track,n_dev_targets,guard,features
+battery,3,2,40,False,A,4,spatial only (plan 4.3 branch 3),s2_ndvi_c
+pv,25,19,40,False,A,34,spatial only (plan 4.3 branch 3),s2_r1108_c
+battery,5,2,40,False,B,6,spatial only (plan 4.3 branch 3),s1_vh_c
+pv,47,37,40,False,B,92,spatial only (plan 4.3 branch 3),s2_b11_c

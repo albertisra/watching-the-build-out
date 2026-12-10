@@ -1,0 +1,53 @@
+{
+  "n_labelled_items": 410,
+  "author_labeller": "author",
+  "model_labeller": "ai_v3",
+  "label_sources": {
+    "A": {
+      "model": 320,
+      "author": 80
+    },
+    "B": {
+      "model": 325,
+      "author": 81
+    }
+  },
+  "n_track_b_items_with_pass2": 355,
+  "n_track_b_items_pass1_fallback": 51,
+  "n_dop_chips_unusable": 51,
+  "onset": "struct",
+  "brackets": "unknown",
+  "train_pass": {
+    "A": {
+      "label_pass": "pre_dop",
+      "missing_post_dop": null
+    },
+    "B": {
+      "label_pass": "post_dop",
+      "missing_post_dop": "use_pre_dop"
+    }
+  },
+  "eval_truth_pass": "post_dop",
+  "precision_floor": 0.5,
+  "min_detections_for_floor": 10,
+  "seed": 20261112,
+  "h1_cell_level": 0.9875,
+  "h1_primary_sets": {
+    "A": "fold0_all",
+    "B": "fold0_open_dop"
+  },
+  "n_boot": 2000,
+  "freeze_file": "model_freeze.json",
+  "synthetic": false,
+  "real_run": true,
+  "sensitivities": true,
+  "label_noise": {
+    "battery": "limited by label noise",
+    "pv": "limited by label noise"
+  },
+  "stop_rule": [],
+  "stop_rule_small_n": [
+    "recall 1.0 in 1 to 5 MW on n=7: fold0_open_dop__with_dop_flight track B pv",
+    "start MdAE 0 on n=1: fold0_all, split by event inside H track A hmm battery"
+  ]
+}

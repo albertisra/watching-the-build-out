@@ -1,0 +1,43 @@
+set,track,technology,n_random_negatives,fp,fp_rate_per_cell,cell_side_m,cell_km2,primary,fp_per_1000km2,lo,hi,quantity_type,truth_source
+dev_oof_spatial,A,pv,52,0,0.0,40.0,0.0016,False,0.0,0.0,0.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,A,pv,52,0,0.0,80.0,0.0064,True,0.0,0.0,0.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,A,pv,52,0,0.0,160.0,0.0256,False,0.0,0.0,0.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,52,2,0.038461538461538464,40.0,0.0016,False,24038.46153846154,0.0,60096.15384615385,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,52,2,0.038461538461538464,80.0,0.0064,True,6009.615384615385,0.0,15024.038461538463,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,52,2,0.038461538461538464,160.0,0.0256,False,1502.4038461538462,0.0,3756.0096153846157,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,52,0,0.0,40.0,0.0016,False,0.0,0.0,0.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,52,0,0.0,80.0,0.0064,True,0.0,0.0,0.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,52,0,0.0,160.0,0.0256,False,0.0,0.0,0.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,52,1,0.019230769230769232,40.0,0.0016,False,12019.23076923077,0.0,37500.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,52,1,0.019230769230769232,80.0,0.0064,True,3004.8076923076924,0.0,9375.0,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,52,1,0.019230769230769232,160.0,0.0256,False,751.2019230769231,0.0,2343.75,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),"model labels (ai_v3): training targets, not evaluation truth"
+fold0_all,A,pv,8,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all,A,pv,8,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all,A,pv,8,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all,B,pv,8,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all,B,pv,8,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all,B,pv,8,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,8,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,8,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,8,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,8,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,8,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,8,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop,A,pv,7,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop,A,pv,7,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop,A,pv,7,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop,B,pv,7,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop,B,pv,7,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop,B,pv,7,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,7,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,7,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,7,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,7,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,7,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,7,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,6,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,6,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,6,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,6,0,0.0,40.0,0.0016,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,6,0,0.0,80.0,0.0064,True,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,6,0,0.0,160.0,0.0256,False,0.0,,,modelled (random-negative rate scaled by cell area; Phase 5 scan replaces it),author labels (evaluation truth)

@@ -1,0 +1,19 @@
+comparison,technology,event,n_targets,n_only_first,n_only_second,n_unmatched_events,mean_capped_abs_error_diff_second_minus_first,lo,hi,level,interval,quantity_type
+trackA_bocpd_minus_hmm,battery,E,16,0,0,0,0.125,0.0,0.4293956043955999,0.95,"paired spatial block bootstrap, percentile",detected
+trackA_bocpd_minus_hmm,battery,S,16,0,0,0,2.1875,0.7777777777777778,4.166666666666667,0.95,"paired spatial block bootstrap, percentile",detected
+trackA_bocpd_minus_hmm,battery,S_prime,16,0,0,0,2.0,0.42857142857142855,3.84642857142857,0.95,"paired spatial block bootstrap, percentile",detected
+trackA_bocpd_minus_hmm,pv,E,35,0,0,0,1.0571428571428572,0.2,1.94125816993464,0.95,"paired spatial block bootstrap, percentile",detected
+trackA_bocpd_minus_hmm,pv,S,35,0,0,0,1.8571428571428572,0.8064122738001573,3.161290322580645,0.95,"paired spatial block bootstrap, percentile",detected
+trackA_bocpd_minus_hmm,pv,S_prime,35,0,0,0,1.3142857142857143,0.43898628048780486,2.484274193548385,0.95,"paired spatial block bootstrap, percentile",detected
+trackB_bocpd_minus_hmm,battery,E,11,0,0,0,0.0,0.0,0.0,0.95,"paired spatial block bootstrap, percentile",detected
+trackB_bocpd_minus_hmm,battery,S,11,0,0,0,-0.36363636363636365,-1.5555555555555556,0.23076923076923078,0.95,"paired spatial block bootstrap, percentile",detected
+trackB_bocpd_minus_hmm,battery,S_prime,11,0,0,0,-0.7272727272727273,-2.4444444444444446,0.0,0.95,"paired spatial block bootstrap, percentile",detected
+trackB_bocpd_minus_hmm,pv,E,33,0,0,0,0.30303030303030304,-1.643131868131868,1.8334459459459453,0.95,"paired spatial block bootstrap, percentile",detected
+trackB_bocpd_minus_hmm,pv,S,33,0,0,0,1.0,-0.5416964285714285,2.3333333333333335,0.95,"paired spatial block bootstrap, percentile",detected
+trackB_bocpd_minus_hmm,pv,S_prime,33,0,0,0,2.4545454545454546,1.1662037037037039,3.5,0.95,"paired spatial block bootstrap, percentile",detected
+track_B_minus_A_hmm,battery,E,11,0,0,0,0.18181818181818182,0.0,0.6666666666666666,0.95,"paired spatial block bootstrap, percentile",detected
+track_B_minus_A_hmm,battery,S,11,0,0,0,4.818181818181818,2.1991666666666667,8.0,0.95,"paired spatial block bootstrap, percentile",detected
+track_B_minus_A_hmm,battery,S_prime,11,0,0,0,5.7272727272727275,3.0995833333333334,8.9,0.95,"paired spatial block bootstrap, percentile",detected
+track_B_minus_A_hmm,pv,E,33,0,0,0,1.0606060606060606,-0.2897949816401469,2.9629960317460315,0.95,"paired spatial block bootstrap, percentile",detected
+track_B_minus_A_hmm,pv,S,33,0,0,0,1.2424242424242424,-0.17158730158730157,2.8934523809523776,0.95,"paired spatial block bootstrap, percentile",detected
+track_B_minus_A_hmm,pv,S_prime,33,0,0,0,0.9696969696969697,-0.26675675675675675,2.5320312499999957,0.95,"paired spatial block bootstrap, percentile",detected

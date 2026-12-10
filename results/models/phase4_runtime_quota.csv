@@ -1,0 +1,9 @@
+item,track_a,track_b,quantity_type
+"wall-clock seconds, development",104.4,145.3,observed (this run and the quota log)
+"wall-clock seconds, sensitivity development",22.1,33.9,observed (this run and the quota log)
+"wall-clock seconds, timeline tuning",3551.6,5349.2,observed (this run and the quota log)
+"wall-clock seconds, fold 0",11.5,16.8,observed (this run and the quota log)
+DOP flights used (classifier inputs),0.0,263.0,observed (this run and the quota log)
+imagery quota: cdse_sentinelhub PU,8933.548230799192,8933.548230799192,observed (this run and the quota log)
+imagery quota: earthengine EECU-s,290174.51,290174.51,observed (this run and the quota log)
+imagery quota: planetary_computer bytes,71748601430.0,71748601430.0,observed (this run and the quota log)

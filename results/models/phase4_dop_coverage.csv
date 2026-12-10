@@ -1,0 +1,16 @@
+set,technology,by,value,n_targets,n_with_dop_flight,n_flight_date_known,n_open_dop,quantity_type,truth_source
+fold0_all,pv,all,all,81,61,50,73,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,all,all,73,61,50,73,observed (target and flight counts),author labels (evaluation truth)
+dev_sites_temporal_holdout,pv,all,all,325,199,167,286,observed (target and flight counts),"model labels (ai_v3): training targets, not evaluation truth"
+fold0_open_dop,pv,bundesland,Baden-Württemberg,3,0,0,3,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Bayern,17,17,17,17,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Brandenburg,4,0,0,4,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Bremen,4,0,0,4,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Hessen,4,4,4,4,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Niedersachsen,7,7,7,7,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Nordrhein-Westfalen,4,4,4,4,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Rheinland-Pfalz,2,2,0,2,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Sachsen,6,6,6,6,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Sachsen-Anhalt,12,12,12,12,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Schleswig-Holstein,1,0,0,1,observed (target and flight counts),author labels (evaluation truth)
+fold0_open_dop,pv,bundesland,Thüringen,9,9,0,9,observed (target and flight counts),author labels (evaluation truth)

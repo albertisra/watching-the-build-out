@@ -1,0 +1,5 @@
+technology,n_present,n_colocated,n_registry_date_exposed,n_coord_coarse,n_eligible_not_colocated,n_eligible_colocated,track,set,quantity_type,truth_source
+battery,16,0,0,0,16,0,A,fold0_all,observed (label counts),author labels (evaluation truth)
+pv,36,0,1,0,35,0,A,fold0_all,observed (label counts),author labels (evaluation truth)
+battery,11,0,0,0,11,0,B,fold0_open_dop,observed (label counts),author labels (evaluation truth)
+pv,34,0,1,0,33,0,B,fold0_open_dop,observed (label counts),author labels (evaluation truth)

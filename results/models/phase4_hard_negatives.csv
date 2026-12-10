@@ -1,0 +1,83 @@
+set,track,technology,stratum,confuser_class,n,fp,fp_rate,lo,hi,level,n_unscorable,interval,quantity_type,truth_source
+fold0_all,A,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,A,pv,hard_negative,greenhouse,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,A,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,A,pv,hard_negative,quarry,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,A,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,A,pv,random_negative,random,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,B,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,B,pv,hard_negative,greenhouse,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,B,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,B,pv,hard_negative,quarry,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,B,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all,B,pv,random_negative,random,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,A,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,A,pv,hard_negative,greenhouse,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,A,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,A,pv,hard_negative,quarry,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,A,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,A,pv,random_negative,random,7,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,B,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,B,pv,hard_negative,greenhouse,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,B,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,B,pv,hard_negative,quarry,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,B,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop,B,pv,random_negative,random,7,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,hard_negative,greenhouse,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,hard_negative,quarry,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,A,pv,random_negative,random,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,hard_negative,greenhouse,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,hard_negative,quarry,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_all__pass1_truth,B,pv,random_negative,random,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,hard_negative,greenhouse,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,hard_negative,quarry,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,A,pv,random_negative,random,7,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,hard_negative,car_park,4,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,hard_negative,greenhouse,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,hard_negative,quarry,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,hard_negative,warehouse_roof,2,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__pass1_truth,B,pv,random_negative,random,7,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,hard_negative,car_park,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,hard_negative,greenhouse,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,hard_negative,quarry,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,A,pv,random_negative,random,6,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,hard_negative,car_park,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,hard_negative,greenhouse,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,hard_negative,industrial_yard,1,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,hard_negative,quarry,3,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+fold0_open_dop__with_dop_flight,B,pv,random_negative,random,6,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,author labels (evaluation truth)
+dev_oof_spatial,A,pv,hard_negative,car_park,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,A,pv,hard_negative,greenhouse,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,A,pv,hard_negative,industrial_yard,10,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,A,pv,hard_negative,quarry,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,A,pv,hard_negative,warehouse_roof,10,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,A,pv,random_negative,random,52,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,hard_negative,car_park,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,hard_negative,greenhouse,8,1,0.125,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,hard_negative,industrial_yard,10,1,0.1,0.0,0.3,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,hard_negative,quarry,8,1,0.125,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,hard_negative,warehouse_roof,10,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_oof_spatial,B,pv,random_negative,random,52,2,0.038461538461538464,0.0,0.09615384615384616,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,hard_negative,car_park,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,hard_negative,greenhouse,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,hard_negative,industrial_yard,10,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,hard_negative,quarry,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,hard_negative,warehouse_roof,10,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,A,pv,random_negative,random,52,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,hard_negative,car_park,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,hard_negative,greenhouse,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,hard_negative,industrial_yard,10,1,0.1,0.0,0.3,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,hard_negative,quarry,8,0,0.0,,,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,hard_negative,warehouse_roof,10,0,0.0,0.0,0.0,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"
+dev_sites_temporal_holdout,B,pv,random_negative,random,52,1,0.019230769230769232,0.0,0.06,0.95,0,"spatial block bootstrap, percentile",detected,"model labels (ai_v3): training targets, not evaluation truth"

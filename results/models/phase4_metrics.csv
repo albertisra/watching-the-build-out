@@ -1,0 +1,43 @@
+technology,metric,estimate,lo,hi,level,n,n_pos,n_neg,tp,fp,fn,tn,n_blocks,n_boot_valid,interval,quantity_type,set,track,truth_source
+pv,precision,1.0,1.0,1.0,0.95,81,36,45,12,0,24,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all,A,author labels (evaluation truth)
+pv,recall,0.3333333333333333,0.2187160326086957,0.46153846153846156,0.95,81,36,45,12,0,24,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all,A,author labels (evaluation truth)
+pv,f1,0.5,0.3589285714285715,0.631578947368421,0.95,81,36,45,12,0,24,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all,A,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,81,36,45,23,0,13,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all,B,author labels (evaluation truth)
+pv,recall,0.6388888888888888,0.5,0.7674865831842574,0.95,81,36,45,23,0,13,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all,B,author labels (evaluation truth)
+pv,f1,0.7796610169491526,0.6666666666666666,0.868449656750572,0.95,81,36,45,23,0,13,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all,B,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,73,34,39,10,0,24,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop,A,author labels (evaluation truth)
+pv,recall,0.29411764705882354,0.1785189075630253,0.40540540540540543,0.95,73,34,39,10,0,24,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop,A,author labels (evaluation truth)
+pv,f1,0.45454545454545453,0.3029545454545456,0.5769230769230769,0.95,73,34,39,10,0,24,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop,A,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,73,34,39,21,0,13,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop,B,author labels (evaluation truth)
+pv,recall,0.6176470588235294,0.4642857142857143,0.75,0.95,73,34,39,21,0,13,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop,B,author labels (evaluation truth)
+pv,f1,0.7636363636363637,0.6341463414634146,0.8571428571428571,0.95,73,34,39,21,0,13,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop,B,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,80,35,45,12,0,23,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all__pass1_truth,A,author labels (evaluation truth)
+pv,recall,0.34285714285714286,0.22727272727272727,0.4783043478260867,0.95,80,35,45,12,0,23,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all__pass1_truth,A,author labels (evaluation truth)
+pv,f1,0.5106382978723404,0.37037037037037035,0.6470985691573925,0.95,80,35,45,12,0,23,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all__pass1_truth,A,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,80,35,45,23,0,12,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all__pass1_truth,B,author labels (evaluation truth)
+pv,recall,0.6571428571428571,0.5263157894736842,0.7894736842105263,0.95,80,35,45,23,0,12,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all__pass1_truth,B,author labels (evaluation truth)
+pv,f1,0.7931034482758621,0.6896551724137931,0.8823529411764706,0.95,80,35,45,23,0,12,45,27,2000,"spatial block bootstrap, percentile",detected,fold0_all__pass1_truth,B,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,72,33,39,10,0,23,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__pass1_truth,A,author labels (evaluation truth)
+pv,recall,0.30303030303030304,0.18744212962962972,0.4166666666666667,0.95,72,33,39,10,0,23,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__pass1_truth,A,author labels (evaluation truth)
+pv,f1,0.46511627906976744,0.3157072368421054,0.5882352941176471,0.95,72,33,39,10,0,23,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__pass1_truth,A,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,72,33,39,21,0,12,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__pass1_truth,B,author labels (evaluation truth)
+pv,recall,0.6363636363636364,0.5,0.7692307692307693,0.95,72,33,39,21,0,12,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__pass1_truth,B,author labels (evaluation truth)
+pv,f1,0.7777777777777778,0.6666666666666666,0.8695652173913043,0.95,72,33,39,21,0,12,39,26,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__pass1_truth,B,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,61,28,33,8,0,20,33,22,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__with_dop_flight,A,author labels (evaluation truth)
+pv,recall,0.2857142857142857,0.15789473684210525,0.4090909090909091,0.95,61,28,33,8,0,20,33,22,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__with_dop_flight,A,author labels (evaluation truth)
+pv,f1,0.4444444444444444,0.2727272727272727,0.5806451612903226,0.95,61,28,33,8,0,20,33,22,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__with_dop_flight,A,author labels (evaluation truth)
+pv,precision,1.0,1.0,1.0,0.95,61,28,33,19,0,9,33,22,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__with_dop_flight,B,author labels (evaluation truth)
+pv,recall,0.6785714285714286,0.5199629629629631,0.8333333333333334,0.95,61,28,33,19,0,9,33,22,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__with_dop_flight,B,author labels (evaluation truth)
+pv,f1,0.8085106382978723,0.6841784338896021,0.9090909090909091,0.95,61,28,33,19,0,9,33,22,2000,"spatial block bootstrap, percentile",detected,fold0_open_dop__with_dop_flight,B,author labels (evaluation truth)
+pv,precision,0.6666666666666666,0.5,0.8333333333333334,0.95,322,66,256,18,9,48,247,108,2000,"spatial block bootstrap, percentile",detected,dev_oof_spatial,A,"model labels (ai_v3): training targets, not evaluation truth"
+pv,recall,0.2727272727272727,0.17282886334610473,0.3870967741935484,0.95,322,66,256,18,9,48,247,108,2000,"spatial block bootstrap, percentile",detected,dev_oof_spatial,A,"model labels (ai_v3): training targets, not evaluation truth"
+pv,f1,0.3870967741935484,0.2626082251082252,0.5057540506855006,0.95,322,66,256,18,9,48,247,108,2000,"spatial block bootstrap, percentile",detected,dev_oof_spatial,A,"model labels (ai_v3): training targets, not evaluation truth"
+pv,precision,0.5967741935483871,0.46265786452353624,0.7321491448692152,0.95,322,66,256,37,25,29,231,108,2000,"spatial block bootstrap, percentile",detected,dev_oof_spatial,B,"model labels (ai_v3): training targets, not evaluation truth"
+pv,recall,0.5606060606060606,0.4307692307692308,0.697394527986633,0.95,322,66,256,37,25,29,231,108,2000,"spatial block bootstrap, percentile",detected,dev_oof_spatial,B,"model labels (ai_v3): training targets, not evaluation truth"
+pv,f1,0.578125,0.45614035087719296,0.6870348282442748,0.95,322,66,256,37,25,29,231,108,2000,"spatial block bootstrap, percentile",detected,dev_oof_spatial,B,"model labels (ai_v3): training targets, not evaluation truth"
+pv,precision,0.8444444444444444,0.7272727272727273,0.9400294117647057,0.95,325,76,249,38,7,38,242,109,2000,"spatial block bootstrap, percentile",detected,dev_sites_temporal_holdout,A,"model labels (ai_v3): training targets, not evaluation truth"
+pv,recall,0.5,0.38199571963616913,0.625,0.95,325,76,249,38,7,38,242,109,2000,"spatial block bootstrap, percentile",detected,dev_sites_temporal_holdout,A,"model labels (ai_v3): training targets, not evaluation truth"
+pv,f1,0.628099173553719,0.5137492895997402,0.7321598964013085,0.95,325,76,249,38,7,38,242,109,2000,"spatial block bootstrap, percentile",detected,dev_sites_temporal_holdout,A,"model labels (ai_v3): training targets, not evaluation truth"
+pv,precision,0.7349397590361446,0.6179692663582287,0.8350576106731352,0.95,325,76,249,61,22,15,227,109,2000,"spatial block bootstrap, percentile",detected,dev_sites_temporal_holdout,B,"model labels (ai_v3): training targets, not evaluation truth"
+pv,recall,0.8026315789473685,0.7027027027027027,0.8901132404181183,0.95,325,76,249,61,22,15,227,109,2000,"spatial block bootstrap, percentile",detected,dev_sites_temporal_holdout,B,"model labels (ai_v3): training targets, not evaluation truth"
+pv,f1,0.7672955974842768,0.67163906743654,0.8457252747252747,0.95,325,76,249,61,22,15,227,109,2000,"spatial block bootstrap, percentile",detected,dev_sites_temporal_holdout,B,"model labels (ai_v3): training targets, not evaluation truth"

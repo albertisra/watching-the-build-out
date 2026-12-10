@@ -1,0 +1,3 @@
+items,label_source,n_items,n_pass2_used,n_pass1_fallback,n_pass1_fallback_no_usable_dop,n_pass2_rows_ignored_unusable_dop,quantity_type
+fold0,author,81,70,11,11,2,observed (label counts)
+development,model,325,285,40,40,1,observed (label counts)

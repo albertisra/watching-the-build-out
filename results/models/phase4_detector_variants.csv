@@ -1,0 +1,5 @@
+technology,track,variant,oof_log_loss,n_rows
+pv,A,single_month,0.09236429246403541,41533
+pv,A,window_3_6,0.08956456282564745,41533
+pv,B,single_month,0.25345032129191286,41723
+pv,B,window_3_6,0.25201473537573016,41723

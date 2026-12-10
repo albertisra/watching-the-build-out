@@ -1,0 +1,35 @@
+id,change,affects,handling,variant,how
+13-380(a),clear onset as detector target,H1,in_run,onset_clear,"detectors refit with the frozen hyperparameters on clear-onset pass-1 (A) or pass-2 (B) targets, theta reselected on development folds, frozen, scored against clear-onset pass-2 truth"
+13-381,pass-1 evaluation truth,"H1, H2",in_run,pass1_truth,frozen primary models scored against pass-1 truth; paired track difference and decision table carry it
+F5,without EXPERIMENTAL columns,H1,in_run,no_experimental,"detectors refit without the experimental columns, frozen hyperparameters, theta reselected, frozen"
+M6,isotonic calibration,H1,in_run,isotonic,"detectors refit with isotonic calibration, theta reselected, frozen; reliability and Brier on fold 0"
+"M7, M13",the other window variant,H1,in_run,variant_other,"the tuned configuration of the variant not chosen, theta on its own out-of-fold scores, frozen"
+M9,DOP contradiction source and threshold,H1,in_run,contradiction_*,"Track A on fold 0 with contradicted detections as errors: author pass-2 answer (primary of the variant) and the classifier at 0.3, 0.5, 0.7"
+M10,precision floor 0.4 and 0.6; plain F1 operating point,H1,in_run,"floor_0.4, floor_0.6, plain_f1",gate rerun at 0.4 and 0.6 on the primary site tables; plain F1 theta selected on development folds and frozen
+M11,area-only DOP classifier,H1,in_run,dop_area_only,"Track B detectors refit on the slot of an area-only DOP classifier (frozen), theta reselected, frozen"
+M12,scan cell 40 m and 160 m,H1,in_run,cell side column of phase4_fp_per_1000km2.csv,"random-negative rate scaled to 40, 80 and 160 m cells"
+M15,flights with a known flight date only,H1,in_run,flight_date_known,both tracks on the open-DOP targets whose flight has a published flight date; paired difference
+M4 (review),targets with a usable DOP flight,H1,in_run,with_dop_flight,secondary paired comparison on open-DOP targets with at least one usable dated flight
+M16,Track B timeline without the DOP emission,H2,in_run,no_dop_emission,frozen Track B timeline decoded without the DOP emission
+S4,drop low-confidence labels,"H1, H2",in_run,low_confidence_dropped,targets with label confidence 1 removed from the evaluation (frozen models)
+S4,bracket midpoint,"H1, H2",in_run,bracket_midpoint,evaluation truth and H2 brackets from the bracket midpoint (frozen models; training keeps masked brackets)
+S5,start = entry to UC (S'),H2,in_run,s_prime,S' from the frozen HMM against the struct bracket
+S11,size thresholds 5 and 10 MW(p),H1,in_run,"size_threshold_5mw, size_threshold_10mw",positive targets below the threshold removed from the evaluation (frozen models)
+S21,three further seeds,H1,in_run,seed_*,"detectors and DOP classifiers are deterministic given the data (tested), so the seed enters through the bootstrap only: H1 cells and the floor recomputed with seeds SEED + 1 to SEED + 3"
+S22,detection rule 1 and 3 months,H1,in_run,"detection_rule_k1, detection_rule_k3","theta reselected for k on the development out-of-fold scores, frozen, fold 0 scored with k"
+M4,S2-only usable months,H1,in_run,s2_only_usable,site scores recomputed with Sentinel-2-only usable months (frozen models and theta)
+13-2026-11-20 (e),training labels of high model confidence only,"H1, H2",in_run,train_high_confidence,"detectors and timelines refit on development items whose model label has item confidence 3 (frozen hyperparameters and timeline configuration), theta reselected, frozen; fold 0 scored against author labels"
+S1,"blocks 25 km, 100 km, by state",H1 to H3,development_only,,a different block size gives a different test fold; development folds only
+"S2, M3",hold-out 6 and 24 months,"H1, H2",development_only,,moves DEV_END and H; development folds only
+S6,"SCL blacklist, CLD 10/30/50","H1, H2",development_only,,needs alternative feature tables
+S7,keep s2_flag_bright months,H2,development_only,,needs an alternative feature table
+S8,two-month composites,H2,development_only,,needs an alternative feature table
+S18,two orbits as separate series,H2,development_only,,needs an alternative feature table
+"F1, F2, F4","centre radius, valid share, trailing window","H1, H2",development_only,,needs alternative feature tables
+"S9, S10",site grouping and co-location distance,H1 to H3,development_only,,needs registry site tables at other distances; the queue items are fixed
+S3,"three states, U to UC skip, Erlang UC, Student-t, Viterbi","H2, H3",in_run,"s3_three_state, s3_skip_u_uc, s3_erlang_uc, s3_student_t, s3_viterbi","bo.timeline.variants refits on the frozen features and decodes fold 0 (HMM); fitted before the freeze, fold 0 decoded once in phase4.run"
+S15,pooled emissions,H2,in_run,s15_pooled_emissions,"bo.timeline.variants, emissions from both technologies (HMM, BOCPD); fitted before the freeze, fold 0 decoded once in phase4.run"
+S16,BOCPD hazard fixed at grid middle,H2,in_run,s16_hazard_mid,"lambda = 24 sqrt(2) (geometric grid midpoint), beta0, lag, tau retuned on development folds (variants.tune_s16); fitted before the freeze, fold 0 decoded once in phase4.run"
+S17,harmonic seasonality,H2,in_run,s17_harmonic,"bo.timeline.variants, yoy features to levels plus annual harmonic (HMM, BOCPD); fitted before the freeze, fold 0 decoded once in phase4.run"
+"S12, S13, S14",registry-side H3 sensitivities,H3,not_fold0,,"H3, after the registry join"
+"S19, S20",footprint and recall correction,H4,not_fold0,,Phase 5
