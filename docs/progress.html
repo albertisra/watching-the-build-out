@@ -33,8 +33,9 @@
     and what happens next, in order. Every number on this page comes from a file named next to it in the page
     source; detected quantities are labelled as detected, and the evaluation truth of the test fold stays the
     author's labels.</p>
-    <p class="status">Updated 2026-12-10. The registered evaluation run is complete; the phase report and its
-    independent review wait for the author's approval.</p>
+    <p class="status">Updated 2026-12-10. The registered evaluation run, the lead-time step and the first
+    scenario stage are complete; the phase report, its independent review and the screen rule decisions wait
+    for the author.</p>
   </div>
 </section>
 
@@ -48,15 +49,19 @@
       <tr><td>1: registry ground truth</td><td>complete and approved</td></tr>
       <tr><td>2: imagery pipelines, both tracks</td><td>complete and approved</td></tr>
       <tr><td>3: physics features and labelling</td><td>complete: the author's test-fold labels and the model
-      labeller's 410 areas in both passes are in the store; the model's agreement with the author is measured</td></tr>
+      labeller's labels, all 410 areas in pass 1 and all 359 with an orthophoto panel in pass 2, are in the
+      store; the model's agreement with the author is measured</td></tr>
       <!-- Counts: data/labels/labels.csv (82 author pass 1, 71 pass 2, 410 model pass 1, 359 model pass 2); agreement: results/labels/model_author_agreement.csv. -->
       <tr><td>4: detection and timelines</td><td>the single registered run is complete: the test fold was
       scored once against the author's labels, the independent review gave a conditional sign-off, and the
-      phase report waits for the author's approval; the lead-time step (plan step 6) is the next one-shot
-      evaluation</td></tr>
-      <!-- Run: results/timeline/fold0_runs.csv (real rows of 2026-12-10); review: docs/reviews/phase-4.md; report: docs/reports/phase-4.md. -->
-      <tr><td>5: discovery and scenarios</td><td>scan planner, cost anchors and scenario machinery built; the
-      staged national pre-screen is decided, its screen rule is written and awaits the author's decisions</td></tr>
+      phase report waits for the author's approval; the lead-time step (plan step 6) then ran, and all
+      eight lead cells are not estimable under the registered exclusions</td></tr>
+      <!-- Run: results/timeline/fold0_runs.csv (real rows of 2026-12-10); review: docs/reviews/phase-4.md; report: docs/reports/phase-4.md; step 6: results/timeline/h3_primary_cells.csv (all eight cells not_estimable, detected quantities). -->
+      <tr><td>5: discovery and scenarios</td><td>the scenario stage ran on the step 6 outputs and measured
+      the H4 primary outcome, which reads inconclusive under the registered rule, with the gap and the
+      construction stock carrying their intervals; the national discovery pre-screen still awaits the
+      author's screen rule decisions</td></tr>
+      <!-- Scenario stage: results/scenarios/pipeline_gap_rho.csv (H4 primary, battery, recall_corrected: decision inconclusive); gap: results/scenarios/pipeline_secondary_outcomes.csv; stock: results/scenarios/construction_stock_bands.csv. -->
       <tr><td>6: market link</td><td>executed under the pre-registered plan; the write-up states that no
       association beyond the shared trend was found; author review and a licence review pending</td></tr>
       <!-- H5 outcome: results/market/association_note.md, wording from docs/RESUME.md; no price-derived number on this page. -->
@@ -123,9 +128,14 @@
         <li><span class="task-status done">done</span><strong>Independent review and phase report.</strong>
           The reviewer saw the outputs and the specification only and gave a conditional sign-off; the
           phase report cites every number. Both wait for the author.</li>
-        <li><span class="task-status next">next</span><strong>Lead time (plan step 6).</strong>
-          The registry join and the lead-time distribution are the next one-shot evaluation on the test
-          fold; they need the author's go after his approval of the report.</li>
+        <li><span class="task-status done">done</span><strong>Lead time (plan step 6).</strong>
+          Ran under its pre-registered entry after the author delegated the go. All eight lead cells are
+          not estimable (detected quantities): the model labeller's co-located marking leaves 1 to 3
+          eligible sites, under the registered minimum of 5. The observed registry lag R minus C is 12.5
+          days for battery (68 sites) and 3.5 days for PV (70 sites). The SC9 tables for the scenario
+          stage are complete: 41,180 posterior rows, 167 pipeline sites with a detected start, and no
+          discovered unmatched area because no scan has run.</li>
+        <!-- Lead cells: results/timeline/h3_primary_cells.csv (eight of eight not_estimable, reason "1 to 3 eligible sites, at least 5 needed"); co-located marking: results/timeline/h3_exclusions.csv (135 of 140 battery, 146 of 150 PV frame sites); registry lag: results/timeline/h3_registry_lag.csv (observed, registry dates); posteriors: data/processed/timeline/site_state_posteriors.parquet (41,180 rows); pipeline sites: data/processed/timeline/pipeline_sites.parquet (167 sites); discovered: data/processed/timeline/discovered_unmatched_areas.parquet (empty). -->
       </ul>
     </div>
 
@@ -160,18 +170,24 @@
     </div>
 
     <div class="stream">
-      <h3>4. Phase 5: discovery and scenarios, after approval</h3>
-      <!-- Sources: docs/PLAN_AND_CHECKLIST.md section 5; docs/analysis_plan.md sections 7.4 and 7.5; docs/research/scan_design_options.md. -->
+      <h3>4. Phase 5: scenarios ran; the discovery scan awaits the author</h3>
+      <!-- Sources: docs/PLAN_AND_CHECKLIST.md section 5; docs/analysis_plan.md sections 7.4, 7.5 and Section 13 (scenario entry); docs/research/scan_design_options.md. -->
       <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Feed the scenario machinery.</strong>
+          The step 6 outputs flowed in: 1,600 duration draws and 1,600 commissioning lag draws (8 cells
+          each, 200 draws per cell), the posterior and pipeline tables with their block identifiers, and
+          the A14 calibration on 46 pilot sites (18 battery, 28 PV).</li>
+        <!-- Draws: results/timeline/duration_draws.parquet and results/timeline/commissioning_lag_draws.parquet (1,600 rows each, 8 cells); A14 calibration: data/processed/calibration/footprint_capacity_sites.parquet (46 sites: 18 battery, 28 PV). -->
+        <li><span class="task-status done">done</span><strong>Capacity scenarios and the pipeline gap.</strong>
+          The Monte Carlo paths with the full uncertainty layer ran, and the gap between construction
+          stock and connection commitments carries its interval. The H4 headline: against the observed
+          54.2 GW and 142.4 GWh of December 2025 commitments, the modelled rho is 0.033 MW [0.015, 0.459]
+          and 0.027 MWh [0.011, 0.363], inconclusive under the registered rule.</li>
+        <!-- H4: results/scenarios/pipeline_gap_rho.csv (battery, recall_corrected, primary cells: rho 0.033 MW [0.015, 0.459] and 0.027 MWh [0.011, 0.363], decision inconclusive); commitments observed: docs/research/bnetza_storage_stats.md (54,200 MW and 142,400 MWh); rule: docs/analysis_plan.md 7.5. -->
         <li><span class="task-status open">open</span><strong>Stage 2 of the scan.</strong>
           The four-band read of the flagged cells, decided only on the measured flagged fraction and the
-          budget line.</li>
-        <li><span class="task-status open">open</span><strong>Feed the scenario machinery.</strong>
-          The run's duration draws, posterior and pipeline tables with their block identifiers flow into
-          the scenario stage, which refuses to run on anything else.</li>
-        <li><span class="task-status open">open</span><strong>Capacity scenarios and the pipeline gap.</strong>
-          Monte Carlo paths with the full uncertainty layer, and the gap between construction stock and
-          connection commitments, quantified with its interval.</li>
+          budget line. It waits on stage 1, and stage 1 is unblocked the moment the author decides the
+          screen rule points (stream 3, the next task there).</li>
       </ul>
     </div>
 
@@ -227,7 +243,7 @@
 
 <section class="section alt" id="now">
   <div class="wrap">
-    <h2>Current work: the registered run is complete</h2>
+    <h2>Current work: the scenarios ran; the scan waits for the author</h2>
     <details>
       <summary>How the labels came together</summary>
       <p>The training labels for the 328 development areas come from a model labeller that reads the same blind
@@ -239,7 +255,7 @@
       <p>On 2026-12-09 the first ai_v3 pilot batch ran on the collaborator machine and failed for a plain
       reason: the recorded model receives no image input in that machine's agent harness, so the labeller could
       not view the panel images. It answered "unsure" for all 20 items of the pilot batch instead of guessing,
-      and none of its answers entered the label store, which still holds no ai_v3 row. The attempt is kept for
+      and none of its answers entered the label store, which at that point held no ai_v3 row. The attempt is kept for
       the record and the labelling returned to a vision-capable model of the same provider, recorded in the
       analysis plan before the first label. That model then labelled all 410 areas in pass 1 and all 359 areas
       with an orthophoto in pass 2, blind, validated, with every batch report confirming the blindness rules.</p>
@@ -272,11 +288,45 @@
       flag, exactly as registered.</li>
       <!-- results/labels/model_author_agreement.csv, results/labels/relabel_agreement.csv, results/models/phase4_sensitivity_h1.csv, results/models/phase4_label_noise_floor.csv. -->
     </ul>
-    <p>An independent review of the outputs against the specification gave a conditional sign-off, with the
-    lead-time step still to run and reporting gaps to close. The phase report is on the author's desk; the
-    lead-time estimation (the next one-shot evaluation), Phase 5 and the standing decisions all wait for his
-    word.</p>
-    <!-- docs/reviews/phase-4.md; docs/reports/phase-4.md; docs/morning_inputs.md. -->
+    <h3>What the scenario stage found</h3>
+    <ul class="hyp-list">
+      <li><strong>H4 reads inconclusive under the registered rule.</strong> Against the observed December
+      2025 commitments of 54.2 GW and 142.4 GWh (BNetzA storage survey), the modelled rho of the battery
+      construction stock is 0.033 MW [0.015, 0.459] and 0.027 MWh [0.011, 0.363]; the Bonferroni-adjusted
+      intervals, [0.014, 0.898] and [0.010, 0.749], meet neither registered threshold (support needs the
+      adjusted upper bound below 0.25; evidence against needs the adjusted lower bound at 0.5 or more).
+      The gap G, the commitments minus the stock at 2025-12, is 52,393 MW [29,347, 53,393] and
+      138,508 MWh [90,668, 140,787] (modelled).</li>
+      <!-- rho, adjusted intervals, decision and commitments: results/scenarios/pipeline_gap_rho.csv (is_primary, battery, recall_corrected; commitments 54,200 MW and 142,400 MWh, observed); thresholds: docs/analysis_plan.md 7.5; gap: results/scenarios/pipeline_secondary_outcomes.csv (outcome gap_g, modelled). -->
+      <li><strong>The construction stock is modelled, and its battery band is not recall-corrected.</strong>
+      At December 2025 the battery band has a median of 1,807 MW [914, 11,731] and 3,892 MWh
+      [1,866, 25,594]; the bands run monthly from January 2015 to October 2026, and the uncorrected lower
+      bound at the last month is 1,113 MW [545, 1,975]. The battery detector is not estimable, so the
+      stage's battery recall curve is the honest placeholder 1.0 with interval [0.001, 1], status
+      uncorrected: the battery band carries the full recall uncertainty.</li>
+      <!-- Stock: results/scenarios/construction_stock_bands.csv (battery, recall_corrected, 2025-12; months 2015-01 to 2026-10; uncorrected_lower_bound at 2026-10); recall placeholder: results/models/phase4_recall_curve.csv (recall 1.0 [0.001, 1], status "uncorrected (detector not estimable)"). -->
+      <li><strong>The durations are detected quantities, and their cells are thin at the top.</strong> All
+      eight technology and size cells are estimated; the largest PV cell rests on 4 sites, one above the
+      registered draw minimum of 3.</li>
+      <!-- Durations: results/timeline/duration_summary.csv (all eight cells estimated; pv of 100 MW and more: 4 sites); draw minimum of 3: docs/analysis_plan.md Section 13, scenario entry. -->
+    </ul>
+    <details>
+      <summary>How the scenario stage came to run, and where it stays thin</summary>
+      <p>The scenario stage had never run on real inputs; its schema guards refused seven defects of the
+      step 6 outputs one by one, and each repair was its own commit. The plan's append-only section then
+      took the honest late registration, stating plainly that the tables of the first complete run were
+      read before the entry was written and that the entry precedes any report, figure or website text.
+      Against the 33.9 GW of 2025 requests only, rho is 0.053 [0.024, 0.733]. The cells stay thin: the
+      battery stall shares run 0.365 to 0.615, PV completes within 12 months with probability 1.000 in its
+      two smallest cells and 0.865 and 0.895 in the two largest, and the lead cells' point estimates rest
+      on 1 to 3 eligible sites, so no claim is made from them.</p>
+      <!-- Seven repairs and late registration: docs/analysis_plan.md Section 13, scenario entry; secondary commitment set: results/scenarios/pipeline_gap_rho.csv (2025_requests_only: 33.9 GW, rho 0.053 [0.024, 0.733]); stall shares and completion probabilities: results/scenarios/duration_summary.csv (detected); thin lead cells: results/timeline/h3_primary_cells.csv (point estimates on 1 to 3 eligible sites). -->
+    </details>
+    <p>An independent review of the outputs against the specification gave a conditional sign-off, with
+    reporting gaps to close; the lead-time step has since run and all eight lead cells are not
+    estimable. The phase report is on the author's desk; the screen rule decisions that unblock the
+    national pre-screen and the standing decisions wait for his word.</p>
+    <!-- docs/reviews/phase-4.md; docs/reports/phase-4.md; lead cells: results/timeline/h3_primary_cells.csv; docs/morning_inputs.md. -->
   </div>
 </section>
 

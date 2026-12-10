@@ -41,10 +41,11 @@
       in Germany, from free satellite imagery and open aerial photographs. We measure how early the satellite
       sees the build start compared with the Marktstammdatenregister, and turn the observed pipeline into
       capacity scenarios.</p>
-      <p class="status">Work in progress. The single registered evaluation run is complete and reviewed; the
-      phase report waits for the author's approval. Results follow on this page when the write-up is
-      approved.</p>
-      <!-- Status: results/timeline/fold0_runs.csv (real rows of 2026-12-10), docs/reviews/phase-4.md, docs/reports/phase-4.md. -->
+      <p class="status">Work in progress. The registered evaluation run, the lead-time step and the first
+      scenario stage are complete; the phase report and the screen rule decisions wait for the author.
+      Detailed results follow on this page when the write-up is approved; the headline findings sit on the
+      progress page.</p>
+      <!-- Status: results/timeline/fold0_runs.csv (real rows of 2026-12-10), results/timeline/h3_primary_cells.csv, results/scenarios/pipeline_gap_rho.csv, docs/reviews/phase-4.md, docs/reports/phase-4.md. -->
       <p class="actions">
         <a class="button" href="#method">Read the method</a>
         <a class="button ghost" href="#results">See the results</a>
@@ -263,8 +264,8 @@
 <section class="section alt" id="results">
   <div class="wrap">
     <h2>Results</h2>
-    <p>None are published yet. The evaluation runs under a pre-registered plan; this page states findings when
-    the registered run and its review are complete. The frames below name the results each figure will come
+    <p>No detailed results are published yet; the headline findings with their sources sit on the
+    <a href="progress.html">progress page</a>. The frames below name the results each figure will come
     from, so the page can be filled without a redesign.</p>
     <div class="placeholder-grid">
       <!-- Placeholder frames: deliberate reserved slots, never fake visuals. Each names its future results file. -->
@@ -277,14 +278,14 @@
       <figure class="slot"><figcaption>Pipeline gap against connection commitments</figcaption>
         <p class="src">from <code>results/scenarios/</code> against <code>results/registry/bnetza_commitments.csv</code> (H4)</p></figure>
     </div>
-    <!-- Phase states: docs/RESUME.md and docs/STATUS.md (rows R.13, R.14), read on 2026-12-09. Facts, not results. -->
+    <!-- Phase states: docs/RESUME.md and docs/STATUS.md (rows R.34 to R.36), read on 2026-12-10; H4 decision: results/scenarios/pipeline_gap_rho.csv (modelled, inconclusive). -->
     <h3>Where the eight phases stand</h3>
     <table class="phases">
       <tr><th>Phase</th><th>State (2026-12-10)</th></tr>
       <tr><td>0 to 2: setup, registry ground truth, imagery pipelines</td><td>complete and reviewed</td></tr>
-      <tr><td>3: physics features, labelling app, labels</td><td>complete: all 82 test areas labelled by hand; the model labeller labelled all 410 areas in both passes</td></tr>
+      <tr><td>3: physics features, labelling app, labels</td><td>complete: all 82 test areas labelled by hand; the model labeller labelled all 410 areas in pass 1 and all 359 with an orthophoto panel in pass 2</td></tr>
       <tr><td>4: detection and timelines</td><td>the registered run scored the test fold once; the review gave a conditional sign-off; the report awaits the author</td></tr>
-      <tr><td>5: discovery scan and scenarios</td><td>machinery built; scan design decided; the screen rule awaits the author's decisions</td></tr>
+      <tr><td>5: discovery scan and scenarios</td><td>the scenario stage ran and H4 reads inconclusive; the scan still awaits the author's screen rule decisions</td></tr>
       <tr><td>6: market link</td><td>executed under the pre-registered plan; write-up pending a licence review</td></tr>
       <tr><td>7 and 8: review, paper, polish</td><td>the one-page summary is drafted; this page is filled with the approved results</td></tr>
     </table>
