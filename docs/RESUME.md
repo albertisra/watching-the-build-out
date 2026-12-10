@@ -1,5 +1,17 @@
 # Resume point (written 2026-11-24)
 
+> **Update 2026-12-10 (collaborator machine): PHASE 4 STOPPED FOR THE AUTHOR.** The model labeller ai_v3
+> (glm-5.3-flash-nvfp4, pre-registered before its first label) labelled all 410 items blind in both passes; the
+> single registered run then scored fold 0 exactly once (run log `results/timeline/fold0_runs.csv`, rows `real` of
+> 2026-12-10, outputs `results/models/`, commit 89de1a0) and the red-team review gave a conditional sign-off
+> (`docs/reviews/phase-4.md`). The Phase 4 report is `docs/reports/phase-4.md` (STATUS rows R.28 to R.34 hold the
+> full session log). Headline: PV recall 0.45 (Track A) and 0.64 (Track B), neither meets the H1 rule; Track B
+> detects significantly more (+0.32 paired); battery detection not estimable on the ai_v3 training labels; battery
+> timing favours Track A (paired +4.8 months); all timelines spatial only; label noise limits both technologies.
+> **Everything now waits for the author:** approve the report; the go for plan step 6 (H3 registry join and lead
+> time, the next one-shot fold-0 evaluation); the H2 interval and pass-1 timeline reporting fixes (review N2,
+> N3); and the standing decisions (`docs/morning_inputs.md`). Phase 5 needs his approval in any case.
+
 > **Update 2026-12-09, evening (collaborator machine):** the day's autonomous work is complete; everything left
 > needs the author's decisions or the ai_v3 labels. Done since the morning: the P7 (d) rerun discharged on the
 > cohort's real bounds (`src/bo/timeline/cohort_bounds.py`, Section 8 of the simulation diagnosis, STATUS R.19);

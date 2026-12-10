@@ -44,7 +44,10 @@ Detection (detected quantities; truth: the author's pass-2 labels on fold 0):
   `train_ai_v2`; review finding N5). The registered choice of ai_v3 as the training labeller was fixed in
   advance and is not revisited.
 
-Timelines (detected quantities; every H2 cell carries the "limited by label noise" flag, see section 3):
+Timelines (detected quantities; every H2 cell carries the "limited by label noise" flag, see section 3; all four
+timeline components were fitted **spatial only**, plan 4.3 branch 3, because the ai_v3 development labels do
+not meet the 40 dated battery starts of the temporal training base — `results/models/phase4_timeline_config.csv`,
+guard column):
 
 * **Battery start (S):** Track A median absolute error **8 months** (n = 11), Track B **98 months**
   (`results/models/phase4_timeline_errors_summary.csv`, set fold0_open_dop). The paired capped-error
