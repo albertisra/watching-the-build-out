@@ -18,3 +18,4 @@ date,sha256,note
 2026-12-09,8796004d0a78a0fa08f04808049ed23d6da26edbb53d3dadb9a010ff5e9a1153,"Section 13 entry: detector components not estimable on one-class development splits. Only Section 13 changed"
 2026-12-10,fb75a90cf6b3b175bf11503c94597fedc2a7eb45e7c8b0f3bd4dd33573008e8e,"Section 13 entry: paired timeline comparisons on common targets with counts. Only Section 13 changed"
 2026-12-10,1ea21d3c83e52c668b180a3c824db1f491632485655e9cf337411ba1d8673ab0,"Section 13 entry: execution of plan step 6 (registry join and H3). Only Section 13 changed"
+2026-12-10,a87d014b6fa84e6a9b32aefbd437c50bd298005f0e73a9cd60bc79998686cded,"Section 13 entry: scenario stage on the step 6 outputs (duration and lag draws, recall placeholder, late registration stated). Only Section 13 changed"
