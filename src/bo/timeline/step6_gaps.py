@@ -55,6 +55,27 @@ def lag_draws():
             "technology": tech, "size_class": cls, "draw": np.arange(N_DRAWS),
             "lag_months": np.rint(drawn)}))
     out = pd.concat(rows, ignore_index=True) if rows else pd.DataFrame(columns=list(SCHEMA_LAG))
+    # fill every (technology, size_class) cell that the duration draws have, even with pooled draws
+    dur = pd.read_parquet(paths.RESULTS / "timeline" / "duration_draws.parquet")
+    existing = set(map(tuple, out[["technology", "size_class"]].drop_duplicates().to_numpy())) if len(out) else set()
+    needed = set(map(tuple, dur[["technology", "size_class"]].drop_duplicates().to_numpy()))
+    for tech, cls in sorted(needed - existing):
+        pool = ce[ce["technology"] == tech] if len(ce[ce["technology"] == tech]) >= 3 else ce
+        if len(pool) < 3:
+            continue
+        fit = npmle.fit(pool["ce_lo"].to_numpy(), pool["ce_hi"].to_numpy(),
+                        max_iter=200_000, method="squarem")
+        grid = np.arange(-60.0, 241.0, 0.5)
+        cdf = np.array([np.mean(fit.cdf_bounds(t)) for t in grid])
+        cdf = np.maximum.accumulate(np.clip(cdf, 0.0, 1.0))
+        u = rng.random(N_DRAWS)
+        drawn = np.interp(u, cdf, grid)
+        out = pd.concat([out, pd.DataFrame({
+            "technology": tech, "size_class": cls, "draw": np.arange(N_DRAWS),
+            "lag_months": np.rint(np.clip(drawn, 0, None))})], ignore_index=True)
+        print(f"  lag fill: ({tech}, {cls}) from pooled {len(pool)} sites")
+    out = out.reset_index(drop=True)
+    out["draw"] = out.groupby(["technology", "size_class"]).cumcount()
     p = paths.RESULTS / "timeline" / "commissioning_lag_draws.parquet"
     out.to_parquet(p, index=False)
     print(f"lag draws: {len(out)} rows -> {p}")
