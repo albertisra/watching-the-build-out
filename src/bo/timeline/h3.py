@@ -524,7 +524,7 @@ def sc9_tables(det: pd.DataFrame, frame: pd.DataFrame, blocks: pd.Series) -> dic
     pipeline table (sites with a detected start) and the empty unmatched-areas table (no scan yet)."""
     d = frame.merge(det, on=["site_id", "technology"], how="inner", validate="one_to_one")
     d["capacity_mw"] = d["power_kw"] / 1e3
-    d["capacity_mwh"] = d["usable_kwh"] / 1e3
+    d["capacity_mwh"] = d["usable_kwh"].fillna(0) / 1e3  # PV sites carry no storage energy; 0, not NaN
     d["block_id"] = d["site_id"].map(blocks)
     rows, pipe = [], []
     for _, r in d.iterrows():
