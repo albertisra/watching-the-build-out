@@ -16,6 +16,7 @@
 <header class="nav">
   <a class="wordmark" href="#top">Watching the Build-out</a>
   <nav>
+    <a href="#what">What this is</a>
     <a href="#method">Method</a>
     <a href="#how">How it works</a>
     <a href="#hypotheses">Hypotheses</a>
@@ -35,10 +36,11 @@
     <div class="hero-copy">
       <!-- What the project does: KICKOFF.md 1. One sentence, no motivation narrative (that paragraph is the author's). -->
       <h1>Utility-scale battery storage and solar parks, seen from orbit before the registry writes them down.</h1>
-      <p class="lede">We detect construction of battery storage sites (from 1&nbsp;MW) and ground-mounted solar
-      parks (from 1&nbsp;MWp) in Germany from free satellite imagery and open aerial photographs, measure how
-      early the satellite sees the build start compared with the Marktstammdatenregister, and turn the observed
-      pipeline into capacity scenarios.</p>
+      <!-- Lede: KICKOFF.md 1 and 2.2. The detection scope and thresholds (1 MW, 1 MWp) are stated with their source in the What this is section below. -->
+      <p class="lede">We detect construction of utility-scale battery storage sites and ground-mounted solar parks
+      in Germany, from free satellite imagery and open aerial photographs. We measure how early the satellite
+      sees the build start compared with the Marktstammdatenregister, and turn the observed pipeline into
+      capacity scenarios.</p>
       <p class="status">Work in progress. The single registered evaluation run is complete and reviewed; the
       phase report waits for the author's approval. Results follow on this page when the write-up is
       approved.</p>
@@ -78,35 +80,60 @@
   </div>
 </section>
 
+<section class="section alt" id="what">
+  <div class="wrap">
+    <h2>What this is</h2>
+    <!-- What is detected and from what data: KICKOFF.md 1 (utility-scale BESS and ground-mounted solar in Germany) and 2.1 (free Sentinel imagery, open orthophotos); no paid source enters the pipeline (fact strip above, KICKOFF.md 3 rule 6). -->
+    <p>The project detects two kinds of utility-scale construction in Germany: battery storage sites from
+    1&nbsp;MW and ground-mounted solar parks from 1&nbsp;MWp. Only free data enters the pipeline: Sentinel-1 and
+    Sentinel-2 satellite imagery plus open state orthophotos.</p>
+    <!-- Why it exists: KICKOFF.md 2.1 (official statistics arrive with a lag and register projects only around commissioning; satellites see construction as it happens). Same fact as the Method section below. -->
+    <p>The Marktstammdatenregister records a plant only when it is registered or commissioned, not when
+    construction starts, so the public record cannot show how much capacity is under construction at a given
+    time. The satellite record exists earlier; this project reads both and measures the difference.</p>
+    <!-- What comes out: KICKOFF.md 2.2 (how much earlier than the official register; what the observed pipeline implies for capacity) and 2.1 (a forecasting edge for the power market). Lead time is hypothesis H3, KICKOFF.md 2.3. -->
+    <p>What comes out is timing: how early the satellite sees the build start, the lead time of that start
+    over the registry dates, and capacity scenarios built from the observed pipeline. Knowing how much
+    capacity is actually coming, and when, is a forecasting edge for the power market.</p>
+    <!-- The discipline: pre-registered plan, locked test fold, one registered run, append-only deviation log: CLAUDE.md method guards and docs/analysis_plan.md Section 13. The plan, code, runbooks and reviews are public (About section below). -->
+    <p>The discipline is fixed before the results: a pre-registered analysis plan, a locked test fold scored
+    in one registered run, and an append-only log of every deviation from the plan. The plan, the repository
+    with all code, the runbooks and the review records are public.</p>
+  </div>
+</section>
+
 <section class="section" id="method">
   <div class="wrap">
     <h2>Method</h2>
-    <p>The registry records a plant only when it is registered or commissioned. The satellite record exists
-    earlier. The project reads both and measures the difference. Two tracks run on the same labelled test
-    sites, the same spatial blocks and the same metrics: <strong>Track A</strong> uses Sentinel-1 and
-    Sentinel-2 alone, all of Germany, fully automatic; <strong>Track B</strong> adds open state orthophotos
-    at 20 to 40&nbsp;cm for identity and size. Mecklenburg-Vorpommern orthophotos are excluded on licence
-    grounds and nothing in any output derives from them.</p>
-    <ol class="steps">
-      <li><strong>Registry ground truth.</strong> Marktstammdatenregister exports become a site table of
-      observed registration and commissioning dates, statuses and capacities, and a queue of 410 labelled
-      areas. <code>make registry</code></li>
-      <li><strong>Imagery.</strong> Sentinel-1 and Sentinel-2 chips per area, plus open aerial orthophotos
-      of the twelve open-DOP states. <code>make chips-s1, chips-s2</code></li>
-      <li><strong>Features.</strong> Spectral indices, radar backscatter statistics and cloud masks as
-      monthly stacks. <code>make features</code></li>
-      <li><strong>Labels.</strong> A human labels the 82 test areas blind in a keyboard-driven app; a model
-      labeller labels all 410 areas blind on the same imagery panels. Label answers never enter training and
-      registry dates never enter detection. <code>make label, make export-panels</code></li>
-      <li><strong>Detection and timelines.</strong> Detectors for both tracks and HMM phase timelines are
-      trained on the development areas with spatial block cross-validation and a twelve-month temporal
-      hold-out, then scored once on the untouched test fold. <code>make phase4</code></li>
-      <li><strong>Discovery and scenarios.</strong> A national pre-screen over a transparent candidate grid
-      feeds the four-band read of flagged cells; construction durations measured in step five drive Monte
-      Carlo scenarios of the capacity pipeline. <code>make scan-plan, make scenarios</code></li>
-      <li><strong>Market link.</strong> Descriptive comparison with production controls and connection
-      commitments; no causal claims. <code>make market-link</code></li>
-    </ol>
+    <!-- Two tracks on the same sites, blocks and metrics: KICKOFF.md 6.0. Mecklenburg-Vorpommern orthophotos excluded on licence grounds: KICKOFF.md 3 rule 6, docs/data_sources.md. -->
+    <p>Two tracks run on the same labelled test sites, the same spatial blocks and the same metrics:
+    <strong>Track A</strong> uses Sentinel-1 and Sentinel-2 alone, all of Germany, fully automatic;
+    <strong>Track B</strong> adds open state orthophotos at 20 to 40&nbsp;cm for identity and size.
+    Mecklenburg-Vorpommern orthophotos are excluded on licence grounds and nothing in any output derives from
+    them.</p>
+    <details>
+      <summary>The seven pipeline steps, with their make targets</summary>
+      <ol class="steps">
+        <li><strong>Registry ground truth.</strong> Marktstammdatenregister exports become a site table of
+        observed registration and commissioning dates, statuses and capacities, and a queue of 410 labelled
+        areas. <code>make registry</code></li>
+        <li><strong>Imagery.</strong> Sentinel-1 and Sentinel-2 chips per area, plus open aerial orthophotos
+        of the twelve open-DOP states. <code>make chips-s1, chips-s2</code></li>
+        <li><strong>Features.</strong> Spectral indices, radar backscatter statistics and cloud masks as
+        monthly stacks. <code>make features</code></li>
+        <li><strong>Labels.</strong> A human labels the 82 test areas blind in a keyboard-driven app; a model
+        labeller labels all 410 areas blind on the same imagery panels. Label answers never enter training and
+        registry dates never enter detection. <code>make label, make export-panels</code></li>
+        <li><strong>Detection and timelines.</strong> Detectors for both tracks and HMM phase timelines are
+        trained on the development areas with spatial block cross-validation and a twelve-month temporal
+        hold-out, then scored once on the untouched test fold. <code>make phase4</code></li>
+        <li><strong>Discovery and scenarios.</strong> A national pre-screen over a transparent candidate grid
+        feeds the four-band read of flagged cells; construction durations measured in step five drive Monte
+        Carlo scenarios of the capacity pipeline. <code>make scan-plan, make scenarios</code></li>
+        <li><strong>Market link.</strong> Descriptive comparison with production controls and connection
+        commitments; no causal claims. <code>make market-link</code></li>
+      </ol>
+    </details>
     <p class="guard">Guards that hold throughout: blind labelling, spatial block cross-validation, a temporal
     hold-out, a leakage audit that stops a run whose results look too good, a single registered scoring run,
     and an append-only log of every deviation from the pre-registered analysis plan.</p>
@@ -116,8 +143,8 @@
 <section class="section alt" id="how">
   <div class="wrap">
     <h2>How it works</h2>
-    <p>The whole system on one page: what flows in, what each stage does, and where the five tested
-    claims come from. Every box is code in the repository.</p>
+    <p>The whole system on one page: what flows in, what each stage does, and where the five tested claims
+    come from.</p>
     <!-- Authored flow diagram, same content as the Mermaid graph in docs/PROJECT_OVERVIEW.md. No results, only structure. -->
     <figure class="diagram" role="img" aria-label="Pipeline flow: registry, satellite and orthophoto inputs feed the queue, chips, features and labels; detectors and timelines lead to one registered run scored on the untouched test fold; durations feed scenarios; outputs are the five hypotheses and the write-up.">
       <svg viewBox="0 0 920 640" xmlns="http://www.w3.org/2000/svg">
@@ -201,28 +228,35 @@
         <text x="26" y="625" class="cap">Blind labelling | spatial block cross-validation | temporal hold-out | leakage audit with stop | one registered run | append-only deviation log</text>
       </svg>
     </figure>
-    <p class="diagram-key">Solid arrows are data flow into and through the pipeline. The dashed arrow from the
-    labels is the evaluation truth: the human labels of the test fold score the run after all training and
-    tuning. Registry dates are compared only after the run, never as an input.</p>
+    <p class="diagram-key">Every box is code in the repository. Solid arrows are data flow into and through the
+    pipeline. The dashed arrow from the labels is the evaluation truth: the human labels of the test fold score
+    the run after all training and tuning. Registry dates are compared only after the run, never as an
+    input.</p>
   </div>
 </section>
 
 <section class="section" id="hypotheses">
   <div class="wrap">
     <h2>Hypotheses</h2>
-    <!-- KICKOFF.md 2.3, unchanged wording of the five hypotheses, compressed for the page. -->
-    <ol class="hyp-list">
-      <li><strong>H1 Detectability.</strong> Sites above a size threshold can be detected at site level with
-      useful precision and recall, measured separately per track, technology, size class, season and region.</li>
-      <li><strong>H2 Phases.</strong> Sites pass through distinguishable phases, from undisturbed to cleared,
-      under construction and complete, that a change-point or HMM approach recovers from image time series.</li>
-      <li><strong>H3 Lead time.</strong> The construction start seen by satellite precedes the registry
-      registration and commissioning dates by a measurable lead time, with its distribution and variance.</li>
-      <li><strong>H4 Pipeline gap.</strong> The capacity under construction at any time is much smaller than
-      the capacity with grid connection commitments; the gap is quantified per year with its uncertainty.</li>
-      <li><strong>H5 Market link.</strong> Battery capacity growth and daily price spreads are shown
-      descriptively, with scenario ranges from the observed pipeline; no causal effect is claimed.</li>
-    </ol>
+    <!-- The five hypotheses are fixed in the pre-registered plan and tested against registered criteria: KICKOFF.md 2.3, docs/analysis_plan.md, fact strip above. -->
+    <p>Five hypotheses are fixed in the pre-registered plan; each is tested against criteria registered
+    before the results were seen.</p>
+    <details>
+      <summary>The five pre-registered hypotheses</summary>
+      <!-- KICKOFF.md 2.3, unchanged wording of the five hypotheses, compressed for the page. -->
+      <ol class="hyp-list">
+        <li><strong>H1 Detectability.</strong> Sites above a size threshold can be detected at site level with
+        useful precision and recall, measured separately per track, technology, size class, season and region.</li>
+        <li><strong>H2 Phases.</strong> Sites pass through distinguishable phases, from undisturbed to cleared,
+        under construction and complete, that a change-point or HMM approach recovers from image time series.</li>
+        <li><strong>H3 Lead time.</strong> The construction start seen by satellite precedes the registry
+        registration and commissioning dates by a measurable lead time, with its distribution and variance.</li>
+        <li><strong>H4 Pipeline gap.</strong> The capacity under construction at any time is much smaller than
+        the capacity with grid connection commitments; the gap is quantified per year with its uncertainty.</li>
+        <li><strong>H5 Market link.</strong> Battery capacity growth and daily price spreads are shown
+        descriptively, with scenario ranges from the observed pipeline; no causal effect is claimed.</li>
+      </ol>
+    </details>
   </div>
 </section>
 
@@ -261,15 +295,20 @@
 <section class="section" id="data">
   <div class="wrap">
     <h2>Data and sources</h2>
-    <table class="sources">
-      <tr><th>Source</th><th>Use</th><th>Licence</th></tr>
-      <tr><td>Marktstammdatenregister (BNetzA)</td><td>site table, registration and commissioning dates, capacity</td><td>MaStR terms, cited per use</td></tr>
-      <tr><td>Copernicus Sentinel-1 and Sentinel-2</td><td>radar and optical time series</td><td>Copernicus free and open data licence</td></tr>
-      <tr><td>State orthophotos (DOP), twelve open states</td><td>Track B identity and footprint checks</td><td>per state, recorded in NOTICE.md</td></tr>
-      <tr><td>Energy-Charts</td><td>production and price controls</td><td>CC BY 4.0</td></tr>
-      <tr><td>BNetzA / SMARD storage statistics</td><td>connection commitments for H4</td><td>CC BY 4.0, credit &ldquo;Bundesnetzagentur | SMARD.de&rdquo;</td></tr>
-      <tr><td>OpenStreetMap</td><td>confuser classes, coarse context only</td><td>ODbL</td></tr>
-    </table>
+    <!-- One-line intro naming the table; each row's use and licence below. -->
+    <p>Every source in the pipeline, with its use and its licence.</p>
+    <details>
+      <summary>Data sources and licences</summary>
+      <table class="sources">
+        <tr><th>Source</th><th>Use</th><th>Licence</th></tr>
+        <tr><td>Marktstammdatenregister (BNetzA)</td><td>site table, registration and commissioning dates, capacity</td><td>MaStR terms, cited per use</td></tr>
+        <tr><td>Copernicus Sentinel-1 and Sentinel-2</td><td>radar and optical time series</td><td>Copernicus free and open data licence</td></tr>
+        <tr><td>State orthophotos (DOP), twelve open states</td><td>Track B identity and footprint checks</td><td>per state, recorded in NOTICE.md</td></tr>
+        <tr><td>Energy-Charts</td><td>production and price controls</td><td>CC BY 4.0</td></tr>
+        <tr><td>BNetzA / SMARD storage statistics</td><td>connection commitments for H4</td><td>CC BY 4.0, credit &ldquo;Bundesnetzagentur | SMARD.de&rdquo;</td></tr>
+        <tr><td>OpenStreetMap</td><td>confuser classes, coarse context only</td><td>ODbL</td></tr>
+      </table>
+    </details>
     <p>No fee-based imagery is used; the commercial nationwide mosaic is excluded by rule. Imagery credits
     appear with each figure once figures exist.</p>
   </div>
@@ -278,14 +317,17 @@
 <section class="section" id="limitations">
   <div class="wrap">
     <h2>Limitations</h2>
-    <p>Stated plainly, because they bound every number this project will publish. A 20&nbsp;m pixel cannot
-    resolve a small battery site; the detection threshold therefore sits above the 1&nbsp;MW registry floor
-    and small sites appear only through their larger ground works. Cloud and snow gaps are modelled
-    explicitly, never interpolated away. The orthophoto states that restrict external use are excluded from
-    Track B, so national Track B coverage is partial. Labels are one careful human reading of the imagery,
-    with measured self-consistency and model agreement reported rather than assumed. The market comparison is
-    descriptive; confounders remain and are named in the write-up. Training labels come partly from a model
-    labeller and are never the evaluation truth.</p>
+    <p>Stated plainly, because they bound every number this project will publish.</p>
+    <details>
+      <summary>The limitations in full</summary>
+      <p>A 20&nbsp;m pixel cannot resolve a small battery site; the detection threshold therefore sits above
+      the 1&nbsp;MW registry floor and small sites appear only through their larger ground works. Cloud and
+      snow gaps are modelled explicitly, never interpolated away. The orthophoto states that restrict external
+      use are excluded from Track B, so national Track B coverage is partial. Labels are one careful human
+      reading of the imagery, with measured self-consistency and model agreement reported rather than assumed.
+      The market comparison is descriptive; confounders remain and are named in the write-up. Training labels
+      come partly from a model labeller and are never the evaluation truth.</p>
+    </details>
   </div>
 </section>
 

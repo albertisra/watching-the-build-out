@@ -30,10 +30,9 @@
     <!-- This page is a work log: states, counts and the registered run's headline results, each from the repository files named in the comments. Detected quantities are labelled as such. -->
     <h1>Progress and next steps</h1>
     <p class="lede">A work log for the project: where the eight phases stand, what is being worked on now,
-    what the registered run found, and what happens next, in order. Every number on this page comes from a
-    file named next to it in the page source; detected quantities are labelled as detected, and the evaluation
-    truth of the test fold stays the author's labels. The detailed figures appear on the main page once the
-    write-up is approved.</p>
+    and what happens next, in order. Every number on this page comes from a file named next to it in the page
+    source; detected quantities are labelled as detected, and the evaluation truth of the test fold stays the
+    author's labels.</p>
     <p class="status">Updated 2026-12-10. The registered evaluation run is complete; the phase report and its
     independent review wait for the author's approval.</p>
   </div>
@@ -229,25 +228,28 @@
 <section class="section alt" id="now">
   <div class="wrap">
     <h2>Current work: the registered run is complete</h2>
-    <p>The training labels for the 328 development areas come from a model labeller that reads the same blind
-    image panels the labelling app shows. The first model labeller, ai_v2, labelled all 410 areas in pass 1
-    and 362 in pass 2, but its battery answers proved too thin for the timeline training base, so a stronger
-    labeller, ai_v3, was pre-registered in the append-only part of the analysis plan before any of its labels
-    existed.</p>
-    <!-- ai_v2 counts: data/labels/labels.csv (772 ai_v2 rows: 410 pass 1, 362 pass 2); ai_v3 pre-registration: docs/analysis_plan.md Section 13, 2026-12-03. -->
-    <p>On 2026-12-09 the first ai_v3 pilot batch ran on the collaborator machine and failed for a plain
-    reason: the recorded model receives no image input in that machine's agent harness, so the labeller could
-    not view the panel images. It answered "unsure" for all 20 items of the pilot batch instead of guessing,
-    and none of its answers entered the label store, which still holds no ai_v3 row. The attempt is kept for
-    the record and the labelling returned to a vision-capable model of the same provider, recorded in the
-    analysis plan before the first label. That model then labelled all 410 areas in pass 1 and all 359 areas
-    with an orthophoto in pass 2, blind, validated, with every batch report confirming the blindness rules.</p>
-    <!-- Pilot facts: docs/STATUS.md row R.14; new model and full labelling: docs/STATUS.md rows R.27 to R.29; counts: data/labels/labels.csv (410 ai_v3 pass-1 rows, 359 ai_v3 pass-2 rows). -->
-    <p>The single registered run then scored the untouched 82-area test fold exactly once, against the
-    author's labels, with every pre-registered sensitivity inside the run, the model freeze written before
-    scoring, and an append-only run log. Its leak guard did not stop the run; two perfect scores on small
-    sets are reported as small-sample, as the rules require.</p>
-    <!-- Run: results/timeline/fold0_runs.csv (rows real of 2026-12-10); stop rule and small-n flags: results/models/phase4_meta.json. -->
+    <details>
+      <summary>How the labels came together</summary>
+      <p>The training labels for the 328 development areas come from a model labeller that reads the same blind
+      image panels the labelling app shows. The first model labeller, ai_v2, labelled all 410 areas in pass 1
+      and 362 in pass 2, but its battery answers proved too thin for the timeline training base, so a stronger
+      labeller, ai_v3, was pre-registered in the append-only part of the analysis plan before any of its labels
+      existed.</p>
+      <!-- ai_v2 counts: data/labels/labels.csv (772 ai_v2 rows: 410 pass 1, 362 pass 2); ai_v3 pre-registration: docs/analysis_plan.md Section 13, 2026-12-03. -->
+      <p>On 2026-12-09 the first ai_v3 pilot batch ran on the collaborator machine and failed for a plain
+      reason: the recorded model receives no image input in that machine's agent harness, so the labeller could
+      not view the panel images. It answered "unsure" for all 20 items of the pilot batch instead of guessing,
+      and none of its answers entered the label store, which still holds no ai_v3 row. The attempt is kept for
+      the record and the labelling returned to a vision-capable model of the same provider, recorded in the
+      analysis plan before the first label. That model then labelled all 410 areas in pass 1 and all 359 areas
+      with an orthophoto in pass 2, blind, validated, with every batch report confirming the blindness rules.</p>
+      <!-- Pilot facts: docs/STATUS.md row R.14; new model and full labelling: docs/STATUS.md rows R.27 to R.29; counts: data/labels/labels.csv (410 ai_v3 pass-1 rows, 359 ai_v3 pass-2 rows). -->
+      <p>The single registered run then scored the untouched 82-area test fold exactly once, against the
+      author's labels, with every pre-registered sensitivity inside the run, the model freeze written before
+      scoring, and an append-only run log. Its leak guard did not stop the run; two perfect scores on small
+      sets are reported as small-sample, as the rules require.</p>
+      <!-- Run: results/timeline/fold0_runs.csv (rows real of 2026-12-10); stop rule and small-n flags: results/models/phase4_meta.json. -->
+    </details>
     <h3>What the run found (the phase report cites every number)</h3>
     <ul class="hyp-list">
       <li><strong>Solar parks are detectable, but neither track meets the pre-registered success rule.</strong>
@@ -291,18 +293,21 @@
 <section class="section alt" id="workbench">
   <div class="wrap">
     <h2>New on the collaborator machine: the analysis workbench</h2>
-    <p>A local analysis workbench now sits next to the labelling app: <code>make analyse</code> starts it.
-    It reads the processed tables at run time and shows the registry site table, monthly Sentinel features,
-    the market data and the labelling coverage in five tabs, each labelled by quantity type. It is an
-    exploration tool, not an evaluation: it fits no model, picks no threshold and never touches the test
-    fold, and its loaders check every table against the schema of the stage that produced it. The registry
-    and market views are observed quantities; the feature views are derived from imagery; the label view
-    shows counts only and never a label answer.</p>
-    <!-- Workbench: app/analyse_app.py, src/bo/analysis/, tests/test_analysis.py; make target analyse (Makefile). No numbers stated here. -->
-    <p>The same session restored the repository data layout on that machine, so the large data folders are
-    symlinks outside the repository again, as the project rules require, and documented the invalid labeller
-    attempt so it can never be mistaken for a label.</p>
-    <!-- docs/STATUS.md rows R.13 and R.14, 2026-12-09. -->
+    <details>
+      <summary>The local analysis workbench (<code>make analyse</code>)</summary>
+      <p>A local analysis workbench now sits next to the labelling app: <code>make analyse</code> starts it.
+      It reads the processed tables at run time and shows the registry site table, monthly Sentinel features,
+      the market data and the labelling coverage in five tabs, each labelled by quantity type. It is an
+      exploration tool, not an evaluation: it fits no model, picks no threshold and never touches the test
+      fold, and its loaders check every table against the schema of the stage that produced it. The registry
+      and market views are observed quantities; the feature views are derived from imagery; the label view
+      shows counts only and never a label answer.</p>
+      <!-- Workbench: app/analyse_app.py, src/bo/analysis/, tests/test_analysis.py; make target analyse (Makefile). No numbers stated here. -->
+      <p>The same session restored the repository data layout on that machine, so the large data folders are
+      symlinks outside the repository again, as the project rules require, and documented the invalid labeller
+      attempt so it can never be mistaken for a label.</p>
+      <!-- docs/STATUS.md rows R.13 and R.14, 2026-12-09. -->
+    </details>
   </div>
 </section>
 

@@ -86,17 +86,20 @@
     <strong>blocks</strong> inside each cell, small square windows whose size is one of the open decisions
     (the draft proposes 100 m, that is 5 by 5 pixels, with 200 m as the sensitivity). The blocks come
     from the same stage-1 reads; they cost no extra bytes.</p>
-    <p>For every block and month the screen computes the share of valid pixels classed as bare ground
-    (and, in a sensitivity variant, dark plus bare; which pixel classes count as valid is itself one of
-    the decisions, because the strictest clear-pixel rule would hide the dark pixels a finished solar
-    field can read as). The score of a block in one year is the median, over the growing season from
-    April to September, of its year-over-year gain in that share: how much more bare ground the block
-    shows this summer than last summer. Because the score compares two years, the national read window
-    must hold two growing seasons, which the cost menu prices at either the same month count as the
-    single-year projection or about half as much again. Cloud and snow gaps simply remove months; nothing
-    is ever interpolated. A block whose score exceeds the threshold flags its cell, and a flagged cell
-    goes to stage 2.</p>
-    <!-- Rule draft: docs/research/scan_screen_rule.md sections 2 and 3 (revised 2026-12-09); valid-set decision and two-season arithmetic: docs/research/scan_screen_decision.md rows (b) and (c), section 2.2; 20 km grid: docs/research/scan_design_options.md; missing-month guard: CLAUDE.md method guards. -->
+    <details>
+      <summary>The scoring rule in full</summary>
+      <p>For every block and month the screen computes the share of valid pixels classed as bare ground
+      (and, in a sensitivity variant, dark plus bare; which pixel classes count as valid is itself one of
+      the decisions, because the strictest clear-pixel rule would hide the dark pixels a finished solar
+      field can read as). The score of a block in one year is the median, over the growing season from
+      April to September, of its year-over-year gain in that share: how much more bare ground the block
+      shows this summer than last summer. Because the score compares two years, the national read window
+      must hold two growing seasons, which the cost menu prices at either the same month count as the
+      single-year projection or about half as much again. Cloud and snow gaps simply remove months; nothing
+      is ever interpolated. A block whose score exceeds the threshold flags its cell, and a flagged cell
+      goes to stage 2.</p>
+      <!-- Rule draft: docs/research/scan_screen_rule.md sections 2 and 3 (revised 2026-12-09); valid-set decision and two-season arithmetic: docs/research/scan_screen_decision.md rows (b) and (c), section 2.2; 20 km grid: docs/research/scan_design_options.md; missing-month guard: CLAUDE.md method guards. -->
+    </details>
     <p>The threshold is the heart of the rule, and it is not chosen by hand waving. It is calibrated:
     on the project's 410 labelled queue areas, whose construction months are known from the labelling
     rounds, the threshold is set as the smallest value that still finds at least nine in ten labelled
