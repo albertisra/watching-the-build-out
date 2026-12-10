@@ -1,0 +1,3 @@
+technology,n_sites,median_lag_days,n_late_over_31_days,share_late_over_31_days,quantity_type
+battery,68,12.5,22,0.3235294117647059,observed (registry dates)
+pv,70,3.5,8,0.11428571428571428,observed (registry dates)

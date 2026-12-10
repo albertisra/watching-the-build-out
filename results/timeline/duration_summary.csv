@@ -1,0 +1,9 @@
+technology,size_class,n_sites,status
+battery,1-5,0,not_estimable
+battery,20-100,2,not_estimable
+battery,5-20,1,not_estimable
+battery,>=100,1,not_estimable
+pv,1-5,2,not_estimable
+pv,20-100,2,not_estimable
+pv,5-20,0,not_estimable
+pv,>=100,0,not_estimable
