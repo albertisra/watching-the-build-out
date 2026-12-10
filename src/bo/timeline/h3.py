@@ -593,6 +593,9 @@ def run(freeze_path: Path | None = None, n_boot: int = B_BOOT, seed: int = paths
     registry = pd.read_parquet(paths.PROCESSED / "registry" / "registry_sites.parquet")
     queue_strata = pd.read_parquet(paths.PROCESSED / "labels" / "queue_round1_strata.parquet")
     frame = h3_frame(registry, queue_strata, lab["B"])
+    # the registry writes "ground_pv", the design technology is "pv" (design.TECHNOLOGIES)
+    frame["technology"] = frame["technology"].map({"battery": "battery", "ground_pv": "pv"}).fillna(
+        frame["technology"])
     tech_map = dict(zip(frame["site_id"], frame["technology"]))
     cfgs = frozen_timeline_configs(freeze_path)
     meta = pd.read_csv(paths.RESULTS / "models" / "phase4_timeline_config.csv")
@@ -704,7 +707,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=paths.SEED)
     args = ap.parse_args(argv)
     res = run(n_boot=args.n_boot, seed=args.seed)
-    print(res["cells"][["track", "technology", "lead", "n_sites", "median", "decision"]].to_string(index=False))
+    cols = [c for c in ("track", "technology", "lead", "n_sites", "median", "status", "reason",
+                        "decision") if c in res["cells"].columns]
+    print(res["cells"][cols].to_string(index=False))
     print(res["durations"][["technology", "size_class", "n_sites", "status"]].to_string(index=False))
     print("SC9 tables:", res["sc9"])
     return 0
