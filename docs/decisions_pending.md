@@ -27,12 +27,13 @@ review r2 m3).
    decided only after f is measured, within the caps or with an explicit budget exception. Options A and B
    are not taken; pilot states (option C) may complement the staged start. The Hessen question stays open
    for any later Track B scan; stage 1 is national. Menu: `docs/research/scan_design_options.md`.
-2. **Project website: static skeleton now, filled in Phase 7 and 8.** `website/` holds one static page
-   (no JavaScript, no external requests) with placeholders naming the future results files; the
-   GitHub Pages switch is a later step; price derived figures stay off the page until the SMARD licence
-   review closes. Brief: `website/design.md`; procedure: `website/README.md`.
+2. **Project website: static skeleton now, filled in Phase 7 and 8.** Since 2026-12-10 the site lives in
+   `docs/` (`index.html`, `progress.html`, `screen-rule.html`, `styles.css`; `docs/.nojekyll` keeps GitHub
+   Pages from running Jekyll), so the Pages switch is simply Settings, Pages, "Deploy from a branch",
+   `main`, folder `/docs`; price derived figures stay off the page until the SMARD licence
+   review closes. Brief: `docs/website-design.md`; procedure: `docs/website.md`.
 3. **Git LFS: enabled for benign, publishable large artifacts only.** `.gitattributes` tracks future
-   animation files under `figures/` and `website/assets/`. Data bundles, image chips and anything with
+   animation files under `figures/` and `docs/assets/`. Data bundles, image chips and anything with
    site coordinates are never committed; the private data bundle `power_grid_processed_2026-12-03.tar`
    moves between machines outside GitHub (runbook section 1.2; `docs/reviews/publication-audit.md`).
 

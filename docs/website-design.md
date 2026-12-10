@@ -1,8 +1,8 @@
 # Website design brief (skeleton of 2026-12-04)
 
 Scope: the static project page, one HTML file plus one stylesheet, no JavaScript, no external requests
-(no fonts, no CDNs, no trackers). It lives in `website/` and is published later from `main /website` via
-GitHub Pages (the repo has no Pages activation yet; `website/README.md` describes the switch).
+(no fonts, no CDNs, no trackers). Since 2026-12-10 it lives in `docs/` and is published from `main /docs` via
+GitHub Pages (the repo has no Pages activation yet; `docs/website.md` describes the switch).
 
 ## Kind and deal
 

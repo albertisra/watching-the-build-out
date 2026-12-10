@@ -20,8 +20,8 @@
 > tested block-score code (`src/bo/imagery/screen_score.py`), three licence and source rechecks (HEDWIG
 > determination read in full; storage statistics unchanged; Saarland DOP now open under dl-de/by-2.0, verified),
 > and the one-page summary draft (`docs/paper/one_page_summary.md`, KICKOFF Phase 4 instruction, no result
-> claimed). The website now holds the detailed work log with status-tagged tasks (`website/progress.html`) and
-> the screen-rule subpage (`website/screen-rule.html`). Fast suite 804 passed, 2 skipped, 4 xfailed; ruff clean;
+> claimed). The website now holds the detailed work log with status-tagged tasks (`docs/progress.html`) and
+> the screen-rule subpage (`docs/screen-rule.html`). Fast suite 804 passed, 2 skipped, 4 xfailed; ruff clean;
 > label store untouched (960 rows, 0 ai_v3; agreement table reproduces byte-identically). Commits a97c98e,
 > 8f871fb, efb5b1b, 990aa68, 6520f6b (not pushed). **Waiting for the author:** the vision-capable model for
 > ai_v3 (runbook Section 2), the screen-rule decisions (menu, `docs/research/scan_screen_decision.md`), the
@@ -38,7 +38,7 @@
 > and orchestrator): **ai_v3 returns to the author's machine with a vision-capable model**, recorded in a new
 > Section 13 row before the first label. The registered fallback of entry (d) (Phase 4 on ai_v2) stays open for
 > the author. This machine continues with the non-vision work: the analysis workbench (`make analyse`,
-> `app/analyse_app.py`, `src/bo/analysis/`), the website progress subpage (`website/progress.html`) and
+> `app/analyse_app.py`, `src/bo/analysis/`), the website progress subpage (docs/progress.html) and
 > documentation (`docs/STATUS.md` rows R.13 ff.).
 
 > **Update 2026-12-03: start with `docs/runbook_ai_v3_phase4.md`.** The author's fold-0 labels are complete
@@ -141,13 +141,16 @@ STATUS row 3.3e, or the AI labels in `data/labels/labels.csv` before finishing.
   working documents). A same-session mini-audit checked each diff for secrets, per-site data, MV derivations,
   absolute paths, dashes and emails. The next push again needs "push" and a fresh audit.
 
-## Parked idea: project website (skeleton built 2026-12-04)
+## Parked idea: project website (skeleton built 2026-12-04, served from docs/ since 2026-12-10)
 
 A GitHub Pages project page, modelled on the structure of
 https://m-bsquared.github.io/CorvusGCS/ (sticky nav, hero with buttons, fact strip, numbered
-workflow, figure-backed features, background story, footer). The skeleton now exists in `website/`
-(one static page, no JavaScript, no external requests; placeholders name the future results files;
-brief in `website/design.md`, procedure in `website/README.md`). The Pages switch is a later step;
+workflow, figure-backed features, background story, footer). The site lives in `docs/`
+(`docs/index.html`, `docs/progress.html`, `docs/screen-rule.html`, `docs/styles.css`; one static page plus
+two subpages, no JavaScript, no external requests; placeholders name the future results files;
+brief in `docs/website-design.md`, procedure in `docs/website.md`). Since 2026-12-10 the site is in the
+folder GitHub Pages can serve directly (Settings, Pages, Deploy from a branch, `main`, folder `/docs`;
+`docs/.nojekyll` keeps the files served verbatim). The Pages switch and the push are the author's word;
 price derived figures stay off the page until the SMARD licence review closes. Aggregates only,
 no per-site coordinates or MV data; motivation left as a placeholder for the author; build locally,
 push only on "push".

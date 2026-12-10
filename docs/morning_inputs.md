@@ -34,7 +34,7 @@ template is in runbook Section 2), then pass 1 and pass 2 for all 410 items, reh
    four-band read of the flagged cells, is decided only after the flagged fraction f is measured.
    Full menu: `docs/research/scan_design_options.md`; decision record: `docs/decisions_pending.md`.
    Also decided the same day: the project website is built as a static skeleton now and filled in Phase 7
-   and 8 (`website/`), and Git LFS is enabled for benign, publishable large artifacts only (`.gitattributes`);
+   and 8 (served from `docs/` since 2026-12-10), and Git LFS is enabled for benign, publishable large artifacts only (`.gitattributes`);
    the data bundle keeps moving privately, never through GitHub.
 
 ## 3. Small items

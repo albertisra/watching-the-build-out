@@ -27,36 +27,42 @@
 
 <section class="pagehead" id="progress">
   <div class="wrap">
-    <!-- This page is a work log: states and counts from the repository files named in the comments. No result is stated. -->
+    <!-- This page is a work log: states, counts and the registered run's headline results, each from the repository files named in the comments. Detected quantities are labelled as such. -->
     <h1>Progress and next steps</h1>
     <p class="lede">A work log for the project: where the eight phases stand, what is being worked on now,
-    and what happens next, in order. Every number on this page comes from a file named next to it in the
-    page source. The page states no scientific result: results appear on the main page once the registered
-    run and its review are complete.</p>
-    <p class="status">Updated 2026-12-09.</p>
+    what the registered run found, and what happens next, in order. Every number on this page comes from a
+    file named next to it in the page source; detected quantities are labelled as detected, and the evaluation
+    truth of the test fold stays the author's labels. The detailed figures appear on the main page once the
+    write-up is approved.</p>
+    <p class="status">Updated 2026-12-10. The registered evaluation run is complete; the phase report and its
+    independent review wait for the author's approval.</p>
   </div>
 </section>
 
 <section class="section" id="phases">
   <div class="wrap">
     <h2>Where the eight phases stand</h2>
-    <!-- Phase states: docs/RESUME.md and docs/STATUS.md (rows R.10 ff.), read on 2026-12-09. Facts, not results. -->
+    <!-- Phase states: docs/RESUME.md and docs/STATUS.md (rows R.10 ff.), read on 2026-12-10. -->
     <table class="phases">
-      <tr><th>Phase</th><th>State (2026-12-09)</th></tr>
+      <tr><th>Phase</th><th>State (2026-12-10)</th></tr>
       <tr><td>0: setup and research brief</td><td>complete and approved</td></tr>
       <tr><td>1: registry ground truth</td><td>complete and approved</td></tr>
       <tr><td>2: imagery pipelines, both tracks</td><td>complete and approved</td></tr>
-      <tr><td>3: physics features and labelling</td><td>features, app and queue complete; the author labelled all
-      82 test areas in pass 1 and all 71 with a usable orthophoto in pass 2, plus 23 blind repeats</td></tr>
-      <!-- Counts: make label-progress on data/labels/labels.csv, run 2026-12-09 (82 of 82 pass 1, 71 of 71 pass 2). -->
-      <tr><td>4: detection and timelines</td><td>code, guards and run procedure complete and rehearsed end to
-      end; the single registered run waits for the model labeller described below</td></tr>
+      <tr><td>3: physics features and labelling</td><td>complete: the author's test-fold labels and the model
+      labeller's 410 areas in both passes are in the store; the model's agreement with the author is measured</td></tr>
+      <!-- Counts: data/labels/labels.csv (82 author pass 1, 71 pass 2, 410 model pass 1, 359 model pass 2); agreement: results/labels/model_author_agreement.csv. -->
+      <tr><td>4: detection and timelines</td><td>the single registered run is complete: the test fold was
+      scored once against the author's labels, the independent review gave a conditional sign-off, and the
+      phase report waits for the author's approval; the lead-time step (plan step 6) is the next one-shot
+      evaluation</td></tr>
+      <!-- Run: results/timeline/fold0_runs.csv (real rows of 2026-12-10); review: docs/reviews/phase-4.md; report: docs/reports/phase-4.md. -->
       <tr><td>5: discovery and scenarios</td><td>scan planner, cost anchors and scenario machinery built; the
-      staged national pre-screen is decided, its screen rule is written next</td></tr>
+      staged national pre-screen is decided, its screen rule is written and awaits the author's decisions</td></tr>
       <tr><td>6: market link</td><td>executed under the pre-registered plan; the write-up states that no
       association beyond the shared trend was found; author review and a licence review pending</td></tr>
       <!-- H5 outcome: results/market/association_note.md, wording from docs/RESUME.md; no price-derived number on this page. -->
-      <tr><td>7 and 8: review, write-up, polish</td><td>not started</td></tr>
+      <tr><td>7 and 8: review, write-up, polish</td><td>the one-page summary is drafted; the paper waits for
+      the approved results</td></tr>
     </table>
   </div>
 </section>
@@ -66,7 +72,8 @@
     <h2>Workstreams and their next steps</h2>
     <p>Every task below comes from the project's own planning files, broken into steps that can be worked off
     one by one. The label after each step is its state today; the page source names the file every state
-    comes from. No scientific result is stated anywhere on this page.</p>
+    comes from. Detected quantities are labelled as such; the registered run's headline numbers below cite
+    their results files in the page source.</p>
     <p class="status">Legend: <span class="task-status done" style="position:static;display:inline-block;width:auto;padding:2px 8px;">done</span>
     <span class="task-status next" style="position:static;display:inline-block;width:auto;padding:2px 8px;">next</span>
     <span class="task-status" style="position:static;display:inline-block;width:auto;padding:2px 8px;">open</span>
@@ -80,15 +87,17 @@
           The 2026-12-09 pilot on the collaborator machine answered "unsure" for all 20 items because the
           recorded model gets no image input there; nothing entered the label store; the attempt is kept
           under an invalid-attempt folder and must never be ingested.</li>
-        <li><span class="task-status next">next</span><strong>Record the vision-capable model in the analysis plan.</strong>
-          One row in the append-only Section 13 before the first label, naming the model, machine and scope
-          (all 410 areas, both passes). Owner: the author.</li>
-        <li><span class="task-status blocked">blocked</span><strong>Pass 1, all 21 batches.</strong>
-          Sentinel-only labelling of the 410 areas on the blind panels; waits for the recorded model.</li>
-        <li><span class="task-status blocked">blocked</span><strong>Pass 2, orthophoto where usable.</strong>
-          Same batches, DOP chips where the state licence allows; waits for pass 1 to finish completely.</li>
-        <li><span class="task-status open">open</span><strong>Rebuild the development sensitivities.</strong>
-          The development-only sensitivity runs are rebuilt on the new labels once both passes are written.</li>
+        <li><span class="task-status done">done</span><strong>Record the vision-capable model in the analysis plan.</strong>
+          GLM 5.3 Flash was entered in the append-only plan section before its first label, after a
+          structural vision test on one panel; nothing of the test entered any label.</li>
+        <li><span class="task-status done">done</span><strong>Pass 1, all 21 batches.</strong>
+          410 of 410 areas labelled blind on the Sentinel panels, validated with no refused entry.</li>
+        <li><span class="task-status done">done</span><strong>Pass 2, orthophoto where usable.</strong>
+          359 of 359 areas with an orthophoto panel; four refused entries were corrected in one relabel
+          run and written again.</li>
+        <li><span class="task-status done">done</span><strong>Rebuild the development sensitivities.</strong>
+          Completed on the new labels; the battery detector pieces are recorded as not estimable where
+          the calibration cannot be fitted.</li>
       </ul>
     </div>
 
@@ -102,16 +111,22 @@
         <li><span class="task-status done">done</span><strong>Self-consistency table reproduced.</strong>
           The author's agreement table was recomputed on the collaborator machine byte-identically, which
           verifies that the transferred data, the code and the label store agree.</li>
-        <li><span class="task-status blocked">blocked</span><strong>Model-author agreement.</strong>
-          Needs the labeller's answers on the 82 test areas; the guard refuses below 30 pairs, and the
-          store holds no ai_v3 row yet.</li>
-        <li><span class="task-status open">open</span><strong>Rehearsal without the test fold.</strong>
-          The whole code path runs on development folds until it completes; every fix gets a test and a
-          log row.</li>
-        <li><span class="task-status blocked">blocked</span><strong>The single registered run.</strong>
-          Scores the untouched test fold once; the run log is append-only and recovery needs a written
-          reason. Then the independent review and the phase report, and the author's approval before
-          Phase 5 starts.</li>
+        <li><span class="task-status done">done</span><strong>Model-author agreement.</strong>
+          Measured on the 82 test-fold areas: class kappa 0.079. The labeller is weak against the
+          author's answers; the pre-registration forbids revisiting its role, and the report states the
+          consequence plainly.</li>
+        <li><span class="task-status done">done</span><strong>Rehearsal without the test fold.</strong>
+          Completed on the third attempt after two registered fixes; every batch of the run path was
+          exercised before the real run.</li>
+        <li><span class="task-status done">done</span><strong>The single registered run.</strong>
+          The untouched test fold was scored exactly once against the author's labels; the run log is
+          append-only, the freeze was written before scoring, and the leak guard did not stop the run.</li>
+        <li><span class="task-status done">done</span><strong>Independent review and phase report.</strong>
+          The reviewer saw the outputs and the specification only and gave a conditional sign-off; the
+          phase report cites every number. Both wait for the author.</li>
+        <li><span class="task-status next">next</span><strong>Lead time (plan step 6).</strong>
+          The registry join and the lead-time distribution are the next one-shot evaluation on the test
+          fold; they need the author's go after his approval of the report.</li>
       </ul>
     </div>
 
@@ -213,7 +228,7 @@
 
 <section class="section alt" id="now">
   <div class="wrap">
-    <h2>Current work: the model labeller</h2>
+    <h2>Current work: the registered run is complete</h2>
     <p>The training labels for the 328 development areas come from a model labeller that reads the same blind
     image panels the labelling app shows. The first model labeller, ai_v2, labelled all 410 areas in pass 1
     and 362 in pass 2, but its battery answers proved too thin for the timeline training base, so a stronger
@@ -224,32 +239,42 @@
     reason: the recorded model receives no image input in that machine's agent harness, so the labeller could
     not view the panel images. It answered "unsure" for all 20 items of the pilot batch instead of guessing,
     and none of its answers entered the label store, which still holds no ai_v3 row. The attempt is kept for
-    the record and the labelling returns to the author's machine with a vision-capable model, to be recorded
-    in the analysis plan before the first label.</p>
-    <!-- Pilot facts: docs/STATUS.md row R.14 and docs/runbook_ai_v3_phase4.md, update of 2026-12-09 (20 items, all unsure, 0 store rows). -->
-    <p>Everything around the labeller is ready: the blind panels for all 410 areas, the 21 batch files, the
-    validating writer, the agreement tables, the rehearsal mode and the single registered run. The full test
-    suite passes on the collaborator machine, 795 tests passed, 2 skipped, 4 expected failures, after the
-    data folder layout there was restored to the project rule of symlinked data outside the repository.</p>
-    <!-- 410 areas and 21 batches: docs/workflow/model_labeller_ai_v3/batches/ (21 files, 410 items); suite: docs/STATUS.md row R.13 (make test-all, 2026-12-09: 795 passed, 2 skipped, 4 xfailed). -->
-    <h3>Preparations completed on the collaborator machine</h3>
+    the record and the labelling returned to a vision-capable model of the same provider, recorded in the
+    analysis plan before the first label. That model then labelled all 410 areas in pass 1 and all 359 areas
+    with an orthophoto in pass 2, blind, validated, with every batch report confirming the blindness rules.</p>
+    <!-- Pilot facts: docs/STATUS.md row R.14; new model and full labelling: docs/STATUS.md rows R.27 to R.29; counts: data/labels/labels.csv (410 ai_v3 pass-1 rows, 359 ai_v3 pass-2 rows). -->
+    <p>The single registered run then scored the untouched 82-area test fold exactly once, against the
+    author's labels, with every pre-registered sensitivity inside the run, the model freeze written before
+    scoring, and an append-only run log. Its leak guard did not stop the run; two perfect scores on small
+    sets are reported as small-sample, as the rules require.</p>
+    <!-- Run: results/timeline/fold0_runs.csv (rows real of 2026-12-10); stop rule and small-n flags: results/models/phase4_meta.json. -->
+    <h3>What the run found (the phase report cites every number)</h3>
     <ul class="hyp-list">
-      <li><strong>The pre-registered lead-time estimator check now runs on the cohort's real bounds.</strong>
-      The registered rerun of the synthetic estimator checks (plan Section 13, P7 (d)) uses the empirical
-      distribution of the lead bound over the H3 cohort, 51 eligible test-fold areas with bounds from 4 to
-      142 months, and passes its registered criteria: no failing grid point in the bias rule, and the
-      mean sup error at four times the sample size falls to 0.42 of the original, below the 0.6 line. The
-      joint lead check confirms the registered bivariate rule and reproduces the known bias of the naive
-      sensitivity exactly where the plan predicts it. No evaluation result is computed; the test fold is
-      untouched as an evaluation, and only counts per bound value are recorded.</li>
-      <!-- 51 areas and bounds: results/timeline/cohort_bounds_fold0.csv; criteria outcomes: results/timeline/diag_registry_mix_real_bounds_summary.csv and review_lc_selection_real_bounds_summary.csv (docs/STATUS.md row R.19, 2026-12-09). -->
-      <li><strong>The discovery screen rule exists as a draft for the author.</strong> Stage 1 of the national
-      pre-screen needs a rule that flags candidate cells from the classification layer alone. The draft
-      works on blocks inside each cell, names the calibration path (a label-free classification read of
-      the queue areas on the stage-1 platform, order 1 to 3 GB, awaiting the author's go) and lists the
-      open decisions: the threshold, the block size, the season window and the valid-pixel floor.</li>
-      <!-- docs/research/scan_screen_rule.md (draft of 2026-12-09, revised same day); cost anchor: results/imagery/scan_benchmark_saarland_scl.md. -->
+      <li><strong>Solar parks are detectable, but neither track meets the pre-registered success rule.</strong>
+      Recall in the largest size class is 0.45 for Sentinel alone and 0.64 with orthophotos, with precision 1.00
+      on both tracks and no false alarm on any confuser class. The orthophoto track finds significantly more
+      sites (paired difference +0.32 with the interval well away from zero) and reaches the recall target in
+      the smallest size class, where Sentinel alone finds almost nothing. Minimum detectable size with
+      orthophotos is about 30,000 square metres.</li>
+      <!-- results/models/phase4_metrics_strata.csv, phase4_precision_floor.csv, phase4_hard_negatives.csv, phase4_paired_track_difference.csv, phase4_recall_curve_summary.csv. -->
+      <li><strong>Battery detection could not be trained.</strong> The ai_v3 development labels hold too few
+      battery positives for the calibration to be fitted; the run records this honestly per track instead of
+      filling it in. Battery construction timing still worked: Sentinel alone dates the construction start
+      with a median error of 8 months, significantly better than the orthophoto track. Solar timing shows no
+      significant difference between the tracks.</li>
+      <!-- results/models/phase4_detector_not_estimable.csv, phase4_timeline_errors_summary.csv, phase4_timeline_paired.csv. -->
+      <li><strong>The label quality limits the claims, and the report says so.</strong> The model labeller
+      agrees with the author on the test fold barely above chance (class kappa 0.079), the author's own
+      repeat consistency sits below the registered threshold, and swapping the training labeller moves the
+      headline recall between 0.33 and 0.72. Every timeline cell therefore carries a "limited by label noise"
+      flag, exactly as registered.</li>
+      <!-- results/labels/model_author_agreement.csv, results/labels/relabel_agreement.csv, results/models/phase4_sensitivity_h1.csv, results/models/phase4_label_noise_floor.csv. -->
     </ul>
+    <p>An independent review of the outputs against the specification gave a conditional sign-off, with the
+    lead-time step still to run and reporting gaps to close. The phase report is on the author's desk; the
+    lead-time estimation (the next one-shot evaluation), Phase 5 and the standing decisions all wait for his
+    word.</p>
+    <!-- docs/reviews/phase-4.md; docs/reports/phase-4.md; docs/morning_inputs.md. -->
   </div>
 </section>
 

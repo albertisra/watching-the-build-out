@@ -15,7 +15,7 @@ Label-Store gelangt (0 ai_v3-Zeilen); der Versuch liegt unter
 **ai_v3 läuft wieder auf Alberts Maschine mit einem bildfähigen Modell**, eingetragen in Section 13 vor dem
 ersten Label; der registrierte Fallback (Phase 4 auf ai_v2) bleibt Alberts Option. Solange hat diese Maschine:
 das Analyse-Workbench `make analyse` gebaut (`src/bo/analysis/`, `app/analyse_app.py`, 31 Tests, R.15), die
-Website-Unterseite `website/progress.html` (Fortschritt und nächste Schritte, R.16) und den Entwurf der
+Website-Unterseite `docs/progress.html` (Fortschritt und nächste Schritte, R.16) und den Entwurf der
 Screen-Regel für den Stage-1-SCL-Pre-Screen (`docs/research/scan_screen_rule.md`, R.17) geliefert.
 
 ## 1. Wo wir gerade stehen, in drei Sätzen
@@ -238,23 +238,25 @@ abgeschlossen markiert, Runbook als aktuelle Aufgabe), `docs/STATUS.md` (Zeile R
 3. **Bestätigungen** in `docs/morning_inputs.md`: P1/P4-Zeitlinien-Kriterien, Label-Mapping, Phasen 1 und 2,
    H5-Ergebnis, Fresh-Clone-Testregel, „make test" auf „make test-all" in CLAUDE.md.
 4. **SMARD-Preislizenz** (läuft extern als HEDWIG) vor jeder Veröffentlichung preissbezogener Zahlen.
-5. **Weboberfläche am Ende: ENTSCHIEDEN 2026-12-04.** Das statische Gerüst steht jetzt in `website/`
-   (eine Seite, kein JavaScript, keine externen Anfragen; `website/design.md` ist das Design-Briefing,
-   `website/README.md` die Füll- und Aktivierungsanleitung). Gefüllt wird es in Phase 7/8; der
+5. **Weboberfläche am Ende: ENTSCHIEDEN 2026-12-04.** Das statische Gerüst steht jetzt in `docs/`
+   (eine Seite, kein JavaScript, keine externen Anfragen; `docs/website-design.md` ist das Design-Briefing,
+   `docs/website.md` die Füll- und Aktivierungsanleitung). Gefüllt wird es in Phase 7/8; der
    Pages-Schalter kommt später; preissabgeleitete Abbildungen bleiben draußen, bis die SMARD-Prüfung
    geschlossen ist.
 6. **Git-LFS und die Datenübertragung: ENTSCHIEDEN 2026-12-04.** LFS ist für künftige, unverdächtige
-   große Dateien aktiviert (`.gitattributes`: gif und mp4 unter `figures/` und `website/assets/`);
+   große Dateien aktiviert (`.gitattributes`: gif und mp4 unter `figures/` und `docs/assets/`);
    Datenpakete, Bild-Chips und alles mit Standortkoordinaten werden nie committet; das private Paket
    läuft außerhalb von GitHub zwischen den Maschinen (Runbook Abschnitt 1.2).
 
-## 7. Weboberfläche am Ende (Gerüst gebaut 2026-12-04)
+## 7. Weboberfläche am Ende (Gerüst gebaut 2026-12-04, liegt seit 2026-12-10 in `docs/`)
 
-Ja, eine gehört ans Ende. Das statische Gerüst steht seit dem 2026-12-04 in `website/`: eine Seite
-nach dem Vorbild von `https://m-bsquared.github.io/CorvusGCS/` (klebrige Navigation, Hero mit Buttons,
-Faktenleiste, nummerierter Workflow, Limitationen, Fußzeile), ohne JavaScript und ohne externe
-Anfragen. Das Füllen mit Ergebnissen ist auf Phase 7/8 gelegt; die Pages-Aktivierung ist ein späterer
-Schalter im Repository (`has_pages: false`, GitHub API, 2026-12-04; Anleitung in `website/README.md`).
+Ja, eine gehört ans Ende. Das statische Gerüst liegt seit dem 2026-12-10 in `docs/` (`index.html`,
+`progress.html`, `screen-rule.html`, `styles.css`, `docs/.nojekyll`), im Vorbild von
+`https://m-bsquared.github.io/CorvusGCS/` (klebrige Navigation, Hero mit Buttons, Faktenleiste,
+nummerierter Workflow, Limitationen, Fußzeile), ohne JavaScript und ohne externe
+Anfragen. Das Füllen mit Ergebnissen ist auf Phase 7/8 gelegt; die Pages-Aktivierung ist
+Settings, Pages, Deploy from a branch, `main`, Ordner `/docs`
+(`has_pages: false`, GitHub API, 2026-12-04; Anleitung in `docs/website.md`).
 
 Was sie zeigen darf (Publikations-Audit-Regeln): Aggregate auf Bundesland-, Kreis- und Monatsebene,
 Abbildungen ausschließlich aus `results/` und `figures/`, Szenariopfade, Lead-Time-Verteilung,
