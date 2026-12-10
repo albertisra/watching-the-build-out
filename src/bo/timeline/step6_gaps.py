@@ -68,16 +68,16 @@ def calibration_table():
     year effect cannot be fitted from one year, which the A14 fit absorbs into the intercept)."""
     fp = pd.read_parquet(paths.PROCESSED / "footprints" / "dop_footprint_summary_by_site.parquet")
     p0 = pd.read_parquet(paths.PROCESSED / "pilot" / "pilot_sites_v0.parquet")
-    m = fp.merge(p0[["pilot_id", "power_kw", "subtype"]], on="pilot_id", how="inner")
+    m = fp.merge(p0[["pilot_id", "power_kw", "subtype", "commissioned"]], on="pilot_id", how="inner")
     m["area_m2"] = (m["area_m2_panel_array"].fillna(0)
                      + m["area_m2_container_row"].fillna(0)
                      + m["area_m2_site_pad"].fillna(0))
     m["capacity"] = m["power_kw"] / 1e3
-    m["commissioning_year"] = 2024  # the pilot chip window; no year effect can be fitted from one year
+    m["commissioning_year"] = pd.to_datetime(m["commissioned"], errors="coerce").dt.year
     m["technology"] = m["subtype"].map({"battery": "battery", "ground-mounted": "pv"})
     m["site_id"] = m["pilot_id"]
     m["track"] = "B"
-    ok = m[(m["area_m2"] > 0) & (m["capacity"] > 0)].copy()
+    ok = m[(m["area_m2"] > 0) & (m["capacity"] > 0) & m["commissioning_year"].notna()].copy()
     ok = ok[["site_id", "area_m2", "capacity", "commissioning_year", "technology", "track"]]
     ok = ok.drop_duplicates("site_id")
     ok["commissioning_year"] = ok["commissioning_year"].astype(int)
