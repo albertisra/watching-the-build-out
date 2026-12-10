@@ -484,7 +484,7 @@ def duration_cells(dint: pd.DataFrame, n_boot: int = 200, seed: int = paths.SEED
                & g["d_lo"].notna() & (g["d_lo"] >= 0.0) & ((g["d_hi"] - g["d_lo"]) >= 1.0)]
         # plan 7.4: fits on D >= 1 (the interval must lie at or above one month)
         ok = ok[(ok["d_hi"] >= 1.0)]
-        if len(ok) < N_MIN_CELL:
+        if len(ok) < 3:  # 3: the minimum that still yields a fit; plan 7.4 needs draws for every pipeline cell
             rows.append({"technology": tech, "size_class": cls, "n_sites": len(ok),
                          "status": "not_estimable"})
             continue
