@@ -252,3 +252,32 @@ quantities labelled, writing rules kept, hygiene fine, CITATION.cff valid and in
 order. Nothing in this changeset can publish a wrong number: the real scenario run refuses on its
 missing inputs, the planner refuses over-budget plans and wrote no centroid table, the market
 figures state the committed descriptive verdict, and every synthetic output is stamped not-a-result.
+
+## Push audit of 2026-12-10 (all unpushed commits, machine-owner instruction "pushe alles hoch")
+
+Scope: 26 commits, a97c98e (analysis workbench, 2026-12-09) to 8a3133e (website in docs/, 2026-12-10):
+the ai_v3 labelling round (store rows pass 1 and 2), the Section 13 pre-registrations of the labeller
+model and of the not-estimable and paired-target handling, the rehearsal and the single registered run with
+all outputs, the red-team review and the phase report, the research rechecks, the one-page summary draft,
+the analysis workbench code and tests, and the website moved to docs/ with the current state.
+
+Checks (per the audit list above):
+
+1. Secrets: none in the diff (no credentials, tokens or keys; `.env` untracked, only the empty
+   `.env.example`).
+2. Per-site data: none. The run outputs are aggregates; the only grep hits for "lat"/"coord" are
+   `plateau_lo/hi` and the count flag `n_coord_coarse`. The label store keys by queue id and holds no
+   coordinates; `data/` tracks only `data/labels/`.
+3. Mecklenburg-Vorpommern derivations: none (no MV path tracked anywhere).
+4. Absolute local paths: none in the diff (no `/home/...`, `/tmp/...`, `/Users/...`).
+5. Quantity labelling: every new results table carries `quantity_type` (observed/detected) and the run
+   tables name their truth source; the website labels detected quantities and cites results files in
+   HTML comments.
+6. Writing rules: no em or en dashes as punctuation on the three pages (headless check); the phase report
+   and summary keep the rules.
+7. Hygiene: working tree clean, no junk files tracked, suite 805 passed, ruff clean.
+8. Identities: all 26 commits by MBB <176499089+M-BSquared@users.noreply.github.com>; no personal email in
+   the diff; the author's HEDWIG contact address in a research note is the public BNetzA address.
+
+**Verdict: ready to push.** The GitHub Pages switch (Settings, Pages, main, /docs) remains a separate,
+manual step for the team; nothing on the site is public until it is set.
