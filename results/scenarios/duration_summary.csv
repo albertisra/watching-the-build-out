@@ -1,0 +1,9 @@
+technology,size_class,n_draws,p_complete_12,p_complete_18,p_complete_24,p_complete_36,stall_share,quantity_type
+battery,1-5,200,0.425,0.52,0.57,0.58,0.42000000000000004,detected
+battery,20-100,200,0.465,0.465,0.465,0.465,0.5349999999999999,detected
+battery,5-20,200,0.52,0.535,0.56,0.635,0.365,detected
+battery,>=100,200,0.25,0.25,0.385,0.385,0.615,detected
+pv,1-5,200,1.0,1.0,1.0,1.0,0.0,detected
+pv,20-100,200,0.865,0.885,0.95,1.0,0.0,detected
+pv,5-20,200,1.0,1.0,1.0,1.0,0.0,detected
+pv,>=100,200,0.895,0.895,0.895,0.895,0.10499999999999998,detected
