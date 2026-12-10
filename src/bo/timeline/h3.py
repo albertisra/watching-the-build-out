@@ -80,7 +80,7 @@ def h3_frame(registry: pd.DataFrame, queue_strata: pd.DataFrame, labels: pd.Data
         on="site_id_reg", how="left", validate="many_to_one")
     lab = labels.drop_duplicates("site_id").set_index("site_id")
     for col in ("colocated", "registry_date_exposed", "coord_coarse"):
-        frame[col] = frame["site_id"].map(lab[col]).fillna(False).astype(bool)
+        frame[col] = frame["site_id"].map(lab[col].astype(bool)).fillna(False).astype(bool)
     return frame
 
 
@@ -410,13 +410,13 @@ def _size_class_of(mw: float) -> str:
     return ">=100"
 
 
-def duration_intervals(det: pd.DataFrame, frame: pd.DataFrame, sizes: pd.DataFrame) -> pd.DataFrame:
+def duration_intervals(det: pd.DataFrame, leads: pd.DataFrame, sizes: pd.DataFrame) -> pd.DataFrame:
     """D = E - S detected: one row per frame site with a detected start. Both events are month indices, so
     the duration lies in (e - s - 1, e - s] (plan 2.5 discretisation); a site whose completion is not
     detected by the end of the series is right-censored at last - s (still in UC). The C - E lag uses the
     same rules as L_C: the registry commissioning day minus the detected completion month, right-censored
     at T_x - e for sites still In Planung."""
-    d = frame[["site_id", "technology", "r_frac", "c_frac", "planned", "pre_registry", "reg_status",
+    d = leads[["site_id", "technology", "r_frac", "c_frac", "planned", "pre_registry", "reg_status",
                "colocated", "registry_date_exposed", "coord_coarse"]].merge(
         det[["site_id", "technology", "s_status", "s_month", "e_status", "e_month", "first", "last"]],
         on=["site_id", "technology"], how="inner", validate="one_to_one")
@@ -659,8 +659,8 @@ def run(freeze_path: Path | None = None, n_boot: int = B_BOOT, seed: int = paths
         prim["decision"] = prim.apply(_decision, axis=1)
         cell_table = pd.concat([prim, cell_table[cell_table["track"] == "B"]], ignore_index=True)
 
-    # --- durations (plan 7.4)
-    dint = duration_intervals(det["A"], frame, inp.sizes)
+    # --- durations (plan 7.4) on the primary track's leads table (has the registry date columns)
+    dint = duration_intervals(det["A"], leads["A"], inp.sizes)
     dur_sum, dur_draws = duration_cells(dint, n_boot=max(200, n_boot // 10), seed=seed)
 
     # --- the SC9 tables (Track A)
