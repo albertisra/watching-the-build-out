@@ -72,9 +72,12 @@ template is in runbook Section 2), then pass 1 and pass 2 for all 410 items, reh
   Sentinel Hub reset, while the later decisions of 2026-11-19 and 2026-11-30 keep December Sentinel Hub
   use cancelled and the pilot stores as a cross-check. Until you say otherwise, the cancelled state
   stands (`docs/TASK_TREE.md` item W7.6a).
-* **GitHub:** pushed on 2026-12-07 (commits 98d5fad, ad0f227 and 767b487: team decisions of 2026-12-04,
-  the website skeleton and its "How it works" diagram upgrade, LFS for benign artifacts, the team working
-  documents). The next push again needs your "push" and a fresh
-  audit. Commits from this
-  machine carry the GitHub profile identity MBB <176499089+M-BSquared@users.noreply.github.com> and never
-  a personal email.
+* **GitHub:** pushed on 2026-12-10 (27 commits, a97c98e to the push audit commit: the complete ai_v3
+  labelling round with its Section 13 pre-registrations, the P7 (d) estimator checks, the research rechecks,
+  the task tree, the one-page summary draft, the analysis workbench, the rehearsal, the single registered
+  Phase 4 run with all outputs, the red-team review, the phase report, and the website moved to docs/ with
+  the current state; the push audit is the last section of `docs/reviews/publication-audit.md`). The next
+  push again needs your "push" and a fresh audit. The GitHub Pages switch (Settings, Pages, Deploy from a
+  branch, `main`, folder `/docs`) is a manual step and has not been made; until it is set, the site is only
+  in the repository. Commits from this machine carry the GitHub profile identity MBB
+  <176499089+M-BSquared@users.noreply.github.com> and never a personal email.
