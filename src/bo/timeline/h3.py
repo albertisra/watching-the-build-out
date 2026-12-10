@@ -661,7 +661,7 @@ def run(freeze_path: Path | None = None, n_boot: int = B_BOOT, seed: int = paths
     sc9 = sc9_tables(det["A"], frame, blocks)
 
     # --- the observed registry lag R - C as the reference (plan 7.3 secondary)
-    ref = frame[frame["r_frac"].isna() == False].copy()
+    ref = leads["A"][leads["A"]["r_frac"].notna()].copy()
     ref["registry_lag_days"] = (ref["reg_registration_date_first"] - ref["reg_commissioning_date_first"]).dt.days
     lag_rows = []
     for tech, g in ref.groupby("technology"):
