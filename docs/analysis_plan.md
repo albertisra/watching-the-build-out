@@ -413,3 +413,485 @@ Each entry records the date, the section, the change, the reason, and whether an
 | 2026-12-10 | 7.2, 10 | **Paired timeline comparisons run on the common targets and count the one-sided ones (amends the review m6 guard of the L.9 fix).** The paired capped-error differences (BOCPD minus HMM per track, and Track B minus Track A on the open-DOP targets) are computed on the targets both sides hold; targets that only one side holds are counted in `n_only_first` and `n_only_second` and appear in no pair, exactly like the detector's paired comparison (`paired_delta`). The leakage guard of 2026-12-03 (L.9) applies to the decoded population (every site of the fold table is decoded in both tracks); a target dropped from one side's error table by plan 7.2's registered series-bounds rule (the bracket lies outside that side's series, which can differ with the features and the Track B DOP slot) is a data outcome, not a construction error, and is counted. Written after the rehearsal raised the guard on exactly this condition (3 targets) and before the rerun; the crashed attempt wrote no output | the ai_v3 brackets put more events outside one track's series than the other's; the guard as written stops the registered run on a data outcome | no (the guard message of the failed attempt is the only thing seen) |
 | 2026-12-10 | 2.5, 7.3, 7.4, 9, 10, 11 | **How plan step 6 (registry join and H3) is executed, written before it runs (the author delegated the go for step 6 on 2026-12-10).** (a) **Primary start.** H3's primary detected start is the Track A (Sentinel-only) HMM posterior median S of the frozen primary timeline, refitted on the development folds exactly as the single run fitted it (the freeze is the authority; the refit is deterministic). The plan names no track for H3; Track A is the national track, needs no orthophoto so the whole frame qualifies, and the run's KICKOFF 6.0 timing row reads Track A for both technologies (battery significantly better, PV no difference shown). Track B enters as a sensitivity cell. (b) **Frame.** The plan 7.3 frame (the queue's registry sites plus every in-scope site with a chip store) is, on this machine, the queue items of the strata positive_battery, positive_pv and pilot (the queue covers every in-scope registry site that has a chip store here); negatives carry no registry dates. Exclusions per plan 7.3 and the registered label mapping: co-located targets (reported separately), registry_date_exposed and coord_coarse (excluded from every date metric, counted), no detected start, start before the series, no registry dates. (c) **Start uncertainty.** The bootstrap draws every S from its smoothed event CDF P(S <= t) (the same object the median estimate uses), one month per site per replicate; the block bootstrap resamples the queue's 50 km blocks with replacement, B = 2,000, seed `bo.paths.SEED`. (d) **Month-scale shares.** With the plan 2.5 discretisation, "zero" (same calendar month) is the lead interval [0, 1) months: P(L<0) = F(0-), P(L=0) = F(1-) - F(0-), P(L>0) = 1 - F(1-), each from the NPMLE CDF midpoint. (e) **T_x** is 2026-11 (the export month), so the primary cohort keeps v = T_x - S at 24 months or more and L_C of sites still "In Planung" is right-censored at v. (f) **Intervals.** The four primary cells (technology x {L_R, L_C}) carry the plan 10 Bonferroni level 98.75 % alongside plain 95 %; the decision rule uses the adjusted bounds. (g) The step also writes the plan 7.4 duration outputs (D = E - S, interval and right censored, NPMLE with log-normal and gamma fits on D >= 1 by technology and size class, P(D <= k) at 12, 18, 24, 36, stall share, C - E) and the SC9 tables `site_state_posteriors.parquet` (p_construction = P(z in {Cl, UC}), capacity and state from the registry, block_id from the split table) and `pipeline_sites.parquet` (start_month = the Track A posterior median S) from the Track A frozen timeline; `discovered_unmatched_areas.parquet` is written empty (no scan has run). Results seen before this entry: none of step 6; the step 5 outputs and their review were seen and are cited above | plan 2.5 defines the leads but names no track for step 6; the owner of the machine delegated the go for step 6 on 2026-12-10 and the single run's timing row is the registered basis for Track A | no (step 6 has not run) |
 | 2026-12-10 | 7.4, 7.5, 9, 10, 11 | **How the scenario stage runs on the step 6 outputs (honest late registration: the repairs below were made one by one while the stage refused the step 6 outputs, and the tables of the first complete run were read before this entry was written; no report, figure or website text has used them yet).** (a) **Duration and C minus E lag inputs carry no co-located exclusion.** Plan 7.4 and 7.5 name none (only H2 and H3 carry it); the step 6 run had applied it to the duration cells and recorded them as not estimable (STATUS R.36). Without it the eight duration cells hold 91 battery and 76 PV pipeline sites (their sum is the 167 pipeline sites). (b) **The cell minimum for the plan 7.4 duration and lag draws is 3 sites** (the H3 lead cells keep the registered minimum of 5): the scenario stage needs a draw for every technology and size class cell the pipeline holds, and PV >=100 holds 4 sites; the summary table reports n per cell so the thin cell stays visible. (c) **C minus E lag draws are clipped at 0 inside the producer** (the draw schema requires non-negative months; a negative C minus E interval is a data outcome of the bounds, and 171 of the first 400 draws were affected; the unclipped step 6 outputs stay untouched). (d) **Lag cells with fewer than 3 interval observations draw from the technology pooled C minus E sample** (58 battery, 66 PV sites); every filled cell is named in the producer log, so the pooled fill is visible, not silent. (e) **Battery recall curve.** The battery detector is not estimable (the registered run records it), so the battery stock is not recall-corrected: the stage's battery curve is the placeholder recall 1.0 with interval [0.001, 1] (the schema refuses lo = 0), status "uncorrected (detector not estimable)", so the battery band carries the full recall uncertainty and its median no correction. (f) **PV sites carry usable_kwh 0 in the state posteriors** (PV has no storage energy; 0, never NaN). The A14 calibration table (46 pilot v0 sites, 18 battery and 28 PV, commissioning years 2018 to 2026 from the pilot's commissioned timestamps) is the registered calibration input | the scenario stage had never run on real inputs; its schema guards refused seven defects of the step 6 outputs one by one and completed only after the last repair, each repair a separate commit (77a6f81, d0fe9a3, 39e9400, b3d4ea9, 62a1df2, 627de36, b036330, ded2f2b) | yes, stated plainly: the step 6 outputs (R.36) and the first complete scenario tables (results/scenarios/, read after the seventh repair) were seen before this entry was written; the entry follows in the same session, before any report, figure or website text uses them |
+| 2026-12-11 | 14 (new) | D8 section appended: deep learning comparison table on development folds 1 to 4 | task D8 of `docs/dl_plan.md`; written before any D8 part was trained or scored | no D8 result; the D5, D6 and D6b development results (`results/dl/d5_*`, `d6_*`, `d6b_*`) were known when this entry was written |
+| 2026-12-12 | 17.3, 17.5 (PV track) | **DV-PV1: the Task A stop rule fired; how the PV track continues (author go 2026-12-12).** (a) **Stop recorded.** `summarise` stopped on the 17.3 rule: SC, PT and GBt reach run-mean AP >= 0.99 on the primary population (`results/dl/pv_meta.json`). The leakage audit (`docs/reviews/pv-leakage-audit.md`) found no leakage and no fetch artefact; the population is easy (PV1 class A positives) and site context separates confusers before any PV is built. No confirmatory Task A reading is made: `taskA_sc_works` and `taskA_sc_minus_gbt` are recorded as "not read (stop rule fired)" with p = 1. (b) **Task A tables, exploratory.** `bo.dl.pv_dev` (new module; `bo.dl.pv` and every frozen file unchanged) writes the 17.3 metrics from the existing parts, labelled exploratory because pooled results were seen, by source (queue, pool, PV1), pooled, by capacity class and by negative category, with AUC and AP lift over the positive share added. The 1 to 5 MW class is the headline Task A stratum. The stop flags are kept in every table. (c) **Task B unchanged.** decode, lead and the H3 lead readings run exactly as 17.4; no Task B or lead result has been seen. Holm keeps the family of four (17.3) with both Task A p set to 1, so the lead readings are adjusted as pre-registered (conservative). `bo.dl.pv_dev readings` writes `pv_primary_readings.csv` with the 17.3 functions `holm` and `reading_lead`. (d) **Fold 0 (17.5), changed before any fold-0 data exists.** The AP stop is evaluated within queue rows and within queue plus pool only; on the pooled population it is replaced by AUC >= 0.995 or AP lift >= 0.99 of the distance to 1 (AP - share >= 0.99 (1 - share)); all other 17.5 rules stand; the fold-0 run still needs a separate author go. (e) **Planned, not run now.** Context-matched negatives: farmland within 1 to 5 km of existing parks, drawn from development blocks only, fetched after the Earth Engine reset on 2027-01-01 inside the free quota; they need their own entry before any model sees them. | Stop fired at the summary step; leakage audit before this entry | Task A pooled run means and the audit tables seen; Task B and lead not seen |
+| 2026-12-12 | 17.3, 17.4, 17.5 (PV track) | **DV-PV1b: amends DV-PV1 after its review (`docs/reviews/pv-dv1.md`), written before any Task B or lead result was opened.** (M1, M2) **Part (d) of DV-PV1 is withdrawn.** The fold-0 rules of 17.5 stand word for word, including the AP >= 0.99 stop on each 17.5 population (primary fold-0 queue; secondary fold-0 PV1 sample). If a stop fires on fold 0, a leakage audit is mandatory before any fold-0 number is reported, and the fold-0 Task A result is reported as exploratory; fold-0 Task B is not affected. (M3) **Added post-hoc checks for Task B, exploratory, labelled as added after the audit.** (i) False detections: share of development Task A negatives (by category) and of registry-planned sites with a decoded PV month, from the frozen detections (`data/processed/dl/pv_taskb_detections.parquet`), SC, tau 0.5. (ii) Every lead reading is printed with the caveat that pre-construction site context separates PV sites from confusers (audit I2, AUC 0.944) and can pull D earlier, which biases L_R and L_C upward. Neither check changes the 17.4 reading rules. (M4) **Timing, stated plainly.** `decode` ran at 10:53 on 2026-12-12, 32 s after DV-PV1 and before its review; `lead` followed. Both are fully specified by 17.4 and frozen by hash; no Task B output was opened before this entry. (minor) Holm in DV-PV1 (c) is "at least as conservative as pre-registered" (lead p multiplied by up to 4 and 3). The 1 to 5 MW headline stratum was chosen after the audit and is exploratory. The audit's simple baselines (last-12-month Sentinel-1 VV median alone; five-feature logistic regression) are added to the exploratory Task A tables. Part (e) negatives additionally: exclude any site with mapped or registry PV within 300 m, keep 5 km from every fold-0 candidate, score out of fold only. | Review of DV-PV1 | Task A pooled run means and audit tables seen; Task B and lead not opened |
+| 2026-12-12 | 17.4 (PV track, lead step) | **DV-PV1c: exploratory diagnosis of the primary L_R median, added after `results/dl/pv_taskB_lead.csv` was seen.** New module `bo.dl.pv_lead_diag` (`bo.dl.pv` and every frozen file unchanged; starts with `check_freeze(require_manifest=True)`; registry dates only through `pv.lead_frame` and `pv.read_registry_dates`; development folds only) writes `results/dl/pv_lead_diagnostics.csv`: per source and pooled, the NPMLE median with and without the truncation bound, naive medians, NPMLE mass above 24 months and beyond the largest truncation bound, aggregated effective row weights, and a block bootstrap of the median conditional on the lead lying at or below the largest truncation bound. Note in `docs/research/pv_lead_diagnostics.md`. The pre-registered L_R and L_C readings are not changed; every number of the new file is exploratory. Post-review addition (review `docs/reviews/pv-results.md` B2): rows `b2_*` refit L_R and L_C without rows that have no matched ground-PV reference and without untruncated rows, with block bootstrap intervals; exploratory. Post-review addition (review `docs/reviews/dl-writeup.md` B1): 98.75 % bounds, B2 drop counts and the row `reporting_bound_L_R` (L_R reported as a lower bound on the median, not identified above the largest truncation bound); exploratory. | Pooled L_R median 22.07 with an infinite upper quartile against source strata of 2.79 and 3.23 | Lead output seen |
+| 2026-12-12 | 17.3 (PV track) | **Disclosure: interim look at Task A during the run (review pv-results M5).** At 01:24 on 2026-12-12, on the author's request in chat, pooled recall at FPR 0.05 and AUC were computed in a scratch script from the 9 SC parts then finished and from the GBt and GB-cues parts of the same splits (`docs/overnight_log.md`). Nothing was written to results/, no stage, threshold or rule was changed, and the run continued unaltered. The look preceded the stop rule and DV-PV1; Task B and the lead were not looked at. | Disclosure | Task A interim pooled means seen (9 of 20 SC parts) |
+| 2026-12-12 | 17.3, 17.4 (PV track) | **DV-PV1d: late computation of pre-registered items and how L_R is reported (reviews pv-results B1, M4 and dl-writeup M7).** (a) **Pre-registered items computed late.** The label-selection flag, the registry-plus-OSM population, the registry-decides and pure-visibility sensitivities (`results/dl/pv_dev_label_selection.csv`), random-land FPR, FP per 1,000 km2, precision at scan prevalence, Brier and ECE and the excluded-group shares (`results/dl/pv_dev_taskA_extra.csv`) were specified in 17.1 and 17.3 but not produced by `summarise`, because the stop rule ended it before its tables. They were computed by `bo.dl.pv_dev` after the Task A, Task B and lead results had been seen, with the 17.3 definitions unchanged; every row is tagged "computed late". (b) **L_R reported as a bound.** 17.4 requires tails the data do not identify to be reported as bounds. The pre-registered NPMLE median in `results/dl/pv_taskB_lead.csv` (primary cohort, SC, tau 0.5) has no finite upper bound and 0.42 of its mass above 97 months, the largest truncation bound (`results/dl/pv_lead_diagnostics.csv`). It stays in that file unchanged as the frozen output, and every text and figure reports L_R as "median at least" the conditional median among leads up to 97 months, with its bounds from `pv_lead_diagnostics.csv`, and the statement that L_R is not identified above 97 months. The 17.4 reading ("supported", Holm) is unchanged, because the unconditional median is at least the conditional one. (c) **Post-review timing and planned-site breakdowns** (`results/dl/pv_dev_taskB_timing_tails.csv`, `pv_dev_taskB_false_detections.csv`) are exploratory. | Reviews pv-results and dl-writeup | All PV results seen |
+| 2026-12-12 | 17.4 (PV track, lead step) | **DV-PV1e: tail-identification rule for lead NPMLE fits (review `docs/reviews/pv-final.md` O1).** Written before any fold-0 lead run and after the development leads were seen. `bo.dl.pv_lead_diag.tail_not_identified` marks a fit whose median must not be read as an estimate. It fires when the truncation-corrected NPMLE puts more than 0.05 of its mass beyond the largest finite truncation bound, or when the effective n (`site_weights`) falls below 0.2 n. Why 0.05: below it, the unidentified tail can move the median by at most the gap between the 0.50 and 0.526 quantiles of the identified part (0.5 / 0.95). Why 0.2 n: a fit carried by fewer than one fifth of its rows rests on a handful of sites; for scale, in a cohort of about 150 that is about 30 rows. A fit that fires is reported as a bound (median at least the median conditional on the lead lying at or below the largest bound), not as a point. The rule is exploratory on the development folds and fixed as stated for the fold-0 lead run. Applied to `results/dl/pv_lead_diagnostics.csv`, it fires for pooled L_R (mass 0.42, effective n 5.5 of 143) and for no L_C row. It does not fire for the queue L_R stratum (effective n 8.1 of 22, 0.37 n), whose median is unstable for small-n reasons; the thresholds were not changed to catch it. | Review pv-final O1 | Development leads and diagnostics seen; no fold-0 data |
+
+## 14. D8: label efficiency, clip control, sensor ablation and gradient boosting (exploratory, development folds)
+
+Status: exploratory development evidence for the deep learning track. Not a registered test of `docs/dl_eval_protocol.md`
+(not frozen); fold 0 is never loaded (`bo.dl.train.load_dev`). Code `src/bo/dl/d8.py`, tables `results/dl/d8_*.csv`.
+
+* **Design.** 4-fold spatial CV over folds 1 to 4 (validation fold k, training the other three), 328 sites in 109 blocks of
+  50 km. Seeds r = 0, 1, 2 (fine-tuning seed `SEED + r`). Label fractions 10, 25, 50, 100 % of each split's training
+  sites, subsampled by `bo.dl.d6.subsample` (stratified by class, at least 2 per class, nested within a draw r).
+* **Arms.** SC: scratch transformer, D5 configuration, no clip. PT: transformer with the D6b pool encoder of the split,
+  default (D5) fine-tuning schedule, inputs clipped to +-6 sd. SCc: SC with the same +-6 sd clip. SC-S2 and SC-S1:
+  SC at 100 % with the other sensor's validity mask set to 0 (its months count as missing). GB: the D5 same-cache
+  `HistGradientBoostingClassifier` (fixed hyperparameters, yearly summaries of 8 channels and 3 indices) on the same
+  subsamples. Existing parts with an identical configuration are reused, not rerun.
+* **Primary contrast.** Macro F1 of SC minus GB at 100 % and at 25 % labels, paired over the same sites, 95 % percentile
+  intervals from a 50 km block bootstrap (B = 2,000, each replicate averaging the three seeds), Bonferroni over the two
+  cells (97.5 % intervals reported next to the 95 % ones). Reading (rule of protocol 6.3 for DL2): transformer better
+  if L > 0; non-inferior if L > -0.05; worse if U < -0.05; otherwise inconclusive.
+* **Secondary (95 %, unadjusted, exploratory).** PT minus GB at 100 and 25 %; PT minus SC and GB minus SC at every
+  fraction; SCc minus SC at 25 and 100 % (the clip changes the scratch numbers if the block interval excludes 0 or the
+  point estimate reaches 0.05 in absolute value); PT minus SCc at 25 and 100 % (pretraining without the clip
+  confound); SC minus SC-S2 and SC minus SC-S1 at 100 %. Per-class F1, the none to battery count, site and block
+  intervals for every difference against SC.
+* **Size classes.** Recall of battery and PV sites by registry size class (1-5, 5-20, 20-100, >= 100 MW, observed
+  registry attribute used only as an evaluation stratifier, never as an input), site bootstrap intervals, cells with
+  fewer than 10 sites as points only.
+* **Stop rule.** Any arm with pooled macro F1 >= 0.95 stops the report for a leakage audit.
+
+## 15. D9: monthly construction-state head (exploratory, development folds)
+
+Status: written on 2026-12-11 before any D9 model was trained or scored. Exploratory development evidence for the
+deep learning track, not a registered test of `docs/dl_eval_protocol.md` (not frozen). Fold 0 is never loaded: its
+label rows are dropped right after the label store is read and every frame is checked (`bo.dl.d9.assert_dev_only`).
+Code `src/bo/dl/d9.py`, tables `results/dl/d9_*.csv`. Seen before writing: the counts of development-fold labelled
+items and dated events per labeller (no model output of any kind).
+
+* **Targets.** Monthly states U, Cl, UC, Co (Section 2.3) per technology from imagery labels only: the registered
+  development labeller `ai_v3` (`bo.models.label_sources.MODEL_LABELLER`), pass 1 (Sentinel only, as the inputs),
+  mapped by `bo.models.targets.level_onsets` with brackets ``"unknown"`` (Section 13, schema v3 mapping). Each month
+  gets an admissible state interval [lo, hi]: lo = hi outside every bracket; inside an event's [earliest, latest]
+  bracket the month is interval-censored (lo < hi) and the loss is minus the log of the summed probability of the
+  admissible states; a month with no valid pixel gives no loss and no target. Nothing is imputed. Registry dates,
+  status and capacity never enter (the target frame passes an allow-list and `bo.timeline.guard.forbidden_columns`).
+  Excluded from every D9 target: items flagged `registry_date_exposed` (row flag or
+  `results/labels/registry_date_exposed_queue_ids.csv`) and `coord_coarse`. Voided rows never enter (pass 1 cannot be
+  voided; pass 2 is not used). Other labellers: `ai_v2` (retired) and `ai_v1` are counted for information only and
+  never used; no author label exists on the development folds. There is one labeller per target, so there are no
+  disagreements to resolve; merging labellers would need a new entry here.
+* **Feasibility gate [P].** Protocol 3.6 (assumption DLA11): at least 40 dated starts and 40 dated completions pooled
+  over technologies among development targets (event bracket inside 2017-01 to 2026-10, exclusions applied,
+  co-located targets counted because each technology has its own dates). Below that, D9 is recorded as not
+  estimable, the counts are written to `results/dl/d9_feasibility.csv`, and no model is trained.
+* **Model (if the gate is met).** Multi-task D5 SiteTransformer: shared month encoder and transformer, the site-class
+  head unchanged, plus a per-month linear state head on the month tokens of each technology (8 logits: 4 states x 2
+  technologies); loss = site-class cross entropy + censored state loss; D5 training configuration, inner-fold early
+  stopping, 4-fold spatial CV over folds 1 to 4, seeds `SEED + r`, r = 0, 1, 2.
+* **Decoding.** Monotone (no state may go backwards) most probable path by dynamic programming over the valid
+  months only; missing months stay masked (state -1) and are never filled. S is the first valid month with state >= 1,
+  E the first valid month with state 3; "before series" and "not detected" as in Section 2.3.
+* **Metrics.** On labelled months (lo = hi, valid): per-month state accuracy and macro F1 over the four states. On
+  non-co-located eligible targets with the event inside the series: absolute bracket error of S and E in months
+  (0 inside [earliest, latest], else the distance to the nearer end; a miss counts 12 in the capped mean, plan 4.4),
+  MdAE, share within 2 months.
+* **Comparison.** The Phase 4 HMM (Section 6.3) refitted out of fold on the same development folds with the Phase 4
+  Track A reference configuration (`bo.models.devsens.timeline_arm` path, features `features_ee_r1`, no new imagery),
+  paired on the targets both hold. If that is not reproducible, a threshold baseline on the year-on-year NDVI change,
+  tuned on the training folds, replaces it.
+* **Intervals.** 95 % percentile intervals from a site bootstrap and a 50 km block bootstrap (B = 2,000, seed
+  `bo.paths.SEED`), paired for DL minus HMM on the same draws, each replicate averaging the seeds. Cells with fewer
+  than 10 targets or 5 blocks get points only.
+* **Labels of every number.** Detected, development evidence against model labels (not evaluation truth).
+* **Outcome of the gate (added 2026-12-11 after the count).** Not met: ai_v3 gives 34 dated starts and 33 dated
+  completions pooled (`results/dl/d9_feasibility.csv`, `results/dl/d9_meta.json`). D9 is recorded as not estimable on
+  the registered labels; no state head was trained and no HMM comparison was run. Using ai_v2 (retired; its counts are
+  in the same table) or new development labels would need a new entry here before any fit.
+
+## 16. D8r: confirmatory comparison of the scratch transformer with the physics-feature gradient boosting (development folds)
+
+Status: written on 2026-12-11 before any D8r model was trained or scored, in answer to review `docs/reviews/dl-d8.md`
+(M1, M2, M3, D5-1, D5-2). Development evidence on folds 1 to 4; fold 0 is never loaded (`bo.dl.train.load_dev`,
+`bo.dl.guards`). "Confirmatory" means: the arms, seeds, grid, populations, interval and decision rule below are fixed
+before any D8r number exists, and nothing is chosen after an outer score is seen. It is not the registered fold-0 test
+of `docs/dl_eval_protocol.md`. Code `src/bo/dl/d8r.py`, tables `results/dl/d8r_*.csv`, `d8r_meta.json`.
+
+* **Already known before this section (stated so the reader can discount it).** D8 exploratory, 328 sites, 3 seeds:
+  scratch transformer minus the D5 same-cache GB +0.061 macro F1 at 100 % and -0.018 at 25 %
+  (`results/dl/d8_contrasts.csv`); the reviewer's recompute on the protocol 2.3 population gave +0.084 at 100 % and
+  -0.031 at 25 % (`docs/reviews/dl-d8.md`, M2). D5 scratch transformer 0.678 (0.703 on the primary population) and D5
+  GB 0.592 (0.602) (`results/dl/shortcut_probe.csv`). So the approximate level of the transformer procedure and of the
+  same-cache GB is known. New in D8r: (a) the protocol 3.4 physics-feature GB at site level has never been fitted on
+  these targets, so its side of the primary contrast is unknown; (b) five training seeds and five subsample draws never
+  used before; (c) B = 10,000 with a Monte Carlo error rule. The Phase 4 monthly detector predicts another target and is
+  not the comparator. The writer of this section has not read any fold-0 result of any track.
+* **Populations.** Primary: protocol 2.3 (not `reg_colocated`, not "In Planung", plus all negatives); 256 development
+  sites in 106 blocks of 50 km (96 none, 88 pv, 72 battery). Secondary: all 328 development sites in 109 blocks, truth
+  the stratum class (as D8). Training always uses all development sites of the training folds (protocol 2.3 training
+  population); registry status and co-location are evaluation filters only.
+* **Design.** 4-fold spatial CV over folds 1 to 4 (validation fold k, training the other three), as D5 to D8.
+* **Seeds.** r = 10, 11, 12, 13, 14: training seed `bo.paths.SEED + r` (20261122 to 20261126) and subsample draw r.
+  Used before: `SEED + 0` to `SEED + 2` (D5, D6, D6b, D8, D9 plan, draws 0 to 2), `SEED` (pretraining, shortcut probe),
+  `SEED + 1` to `SEED + 3` (Phase 4 bootstrap sensitivity). The sets are disjoint; a test asserts it.
+* **Label fractions.** 100 % and 25 % of the training sites of each split, `bo.dl.d6.subsample` (stratified by class,
+  at least 2 per class; protocol 3.5 asks for 2 km clusters, kept as in D8). Both arms get the identical subsample.
+* **Arm SC (transformer).** `SiteTransformer` with the D5 `ModelConfig` and `TrainConfig` defaults, random
+  initialisation, no pretraining, no clip, default optimiser schedule, `bo.dl.train.run_transformer_fold` (inner early
+  stopping on one training fold in the fixed rotation, refit on the three training folds for the best epoch).
+  Nothing about it is chosen in D8r.
+* **Arm GBp (protocol 3.4 comparator).** One three-class `HistGradientBoostingClassifier` on site summaries of the
+  Phase 4 allow-listed physics features (`bo.features.allowlist.FEATURE_COLUMNS`, 50 columns, table
+  `data/processed/features/features_ee_r1.parquet`, months 2017-01 to 2026-10). Per feature, over months where the
+  value is finite: median, 10th and 90th percentile, median of the last 12 months (2025-11 to 2026-10), and the
+  year-on-year change (value minus the value 12 months earlier, both finite) with the largest absolute value, sign
+  kept. 250 inputs, NaN kept (native handling), nothing imputed. Fixed settings: `min_samples_leaf` 20,
+  `l2_regularization` 1.0, `early_stopping` off (the `DetectorConfig` defaults of `bo.models.detector`),
+  `class_weight` "balanced" (the transformer uses a class-weighted loss), `random_state` `SEED + r`. Grid:
+  `bo.models.detector.default_grid`, 8 entries in its order (max_leaf_nodes 7, 15 x max_iter 100, 300 x
+  learning_rate 0.05, 0.1). Tuning inside each outer split only: leave-one-training-fold-out over its three training
+  folds (fitted on the (sub)sampled training sites of two folds, scored on the (sub)sampled primary-population sites
+  of the third); criterion mean macro F1 (`bo.dl.d6.fast_metrics`) over the three inner folds; the earliest grid entry
+  within 0.01 of the best is chosen (protocol 3.3); refit on the three training folds. The outer fold never enters
+  tuning (a test asserts it). If a class is absent from a training set its probability is 0.
+* **Secondary comparators (95 %, exploratory, no decision).** GBs: the D5 same-cache GB (`make_gb`, `gb_features`)
+  with `random_state` `SEED + r`. GBp_noexp: GBp without `EXPERIMENTAL` columns. GBp_unw: GBp without class weights.
+  Contrasts SC minus each, GBp minus GBs, at both fractions and in both populations.
+* **Primary metric and cells.** Macro F1 over none, pv, battery on the primary population. Arm metric: mean over the 5
+  runs of the run macro F1 (protocol 3.3). Two primary cells: SC minus GBp at 100 % and at 25 %.
+* **Intervals.** Paired 50 km block bootstrap over the 106 primary blocks (109 for the secondary population): one
+  vector of block draws per replicate applied to both arms and all runs, each replicate averaging the runs.
+  B = 10,000, seed `bo.paths.SEED`. Percentile intervals: 97.5 % for the two primary cells (Bonferroni over two),
+  95 % reported next to them and for every secondary result. A replicate in which a class has no true site is dropped
+  and counted; more than 5 % dropped means no interval (DLA9). Monte Carlo error of each primary bound: the bootstrap
+  is repeated 10 times with seeds `SEED + 1000 + i`, i = 1 to 10, and MCSE is the standard deviation of the bound over
+  the 10 repeats.
+* **Decision rule per primary cell [P]** (L, U the 97.5 % bounds at seed `SEED`, delta the point estimate):
+  "transformer better" if L > 0 and L > 2 MCSE(L); "GB better" if U < 0 and -U > 2 MCSE(U); otherwise
+  "inconclusive". Reported next to it, the protocol 6.3 DL2 reading: non-inferior if L > -0.05, evidence against the
+  transformer if U < -0.05, and "meaningful" if |delta| >= 0.05 (DLA6). Overall: "transformer better" only if both
+  cells say so, "GB better" only if both do; otherwise the two cells are reported separately and there is no pooled
+  verdict. The result is written whichever way it falls.
+* **Stop rules [P].** No summary table is written and the run is reported for a leakage audit if: any arm reaches a run
+  mean macro F1 >= 0.95 on either population; any arm has recall 1.0 (mean over runs) in the 1 to 5 MW(p) class of a
+  technology with at least 10 sites; |delta| >= 0.25 in a primary cell; any fold-0 row, test-role row or site in two
+  folds appears in a part or a table; or a GBp tuning record names the outer fold.
+* **Other outputs.** Per-class F1, recall by registry size class (evaluation stratifier, points only below 10 sites),
+  the chosen GBp grid entry per split and run, runtimes. Aggregates only in `results/`; per-site parts in
+  `data/processed/dl/d8r_parts/`. Every number: detected, development evidence, folds 1 to 4.
+* **Frozen configuration for a single later fold-0 run (only on the author's explicit go; not run in D8r).**
+  Training sites: all 328 development sites (folds 1 to 4). Runs r = 10 to 14, seeds `SEED + r`. Fractions 100 % and
+  25 % (`subsample` over all development rows with draw r and split key 5). SC: D5 configuration; for each run, four
+  early-stopping fits (train on three development folds, stop on the fourth, each fold once), then a refit on all four
+  folds for the median of the four best epochs, rounded half up; normalisation from the training sites. GBp: the grid,
+  settings and features above, tuned by leave-one-development-fold-out over folds 1 to 4 with the same criterion and
+  tie rule, refit on folds 1 to 4. Evaluation on the fold-0 primary population of protocol 2.3 (secondary all fold-0
+  sites), paired block bootstrap over fold-0 blocks, B = 10,000, seed `SEED`, the same two cells, 97.5 % intervals,
+  MCSE repeats and decision rule as above, stop rules of protocol 5.4.7, one run logged in `results/dl/fold0_runs.csv`
+  (protocol 5.3).
+
+End of the D8r pre-registration. Text below this line was added after the D8r run.
+
+## 17. PV track: visible ground-mounted PV and the month it first appears (development folds)
+
+Status: written on 2026-12-11, before any PV-track model was trained or scored and before any PV2 shard value was
+opened (the PV2 fetch was still running; only file existence was checked). Revised on 2026-12-11 after the pre-freeze
+review `docs/reviews/pv-prereg.md`, still before any PV-track model was trained or scored (revision note at the end of
+this section). Development evidence on folds 1 to 4; fold 0 is never loaded. Code `src/bo/dl/pv.py`, tests
+`tests/test_pv.py`. `python -m bo.dl.pv freeze` writes the Task A and Task B target tables once
+(`data/processed/dl/pv_targets.parquet`, `pv_taskb_targets.parquet`) and records the SHA-256 of this section (from its
+heading to the end marker) and the content hashes of the fold table, both target tables, `src/bo/dl/pv.py`,
+`src/bo/data/pv_labels.py` and the upstream inputs (`registry_sites.parquet`, the OSM solar polygons, the PV1 fetch
+list, the pool site list, the fold-0 candidate list and `blocks_v1`). `python -m bo.dl.pv manifest` is written once,
+after the PV2 fetch, only if the floor of 17.1 is met; its hash is recorded against the freeze record. Every fitting,
+scoring, probe, summary, decoding and lead stage refuses to start if Section 17, any frozen file or the manifest
+changed, or if the manifest is missing or below the floor (`check_freeze`). All later stages read the frozen target
+tables, never the live label inputs. Changes after the freeze go into Section 13 as dated deviations.
+
+* **Why a new target.** With registry-stratum targets, sites where nothing is built count as positives. Seen before
+  this section (prior knowledge, not PV results): D5 share correct by queue stratum and registry status
+  (`results/dl/pv_prior_d5_by_status.csv`, computed from the private D5 predictions): transformer 0.654 on random
+  negatives (n 52), 0.429 on "In Planung" PV sites (n 14), 0.779 on operational PV sites (n 86); D5 transformer PV
+  recall 0.725 and precision 0.829 at argmax, pooled macro F1 0.678, D5 same-cache GB 0.592 (`results/dl/d5_cv_metrics.csv`);
+  D8 scratch minus GB +0.061 macro F1 at 100 % labels (`results/dl/d8_contrasts.csv`); the GB on mask-pattern cues
+  reached 0.437 macro F1 (`results/dl/shortcut_probe.csv`). ai_v3 marks PV as present on 35 development items
+  (`results/dl/d9_feasibility.csv`). Seen while writing this section (composition only, no model output):
+  `results/dl/pv_population_counts.csv`, `results/dl/pv_fold_counts.csv`, `results/dl/pv2_fetch_summary.csv` and,
+  for the revision, `results/dl/pv_population_strata.csv`. The PV track fixes the target to what is visible in
+  imagery. The writer of this section has not read any fold-0 result of any track.
+
+### 17.1 Task A (site level): built ground-mounted PV versus no PV at series end
+
+* **Target.** 1 if ground-mounted PV is built and visible at the end of the series (2026-10), 0 if no ground-mounted
+  PV is there. Registry dates never enter labelling, inputs, thresholds, folds or model selection (circularity guard;
+  `REGISTRY_DATE_ALLOW` is read only by the lead step of 17.4). Registry identity, status and capacity are used only
+  as consistency filters and evaluation strata, never as inputs (allow-lists `MODEL_INPUT_ARRAYS`,
+  `SITE_FRAME_COLUMNS`, `CUE_COLUMNS` for the probes only; deny-list `bo.dl.guards.assert_no_registry_columns`).
+  PV on roofs or car-park canopies is not ground-mounted: such sites stay negatives and are reported in their own
+  look-alike categories (warehouse roof, car park), never moved (review m3).
+* **Labels by source** (`queue_visibility_labels`, `pool_visibility_labels`, `pv1_labels`):
+  1. *Queue sites, development folds.* The registered development labeller ai_v3, pass 1 (Sentinel only), one row per
+     item. "Built" means PV is an active technology of the label (class PV or battery+PV, or co-located PV) and the PV
+     state in 2026-10 is at least UC for certain (`state_bounds` lower bound >= 2; structures visible). Positive: label
+     built and the registry has PV at the site (technology ground PV, or a battery site co-located with PV). Negative:
+     no PV in the label and no PV in the registry at the site (random and hard negatives, battery-only sites, pilot
+     sites). Excluded from Task A training and evaluation: every registry "In Planung" site (also when PV is visible),
+     "unsure" labels, items without a label, PV present but not built for certain at series end, and conflicts (label
+     PV with no registry PV; registry PV with no PV in the label). The label's own answer is kept for every queue item
+     (`label_state`). The flags `registry_date_exposed` and `coord_coarse` do not exclude from Task A.
+  2. *Pool sites (D7b).* Positive: operational registry ground PV site with coordinate uncertainty <= 50 m inside or
+     within 200 m of an OSM solar polygon (the PV1 class A rule). Negative: random and look-alike locations at least
+     1 km from every OSM solar polygon (centroid and every 5th vertex) and every registry site (the PV1 negative rule).
+     Other pool sites (battery, planned PV, unmatched PV, negatives near PV) are unlabelled and enter pretraining only.
+  3. *PV1 fetch list* (`data/processed/dl/pv_fetch_list.parquet`, shards `data/processed/dl/pv_ee/`): class A positive,
+     N_lookalike and N_random negative. The v2 supplement list (`pv_fetch_list_large.parquet`) enters only through a
+     deviation entry before any PV result.
+* **Negative groups (evaluation strata, `neg_group`).** Random land (queue random negatives, pool random land, PV1
+  N_random); look-alike (queue hard negatives, pool OSM look-alikes, PV1 N_lookalike); battery site (queue battery
+  sites without PV); pilot (queue pilot sites without PV). The **confuser negatives** are all negatives except random
+  land. Composition (observed, `results/dl/pv_population_strata.csv`): look-alike 209 (queue 44, pool 65, PV1 100),
+  battery 58, pilot 10, random land 226 (queue 52, pool 74, PV1 100).
+* **Composition (observed, written by code before any fit)** `results/dl/pv_population_counts.csv`: queue 35 positive,
+  164 negative, 88 conflicts with registry PV but no PV in the label, 35 registry-planned, 6 without label; pool 24
+  positive, 139 negative; PV1 400 positive, 200 negative. Task A: 962 listed sites, 459 positive. In the development
+  folds no queue item has PV built in the label while the registry is planned or has no PV
+  (`results/dl/pv_population_strata.csv`).
+* **Manifest floor [P] (review M6).** The manifest is written only if, with a valid layout: every PV1 label class
+  (A, N_lookalike, N_random) has at least 75 % of its listed sites; at least 300 PV1 class A sites in total and at least
+  60 in every development fold; at least 150 look-alike negatives over all sources. Otherwise no manifest is written
+  and no fit can start (`manifest_floor`, `check_freeze`). Completeness by source, label rule, negative group, capacity
+  class and fold is stored in the manifest and in `results/dl/pv_manifest_completeness.csv`. Training and evaluation
+  use only manifest sites.
+* **Populations besides the primary one (evaluation only, no refit).**
+  * *Registry plus OSM* (review M1): positives are all operational registry ground PV sites with coordinate
+    uncertainty <= 50 m within 200 m of an OSM solar polygon, whatever ai_v3 says (queue 59 sites: 18 label positives,
+    40 conflicts, 1 without label; pool 24; PV1 400; `results/dl/pv_population_strata.csv`); negatives are the
+    confuser negatives. This population does not require agreement between ai_v3 and the registry.
+  * *Registry decides*: conflicts take the registry's answer (the 88 registry-PV conflicts become positives).
+  * *Pure visibility*: conflicts take the label's answer; registry-planned sites stay excluded in both.
+* **Descriptive (no truth).** For each excluded group (registry-planned, conflicts, not built at series end) the share of
+  sites scored above each run's primary threshold.
+* **Chip centring (review m5).** The share of PV1 class A chips whose centre lies inside their OSM polygon is written
+  at the freeze (`results/dl/pv_freeze_checks.csv`), with the cross-fold pair counts within 2, 5 and 10 km (review m1)
+  and the scan prevalence of 17.3.
+
+### 17.2 Splits, runs and arms
+
+* **Folds.** The existing 50 km blocks; folds 1 to 4 for development (4-fold spatial CV: validation fold k, training
+  the other three); fold 0 is never loaded. Queue sites keep their `blocks_v1` fold. Pool and PV1 sites take the fold
+  of their 50 km block if it holds a queue site. Blocks without a fold are joined into components by site pairs closer
+  than 2 km and the components are assigned in a random order (seed `bo.paths.SEED`) to the fold with the fewest sites
+  so far, ties to the lower fold (`assign_folds`). A non-queue site within 2 km of a site in another fold is dropped.
+  Written on 2026-12-11 before any result: `data/processed/dl/pv_folds.parquet` (private), counts
+  `results/dl/pv_fold_counts.csv` (1,228 listed sites, 106 assigned by seed, none dropped). Pool and PV1 lists pass
+  the fold-0 exclusion guard (`bo.dl.d6b.pool_guard`).
+* **Temporal hold-out (review M7).** Plan 4.2 asks for fits on months up to 2025-10 only. The PV track does not meet
+  it: the Task A target is the state at 2026-10 and the PV1 and pool targets come from OSM as mapped in 2026-11, so no
+  target exists at 2025-10 for most sites. It runs under the weaker guard DLA2 (spatial only), as D5 to D9; every PV
+  table carries "spatial guard only (DLA2)" in its quantity type. Task A results are not claimed to transfer to sites
+  built inside H. Task B reports step 1 errors split by event before H, inside H (2025-11 to 2026-10) and straddling H
+  (plan 4.3 item 4), and the lead split by detected month before and inside H. The primary lead cohort (17.4) ends
+  at 2024-11, before H, but the model that dates it was trained on months that include H at other sites.
+* **Runs.** Seed offsets r = 20 to 24 (training seed `SEED + r`) for SC, GBt, GB-mask and GB-cues; r = 20 to 22 for
+  PT. These offsets were never used before (a test asserts it). All training sites of each split are used (no label
+  fractions). Arm metric = mean over runs of the run metric on the pooled out-of-fold predictions.
+* **Arm SC (transformer, primary).** `SiteTransformer`, D5 configuration with two classes, random initialisation, D5
+  training configuration; early stopping on one training fold (fixed rotation), refit on the three training folds for
+  the best epoch. Normalisation from the fit's own training rows. Nothing about it is chosen in the PV track.
+* **Arm GBt (comparator).** `HistGradientBoostingClassifier` on the D5 same-cache yearly summaries
+  (`bo.dl.train.gb_features`; physics features do not exist for pool and PV1 sites), the 8-entry `default_grid`
+  of `bo.models.detector` with the D8r fixed settings (`bo.dl.d8r.make_gbp`, class weights balanced), tuned inside each
+  outer split by leave-one-training-fold-out; criterion mean recall at FPR 0.05 on the held-out training fold; the
+  earliest grid entry within 0.01 of the best. The outer fold never enters tuning (a guard raises).
+* **Arm PT (secondary).** The same transformer fine-tuned with the default (D5) schedule from an encoder pretrained per
+  split by masked reconstruction (`bo.dl.d6b.POOL_PRETRAIN`, 20 epochs, inputs clipped to +-6 sd) on every PV-track
+  site with data outside validation fold k (queue, pool and PV1 imagery; no label used); normalisation from that
+  corpus. The D6b encoders are not reused because their corpora contain blocks that this fold table assigns to
+  validation folds. Disclosure: the default schedule was adopted in D6b after outer-fold scores were seen (review
+  `docs/reviews/dl-d8.md` M3); it is fixed here.
+* **64 px variant.** Not run: pool and PV1 shards hold 32 px chips only (`src/bo/dl/pv_ee.py`). It enters only if
+  64 px chips exist for every Task A site, through a deviation entry before its first fit.
+* **Shortcut probes (review M3).** GB-mask: the GBt procedure on validity-mask features only
+  (`bo.dl.shortcut.mask_features`). GB-cues: the GBt procedure on mask features plus acquisition metadata (Sentinel-1
+  relative orbit and pass direction) plus chip location (EPSG:3035 centre) (`source_cues`); quality-control flags are
+  not available for the Earth Engine shards.
+* **Source probe (review M3).** Can these cues tell a PV1 Earth Engine site from a queue or pool site? Gradient boosting
+  with the first entry of the D8r grid (no tuning), leave-one-development-fold-out, target "row comes from the PV1
+  fetch", on Task A negatives only (no PV anywhere, so ground content cannot carry the source); ROC AUC with a 50 km
+  block bootstrap (B = 2,000, seed `SEED`). The same probe on all Task A rows is descriptive
+  (`run_source_probe`, `results/dl/pv_source_probe.csv`). It runs before the summary.
+
+### 17.3 Task A metrics and decision rules
+
+* **Primary metric.** PV recall at a false-positive rate of 0.05 on the **confuser negatives** (review M2), on the
+  pooled out-of-fold predictions of each run (threshold = the (k+1)-th highest confuser-negative score,
+  k = floor(0.05 x negatives); recall = share of positives strictly above; `recall_at_fpr`). Random land never sets
+  the threshold. Reason, fixed without new results: random land is easy and would lower the threshold; at a national
+  scan the hard part of the ranking is where confusers score high. The primary population has 459 positives and 277
+  confuser negatives as listed (about 13 confusers above the threshold), before the manifest.
+* **Secondary.** On the primary population: average precision, ROC AUC, macro F1 and PV recall, precision, F1 and
+  false-positive rate at the fixed threshold 0.5, Brier score, ECE (10 bins). The same metrics on the pooled
+  negatives (the version of the first draft) and on look-alike negatives only. At each run's primary threshold:
+  recall by registry capacity class and by positive source (queue, pool, PV1; review M1), false-positive rate by
+  negative group and by category, the false-positive rate on random land, its projection to false positives per
+  1,000 km2 (FPR x 1,000 / 0.1024 km2, one 32 px chip at 10 m per scan cell; modelled), and precision reweighted to the
+  scan prevalence pi (pi = OSM ground-PV polygon area over German land area, written at the freeze; modelled; a lower
+  bound of the share of scan cells that touch PV): precision = pi R / (pi R + (1 - pi) FPR_random). Intervals: 50 km
+  block bootstrap (B = 2,000, seed `SEED`) where n >= 10 and blocks >= 5 (review m2), points otherwise (DLA9).
+* **PV-track bar (adapted from H1; review M5).** "Works" if the point estimate is >= 0.80 and the lower bound
+  >= 0.60; "does not reach the PV-track bar" if the upper bound is below 0.80; otherwise inconclusive. Differences from
+  H1 (plan 7.1, A82): H1 is read on fold 0, on recall and precision together, in the largest size class only, with
+  Bonferroni-adjusted bounds; this bar is read on development folds, on recall at FPR 0.05 against confuser negatives,
+  pooled over sizes, and it does not use precision because sample precision depends on the sample's positive share.
+* **Multiplicity [P] (review M5).** Four confirmatory readings form one family: (1) SC "works" on the primary metric;
+  (2) the primary contrast SC minus GBt; (3) the lead L_R and (4) the lead L_C of 17.4. Each gets a bootstrap p-value
+  on the two-sided scale: (1) of "recall <= 0.60"; (2) two-sided of "difference = 0", with 2 MCSE added from the 10
+  repeats; (3) and (4) of "median lead <= 0". Holm's step-down procedure at family-wise 0.05 adjusts them
+  (`holm`, `python -m bo.dl.pv readings`, `results/dl/pv_primary_readings.csv`). A positive claim ("works",
+  "transformer better" or "GB better", "supported") needs its Holm-adjusted p <= 0.05 and the point bar of its rule;
+  "evidence against" and "does not reach the bar" use Bonferroni bounds at 98.75 % (1 - 0.05/4). Every other
+  reading (GBt, PT, GB-cues, capacity classes, sources, populations, sensitivities, Task B step 1) is exploratory and
+  uses unadjusted 95 % bounds.
+* **Primary contrast [P].** SC minus GBt in the primary metric, paired 50 km block bootstrap (one vector of block draws
+  per replicate for both arms and all runs, each replicate averaging the runs), B = 10,000, seed `SEED`; Monte Carlo
+  error of the bounds and of the p-value: 10 repeats with seeds `SEED + 1000 + i`. A difference of 0.05 is called
+  meaningful (DLA6). A replicate without a positive or a negative is dropped and counted; more than 5 % dropped means
+  no interval.
+* **Secondary contrasts (95 %, B = 2,000, exploratory).** PT minus SC and PT minus GBt in recall at FPR 0.05, average
+  precision and macro F1; SC minus GB-mask and SC minus GB-cues.
+* **Source and selection rules [P] (review M1, M3).**
+  * Within-source readings (exploratory, 95 %): the bar is read within PV1 alone and within queue plus pool, each with
+    its own confuser negatives. If one "works" and the other "does not reach the bar", the pooled reading is flagged
+    "source dependent".
+  * Source probe on negatives: AUC >= 0.70 flags the pooled reading and makes the within-source readings the ones to
+    report; AUC >= 0.90 is a stop rule (below).
+  * Label selection: if SC recall at the primary threshold on the 88 registry-PV conflicts is more than 0.20 below its
+    recall on queue positives, Task A is marked "label-selection dependent". The registry-plus-OSM population bounds
+    the same effect without ai_v3.
+* **Stop rules [P].** No table is written and the run is reported for a leakage audit if: any arm reaches a run-mean
+  average precision >= 0.99 on the queue rows, on the primary population or within queue plus pool (review m4); any
+  detector arm has recall 1.0 in the 1 to 5 MW class with at least 10 positives; |SC minus GBt| >= 0.25 in the primary
+  metric; GB-mask or GB-cues comes within 0.05 of SC in the primary metric (DLA10 margin; "possibly a fetch artefact");
+  the source probe on negatives reaches AUC >= 0.90; a part holds a fold-0 row, a test-role row, a row outside its
+  validation fold or a site scored twice in one run; a GB tuning record names the outer fold.
+
+### 17.4 Task B (temporal, the headline): month of first visible PV and its lead over the registry
+
+* **Per-month probability.** For every development site with data, from the out-of-fold transformer of its split:
+  P(PV) of the prefix that ends at month t (later months masked as missing, nothing filled; `prefix_pv_proba`), for
+  every month t from T0 = 2017-12 to 2026-10 that has a valid pixel. Seed ensemble: mean over the runs.
+* **Decoding.** Two states (no PV, PV), monotone (never back to no PV), most probable path over the months with a
+  probability (`decode_first_pv`, dynamic programming of `bo.dl.d9.monotone_decode`); emissions log P and log(1 - P),
+  shifted so the states tie at tau = 0.5 (primary). D = first month on the PV state; "left_censored" if the first
+  decoded month is already PV; "not_detected" if never. Primary arm SC; PT and tau 0.3 and 0.7 are sensitivities.
+* **Step 1, image labels (no registry field).** Population: development queue items with an ai_v3 pass-1 label, PV
+  present, not co-located (label), not flagged `registry_date_exposed` or `coord_coarse`, event bracket [a, b] with
+  a > 2017-12 and b <= 2026-10 (frozen in `pv_taskb_targets.parquet`). Reference event: "struct" (first visible
+  structures, primary) and "complete" (secondary). Composition: 29 struct and 29 complete targets in 25 blocks
+  (`results/dl/pv_population_counts.csv`). Error e = 0 inside [a, b], else the signed distance to the nearer end; not
+  detected = miss (+infinity in medians, 12 in the capped mean); left-censored uses its month. Metrics: MdAE, share
+  within 2 months, capped mean absolute error (cap 12), signed median among detections, number of misses; 95 % block
+  bootstrap (B = 2,000); pooled and split by event before, inside and straddling H (review M7). Reading for the pooled
+  cell (SC, tau 0.5, struct), H2 bars of plan 7.2 (exploratory): supported if MdAE <= 2 and share within 2 >= 0.6
+  with lower bound >= 0.5; evidence against if the upper bound of the share is below 0.5 or the lower bound of MdAE
+  above 3; otherwise inconclusive. These labels are model labels: development evidence, not evaluation truth.
+* **Timing validation and its limit (review M8).** Step 1 is the only timing check: 29 queue items against ai_v3
+  model labels. PV1 and pool sites have no timing label of any kind (`docs/research/pv_labels.md`: class A must not be
+  used for timing), and the registry dates cannot serve because they are the quantity under study. No timing accuracy
+  is claimed for PV1 or pool sites; lead rows by source mark them "timing not validated". Gate [P]: the lead is read
+  (17.4 step 2) only if the step 1 reading is not "evidence against" and the signed median error among detections
+  lies within +-2 months (`timing_gate`); otherwise the lead rows are written with "not read (timing gate failed)".
+  Optional author task: pass-1 timing labels for a seeded sample of 30 PV1 class A sites (`python -m bo.dl.pv
+  timing-sample`, round robin over folds 1 to 4). If they exist before the lead step, they are scored with the step 1
+  metrics as an exploratory check through a deviation entry that adds the code; the rule above does not change.
+* **Freeze before dates.** `python -m bo.dl.pv decode` writes the detections of all arms and tau values to
+  `data/processed/dl/pv_taskb_detections.parquet` and their SHA-256 to `pv_parts/taskb_freeze.json`. Only then may
+  `python -m bo.dl.pv lead` read registry dates, through `read_registry_dates`, which accepts only
+  `reg_registration_date_first` and `reg_commissioning_date_first` (plus the status) and refuses to run without a
+  matching detection hash.
+* **Step 2, lead over the registry [P] (review B1; KICKOFF 6.4, plan 7.3).** Two leads per site: L_R = registration
+  date minus D and L_C = commissioning date minus D, on the month scale of plan 2.5 (the lead lies in
+  (x - D - 1, x - D] for a registry day x as a fractional month).
+  * *Population.* Development sites with PV visible at series end, whatever the registry says (`lead_population`):
+    Task A positives, plus queue items whose label shows built PV and that are registry-planned or have no registry
+    PV (none in the current development labels, `results/dl/pv_population_strata.csv`). Registry references, frozen
+    at the freeze: PV1 polygons, every operational registry PV site matched within 200 m; pool sites, their registry
+    site; queue items, their own registry ground PV site plus every registry ground PV site of any status within
+    300 m (plan 7.3 match rule). Dates are the earliest over the references (A78); commissioning only from references
+    not "In Planung".
+  * *Right censoring at the snapshot.* T_x = 2026-11 (registry export of 2026-11-16). A site with a detected D and no
+    registration (or no commissioning) by the snapshot enters as right-censored at v = T_x - D, not dropped.
+  * *Right truncation.* Sites drawn from the registry are in the sample only because their date is at most T_x: L_R
+    is truncated at v for queue ground PV sites, pool and PV1 sites; L_C at v for pool and PV1 sites (drawn as
+    operational). Queue sites were drawn on registration, so their L_C is not truncated (a univariate approximation of
+    the bivariate treatment of `bo.timeline.h3`).
+  * *Left truncation at the series start.* D exists only after T0. The lead is measured from D and the analysis
+    conditions on D, so the cohort is defined by D, not by the registry date: **primary cohort** D <= T_x - 24 months
+    (2024-11, A79), secondary all detections. Sites with PV already visible at T0 (left-censored D) are not dropped
+    silently: they are counted and enter the sensitivity "with_left_censored" as right-censored leads (lead at least
+    x - D_first - 1, or T_x - D_first without a date). Not detected sites are counted and enter the sensitivity
+    "with_misses" as left-censored leads (lead at most x - 2026-10 - 1).
+  * *Pre-registry sites* (commissioned before 2019-01-31, A18) are excluded from L_R and kept for L_C.
+  * *Estimator.* The truncation-aware self-consistency NPMLE of `bo.timeline.npmle` (`lead_intervals`, `fit_lead`).
+    Outcomes per lead: median, P(L < 0), P(L <= 0) and P(L > 0) on the month scale (as `bo.timeline.h3`), quartiles;
+    tails the data do not identify are reported as bounds. 50 km block bootstrap, B = 2,000, seed `SEED`, refitting
+    the NPMLE per replicate; 95 % and 98.75 % bounds; failed fits counted, more than 5 % means no interval.
+  * *Reading [P], the H3 bars of plan 7.3 and A82 word for word* (cells L_R and L_C of SC, tau 0.5, primary cohort):
+    supported if the median is >= 1 month with an adjusted lower bound above 0 (Holm-adjusted p of "median <= 0" at
+    most 0.05, 17.3); evidence against if the adjusted upper bound of the median is <= 0 or the adjusted lower bound
+    of P(L <= 0) is >= 0.5 (98.75 % bounds); otherwise inconclusive; read only if the timing gate holds. A negative
+    L_C is reported as detection lag. Because first structures precede commissioning by construction, a positive L_C
+    is expected and carries less information than L_R.
+  * *Strata (exploratory, points with n):* by source (PV1 and pool marked "timing not validated"), capacity class,
+    detection year, detection before or inside H. Quantity labels: D detected, registry dates observed.
+* **Known limitation.** The transformer is trained on whole series and applied to prefixes; prefixes before
+  construction resemble negatives, but no prefix was seen in training. PV1 positives are parks mapped in OSM by
+  2026-11, which favours older and larger parks; the lead population inherits this. Most of the lead population is
+  PV1, whose timing is not validated (above).
+
+### 17.5 Fold-0 one-shot scoring rule (frozen configuration; only on a separate explicit go of the author)
+
+* Training sites: all Task A sites of folds 1 to 4 with data in the manifest. SC: runs r = 20 to 24; for each run, four
+  early-stopping fits (train on three development folds, stop on the fourth, each fold once), then a refit on all four
+  folds for the median of the four best epochs, rounded half up. GBt: tuned by leave-one-development-fold-out over
+  folds 1 to 4 with the criterion and tie rule of 17.2, refit on folds 1 to 4. PT: encoder pretrained on all
+  PV-track imagery of folds 1 to 4, runs r = 20 to 22, epochs as SC. Thresholds: none are carried over; the primary
+  metric is computed on fold 0.
+* Fold-0 Task A populations, both fixed now:
+  * *Primary:* fold-0 queue sites labelled by the author (pass 1, Sentinel only) under the rules of 17.1 with author
+    labels in place of ai_v3.
+  * *Secondary (review B2), part of the same one-shot run:* a fold-0 PV1 sample drawn by `draw_fold0_sample`
+    (`python -m bo.dl.pv fold0-sample --author-go`, seed `SEED`) from
+    `data/processed/dl/pv_held_out_fold0_candidates.parquet`. Only rows whose 50 km block, recomputed from the
+    coordinates, is a fold-0 block of `blocks_v1` and whose `in_fold0_block` flag is true; at least 5 km from every
+    listed PV-track development site. Fixed numbers: class A 40 per capacity class (1 to 5, 5 to 20, 20 to 100,
+    >= 100 MW; all available where fewer), N_lookalike 50, N_random 25. Its primary metric uses the drawn N_lookalike
+    as confuser negatives, as in 17.3. It is fetched only under the same go and counted against the Earth Engine
+    quota (at most 174 sites; the PV2 fetch used 7.07 EECU-h for 44 sites, `results/dl/pv2_fetch_summary.csv`).
+  * Task B on fold 0 against the author's pass-1 PV events, then the lead step of 17.4.
+* Same metrics, readings, Holm family and stop rules (fold-0 blocks in the bootstrap; protocol 5.4.7 stop rules added);
+  one run, logged in `results/dl/fold0_runs.csv` (protocol 5.3).
+
+### 17.6 Revision after pre-freeze review (2026-12-11)
+
+Made before any PV-track model was trained or scored, in answer to `docs/reviews/pv-prereg.md`:
+
+| Finding | Change |
+|---|---|
+| B1 | 17.4 step 2: both leads (registration and commissioning); NPMLE with right censoring at the snapshot, right truncation for registry-drawn sites and a cohort defined by D (left truncation at T0); visible but unregistered sites censored, not dropped; H3 bars of A82 word for word; `REGISTRY_DATE_ALLOW` holds both dates |
+| B2 | 17.5: fold-0 PV1 sample fixed now as a secondary fold-0 population; fold-0 blocks recomputed from `blocks_v1`; 5 km from development sites; numbers per class and capacity class; `draw_fold0_sample` with a test |
+| M1 | 17.1 and 17.3: registry-plus-OSM population without ai_v3; registry-decides sensitivity; recall by positive source; label-selection flag (gap 0.20) |
+| M2 | 17.3: primary threshold and metric on confuser negatives; pooled version secondary; random-land FPR, FP per 1,000 km2 and prevalence-reweighted precision (modelled) |
+| M3 | 17.2 and 17.3: GB-cues probe (mask, acquisition, location); source probe on negatives with flag 0.70 and stop 0.90; within-source readings; cue probe within 0.05 of SC is a stop rule |
+| M4 | Status paragraph: target tables written once at the freeze; content hashes of Section 17, fold table, target tables, `pv.py`, `pv_labels.py`, upstream inputs and the manifest; every stage refuses on change |
+| M5 | 17.3: "PV-track bar (adapted from H1)" with its differences; Holm over four confirmatory readings; everything else exploratory |
+| M6 | 17.1: manifest floor (75 % of each PV1 class, 300 PV1 positives and 60 per fold, 150 look-alikes) |
+| M7 | 17.2: temporal hold-out not met, DLA2 cited, every table marked; step 1 and lead split by H |
+| M8 | 17.4: timing gate; no timing claim beyond the 29 items; optional author sample of 30 PV1 sites |
+| m1, m5 | Freeze checks file: cross-fold pairs within 2, 5, 10 km; PV1 chip-centre-inside-polygon share |
+| m2 | Group intervals by 50 km block bootstrap |
+| m3 | Roof and car-park PV stay negatives, reported by category |
+| m4 | AP >= 0.99 stop also on the primary population and within queue plus pool |
+| m6 | Tests for the freeze hashes, manifest floor, fold-0 draw and censored and truncated leads (`tests/test_pv.py`) |
+
+End of the PV pre-registration. Text below this line was added after the PV runs started.
+
+* **Outcome (added 2026-12-11 after the D8r run; detected, development evidence, folds 1 to 4).** Freeze record
+  `data/processed/dl/d8r_parts/plan_freeze.json` (Section 16 SHA-256 checked by every D8r command; no part older than
+  the section). Primary population, 5 runs, paired 50 km block bootstrap B = 10,000: SC minus GBp +0.027 macro F1 at
+  100 % (97.5 % interval -0.041 to 0.094, MCSE of the bounds 0.001) and -0.017 at 25 % (-0.069 to 0.033, MCSE 0.001).
+  Decision: inconclusive in both cells, no pooled verdict; at 100 % the transformer is non-inferior by the protocol 6.3
+  reading (L > -0.05). No stop rule fired. Tables `results/dl/d8r_contrasts.csv`, `d8r_summary.csv`,
+  `d8r_size_recall.csv`, `d8r_meta.json`. No deviation from the text above.
+
+* **DV-PV1 (added 2026-12-12).** The Task A stop rule fired; see the Section 13 entry of 2026-12-12. Task A is exploratory
+  from here; Task B and the lead step run as written above.
+* **DV-PV1b (added 2026-12-12).** Amends DV-PV1 after review: part (d) withdrawn (17.5 unchanged), post-hoc Task B
+  false-detection check and caveat added; see Section 13.

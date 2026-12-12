@@ -1,0 +1,6 @@
+figure,function,inputs
+figures/pv/pv_fig1_taskA_recall_by_capacity.svg,bo.figures.pv.fig1,results/dl/pv_dev_taskA_by_group.csv
+figures/pv/pv_fig2_taskA_summary_by_population.svg,bo.figures.pv.fig2,results/dl/pv_dev_taskA_summary.csv
+figures/pv/pv_fig3_taskB_timing_error.svg,bo.figures.pv.fig3,results/dl/pv_taskB_image.csv;results/dl/pv_dev_taskB_timing_tails.csv
+figures/pv/pv_fig4_lead_over_registry.svg,bo.figures.pv.fig4,results/dl/pv_taskB_lead.csv;results/dl/pv_lead_diagnostics.csv;results/dl/pv_primary_readings.csv
+figures/pv/pv_fig5_false_detections.svg,bo.figures.pv.fig5,results/dl/pv_dev_taskB_false_detections.csv

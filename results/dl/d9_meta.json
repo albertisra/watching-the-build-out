@@ -1,0 +1,31 @@
+{
+ "task": "D9 monthly construction-state head: feasibility gate (docs/analysis_plan.md Section 15)",
+ "quantity_type": "detected (model-labeller reading of Sentinel panels, ai_v3 pass 1); development folds 1 to 4, fold 0 never used; label counts only, no D9 model output",
+ "labeller_used": "ai_v3",
+ "label_pass": "pre_dop (pass 1, Sentinel only)",
+ "labellers_counted_not_used": [
+  "ai_v2",
+  "ai_v1"
+ ],
+ "human_labelled_dev_items": 0,
+ "disagreements": "one labeller per target, none to resolve; labellers are never merged",
+ "exclusions": "registry_date_exposed (row flag or results/labels/registry_date_exposed_queue_ids.csv), coord_coarse; voided rows never enter (pass 1 cannot be voided, pass 2 unused)",
+ "series": [
+  "2017-01",
+  "2026-10"
+ ],
+ "gate": {
+  "n_starts_pooled": 34,
+  "n_completions_pooled": 33,
+  "min_starts": 40,
+  "min_completions": 40,
+  "met": false,
+  "shortfall_starts": 6,
+  "shortfall_completions": 7
+ },
+ "decision": "not estimable: below the protocol 3.6 minimum (DLA11); no D9 model trained, nothing filled in",
+ "hmm_comparator": "reproducible out of fold on folds 1 to 4 from data/processed/features/features_ee_r1.parquet through the bo.models.devsens.timeline_arm path, without new imagery and without fold 0; not run because the gate is not met",
+ "seed": 20261112,
+ "torch": "2.15.0",
+ "platform": "macOS-27.2-arm64-arm-64bit"
+}

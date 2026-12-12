@@ -28,6 +28,7 @@ dependencies = [
     "streamlit>=1.67.0",
     "earthengine-api>=1.7.53",
     "osmium>=4.3.2",
+    "torch>=2.15.0",
 ]
 
 [dependency-groups]

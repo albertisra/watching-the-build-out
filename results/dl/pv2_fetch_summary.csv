@@ -1,0 +1,15 @@
+dimension,value,n_listed,n_fetched,n_left_for_january,eecu_h_task_logged,mb_written,free_disk_gb
+label_class,A,400,307,93,,,
+label_class,N_lookalike,100,78,22,,,
+label_class,N_random,100,78,22,,,
+cap_class,1-5 MW,151,116,35,,,
+cap_class,20-100 MW,97,75,22,,,
+cap_class,5-20 MW,151,116,35,,,
+cap_class,>=100 MW,1,0,1,,,
+cap_class,none,200,156,44,,,
+fold,1,117,95,22,,,
+fold,2,125,97,28,,,
+fold,3,131,101,30,,,
+fold,4,148,113,35,,,
+fold,na,79,57,22,,,
+total,all,600,463,137,64.93,565.3,3.09

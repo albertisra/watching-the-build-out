@@ -1,0 +1,6 @@
+check,value,quantity_type,n
+cross_fold_pairs_within_2km,0.0,observed (site list geometry),
+cross_fold_pairs_within_5km,8.0,observed (site list geometry),
+cross_fold_pairs_within_10km,73.0,observed (site list geometry),
+pv1_class_A_chip_centre_inside_polygon_share,0.9775,observed (OSM geometry),400.0
+scan_prevalence_osm_ground_pv_area_share,0.001105608974525882,modelled (OSM ground-PV polygon area over German land area; lower bound of the share of scan cells touching PV),

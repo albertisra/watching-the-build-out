@@ -1,0 +1,228 @@
+{
+ "task": "D6b pool pretraining and fine-tuning schedules, 4-fold spatial CV over folds 1 to 4, fold 0 unused",
+ "status": "exploratory development evidence for DL1 and DL3; protocol not frozen",
+ "quantity_type": "detected (model output from imagery); development folds 1 to 4, fold 0 unused; exploratory",
+ "seed_base": 20261112,
+ "clip_sd": 6.0,
+ "schedules": [
+  "default",
+  "low_encoder_lr",
+  "head_then_unfreeze"
+ ],
+ "head_only_epochs": 5,
+ "pool_pretrain_config": {
+  "mask_ratio": 0.4,
+  "sensor_drop": 0.15,
+  "epochs": 20,
+  "monitor_every": 5,
+  "batch_size": 16,
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "warmup_epochs": 3,
+  "grad_clip": 1.0,
+  "seed": 20261112,
+  "clip": 6.0,
+  "s1_in_loss": true
+ },
+ "train_config": {
+  "batch_size": 16,
+  "lr": 0.001,
+  "weight_decay": 0.05,
+  "max_epochs": 40,
+  "min_epochs": 5,
+  "patience": 8,
+  "month_dropout": 0.15,
+  "grad_clip": 1.0,
+  "seed": 20261112
+ },
+ "design_notes": [
+  "scratch arm = D6 scratch parts (D5 code path), reused unchanged",
+  "pretrained arms: schedule chosen per run by inner-fold class-weighted validation loss among three",
+  "scratch arm had no schedule choice (default only); the pretrained arms had three candidates",
+  "pool arm clips normalised inputs to +-6 sd in pretraining and fine-tuning; scratch and D6 arms do not",
+  "pool corpus per split drops pool sites in blocks of the validation fold (and fold 0)",
+  "pool pretraining 20 epochs (D6: 30) on a corpus about twice as large; one pretraining seed",
+  "head_then_unfreeze freezes the encoder for a fixed 5 epochs, not one third of a run whose length early stopping decides",
+  "runtime cut: at 100 % labels each run uses one fixed schedule, the one with the lowest mean inner-fold validation loss over all candidate fits of the 25 % runs of the same arm (inner folds only); at 25 % the schedule is selected per run among three",
+  "runtime cut: the d6_pretrained arm runs at 25 % only, if at all (see n_seeds); its 100 % result with the default schedule is in results/dl/d6_cv_summary.csv",
+  "Sentinel-1 loss ablation (--no-s1-loss) not run",
+  "pool_pretrained_sdefault: check arm, pool encoder at 100 % with the fixed default (D5) schedule (run --tag _sdefault --schedules default), added after the fixed low_encoder_lr runs scored below scratch; it separates the schedule from the encoder and is not a selected configuration"
+ ],
+ "schedule_candidates_by_part": {
+  "d6_pretrained_f025_r0_split1": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r0_split2": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r0_split3": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r0_split4": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r1_split1": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r1_split2": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r1_split3": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r1_split4": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r2_split1": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r2_split2": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r2_split3": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "d6_pretrained_f025_r2_split4": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f025_r0_split1": null,
+  "pool_pretrained_f025_r0_split2": null,
+  "pool_pretrained_f025_r0_split3": null,
+  "pool_pretrained_f025_r0_split4": null,
+  "pool_pretrained_f025_r1_split1": null,
+  "pool_pretrained_f025_r1_split2": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f025_r1_split3": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f025_r1_split4": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f025_r2_split1": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f025_r2_split2": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f025_r2_split3": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f025_r2_split4": [
+   "default",
+   "low_encoder_lr",
+   "head_then_unfreeze"
+  ],
+  "pool_pretrained_f100_r0_split1": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r0_split1_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r0_split2": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r0_split2_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r0_split3": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r0_split3_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r0_split4": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r0_split4_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r1_split1": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r1_split1_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r1_split2": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r1_split2_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r1_split3": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r1_split3_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r1_split4": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r1_split4_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r2_split1": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r2_split1_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r2_split2": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r2_split2_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r2_split3": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r2_split3_sdefault": [
+   "default"
+  ],
+  "pool_pretrained_f100_r2_split4": [
+   "low_encoder_lr"
+  ],
+  "pool_pretrained_f100_r2_split4_sdefault": [
+   "default"
+  ]
+ },
+ "torch": "2.15.0",
+ "platform": "macOS-27.2-arm64-arm-64bit",
+ "processor": "arm64"
+}

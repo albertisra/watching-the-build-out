@@ -1,0 +1,15 @@
+model,weights_url,licence,commercial_use_allowed,source_url,note
+Galileo (nano/tiny/base),https://huggingface.co/nasaharvest/galileo,MIT,yes,https://huggingface.co/nasaharvest/galileo,HF card "License: mit"; repo MIT
+Presto,https://github.com/nasaharvest/presto (data/default_models.pt),MIT (repo); weights terms not stated,unclear,https://github.com/nasaharvest/presto,verify weights licence
+AnySat (base),https://huggingface.co/g-astruc/AnySat,MIT (HF tag); GitHub page does not state weights licence,yes (HF tag; verify),https://huggingface.co/g-astruc/AnySat,125M params
+OlmoEarth v1 (nano/tiny/base/large),https://huggingface.co/allenai/OlmoEarth-v1-Nano,OlmoEarth Artifact License (custom),yes with restrictions (bans military/defence and extractive uses; must pass restrictions downstream and cite Ai2),https://huggingface.co/allenai/OlmoEarth-v1-Nano/blob/main/LICENSE.txt,no commercial/non-commercial clause
+Prithvi-EO-2.0 300M,https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-300M,Apache-2.0,yes,https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-300M,HLS 4 timesteps no SAR
+Clay,https://huggingface.co/made-with-clay/Clay,Apache-2.0 (docs CC-BY; embeddings ODC-BY),yes,https://huggingface.co/made-with-clay/Clay,
+TerraMind 1.0 base,https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-base,Apache-2.0,yes,https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-base,single timestep
+Copernicus-FM,https://github.com/zhu-xlab/Copernicus-FM,weights CC-BY-4.0; code Apache-2.0 with some CC-BY-NC-4.0 third-party code,yes for weights (attribution); avoid NC code parts,https://github.com/zhu-xlab/Copernicus-FM,badge says "Code - Custom"
+SSL4EO-S12 pretrained (MoCo/DINO/MAE/data2vec),https://github.com/zhu-xlab/SSL4EO-S12,weights and dataset CC-BY-4.0; code Apache-2.0,yes (attribution),https://github.com/zhu-xlab/SSL4EO-S12,single date S2 13 bands or S1 2 bands
+U-TAE / PaPs (PASTIS weights),https://zenodo.org/records/5172293,code MIT; Zenodo weights licence not opened,unclear,https://github.com/VSainteuf/utae-paps,crop-specific weights
+L-TAE,https://github.com/VSainteuf/lightweight-temporal-attention-pytorch,MIT (code); no pretrained weights found,yes (code),https://github.com/VSainteuf/lightweight-temporal-attention-pytorch,
+SatMAE,https://arxiv.org/abs/2207.08051,not checked,unclear,https://arxiv.org/abs/2207.08051,licence UNVERIFIED
+TSViT,https://arxiv.org/abs/2301.04944,not checked,unclear,https://arxiv.org/abs/2301.04944,licence and weights UNVERIFIED
+MAESTRO,https://github.com/ignf/maestro,not stated on arXiv page,unclear,https://arxiv.org/abs/2508.10894,verify on GitHub

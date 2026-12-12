@@ -1,0 +1,3 @@
+population,n,n_pv_ee,n_blocks,auc,auc_lo,auc_hi,n_dropped,reading,quantity_type
+negatives_only,459,156,126,0.5514512989760515,0.4933785505544857,0.6036141860786192,0,no flag,"detected (model output from imagery); PV track, development folds 1 to 4, fold 0 never loaded; spatial guard only (DLA2: no 12-month temporal hold-out in fitting); source probe (diagnostic, not a detector)"
+all_task_a_rows,825,463,135,0.6372236077467394,0.5999184990074717,0.6756456755391069,0,descriptive,"detected (model output from imagery); PV track, development folds 1 to 4, fold 0 never loaded; spatial guard only (DLA2: no 12-month temporal hold-out in fitting); source probe (diagnostic, not a detector)"

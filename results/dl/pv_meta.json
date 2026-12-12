@@ -1,0 +1,35 @@
+{
+ "task": "PV track Task A (docs/analysis_plan.md Section 17)",
+ "quantity_type": "detected (model output from imagery); PV track, development folds 1 to 4, fold 0 never loaded; spatial guard only (DLA2: no 12-month temporal hold-out in fitting)",
+ "n_primary": 621,
+ "n_pos": 366,
+ "n_blocks": 128,
+ "flags": [],
+ "stops": [
+  "sc: average precision >= 0.99 in primary_confuser_negatives",
+  "pt: average precision >= 0.99 in primary_confuser_negatives",
+  "gbt: average precision >= 0.99 in primary_confuser_negatives"
+ ],
+ "freeze": {
+  "section": "docs/analysis_plan.md Section 17",
+  "section_sha256": "4341e223c74ba238192783aad058b6a3551ef744001ad8dcf6ffef156ef19e48",
+  "plan_mtime_utc": "2026-12-11T18:39:48.155657+00:00",
+  "files": {
+   "folds": "88b9a35f3ffa19c22300a15f27eb88fbceb99e98ba50272b2ade5fce079c81b5",
+   "targets": "928d7e50c0e4ebde799f7cc6d2c7aa9aa108b99d2568e24d7f2f04f297121d87",
+   "taskb_targets": "57750c6113b581b08106ed86fe1f91f0e6cfdf5c9a5d977561c2b9cdc1de944d",
+   "pv_py": "a5d10d3406f2a47f66a183cff08602893c5b9c6431cb71f53a8931cb6b3641f5",
+   "pv_labels_py": "ea141caa6276f161f682732662b8763e5f6304cfe728f7fb1258b8136d88075f",
+   "registry_sites": "ce9521979d2e76800b923206ff50ceb7e3aec4b826b97663006837961ded8be3",
+   "osm_solar_farms": "80a8e64c2875f36e52177b12d7d3cd8196570ec8213ba5c39353c820c8346ac8",
+   "pv1_fetch_list": "0948b2f1b91e6d1d280f54b52e8000e57244fe3ed6fe39f9bfe813238c706bc4",
+   "pool_sites": "fa5516ee95b006b76711ad7e71cb8fad76b0d294f2586777e5caa1667c9db0b6",
+   "fold0_candidates": "ca22acfbd611340db6a51c5744fcd336e24ac7462b77f99e5a0522071f61d3b2",
+   "blocks_v1": "faaec0ba39bc301912c70348a5f204cbadcad150d3ec86727ff63c19eb6ee610"
+  },
+  "frozen_at_utc": "2026-12-11T22:22:36.026864+00:00"
+ },
+ "seed": 20261112,
+ "platform": "macOS-27.2-arm64-arm-64bit",
+ "status": "stopped for a leakage audit"
+}

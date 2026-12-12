@@ -1,4 +1,29 @@
+> **Update 2026-12-12 evening (author machine): PV track and D10 write-up done and signed off, LOCAL ONLY, nothing committed.**
+> Re-review `docs/reviews/pv-final.md`: sign-off, no blocker. Write-up `docs/paper/dl_writeup_draft.md` (motivation paragraph
+> for the author). Deviations DV-PV1 to DV-PV1e and the interim-look disclosure in `docs/analysis_plan.md` Section 13; freeze
+> hash intact. 1027 tests pass, lint clean. Waiting for the author: (1) go or no-go for the fold-0 one-shot (D8r and PV);
+> (2) O2, how co-located PV at battery sites is matched to a registry reference (needed before fold 0); (3) after the
+> 2027-01-01 Earth Engine reset: remaining 137 PV sites, the 74-site large-park list, and the context-matched farmland
+> negatives (DV-PV1 (e), needs its own entry); (4) commit go.
+
+
 # Resume point (written 2026-11-24)
+
+> **Update 2026-12-10, 22:00 (author machine): laptop shutdown at about 19:15 interrupted D6b.** D4 to D7b had
+> finished before it (results in `results/dl/`, plan rows in `docs/dl_plan.md`). D6b (pool pretraining plus three
+> fine-tuning schedules, `src/bo/dl/d6b.py`) was restarted at about 21:45 from its existing code; its jobs skip
+> parts already written, so a further interruption loses only the part in progress. Still local only, nothing
+> committed. Next after D6b: D8 to D10 of `docs/dl_plan.md`.
+
+> **Update 2026-12-10 (author machine): deep learning track started, LOCAL ONLY.** The author decided to build
+> a self-supervised temporal transformer in PyTorch (for an ML research job application) that monitors large
+> planned MaStR projects from Sentinel time series. Plan: `docs/dl_plan.md` (approved by the author to start;
+> the author decides, no prior discussion needed).
+> **Nothing is committed or pushed until the author gives the exact go** (memory rule). Done: torch 2.15.0 added
+> (MPS works), `src/bo/dl/data.py` with tests, tensor cache of the 410 queue sites. Next: D5 supervised
+> baseline transformer on folds 1 to 4 (fold 0 untouched). Disk: about 6 GB free, so the unlabelled pool (D7)
+> needs a disk decision. Open review findings on Max's step 6 and scenario outputs (H3 decision column,
+> placeholder recall rows, exploratory labels) are parked until the author has talked with Max.
 
 > **Update 2026-12-10 (collaborator machine): PHASE 4 STOPPED FOR THE AUTHOR.** The model labeller ai_v3
 > (glm-5.3-flash-nvfp4, pre-registered before its first label) labelled all 410 items blind in both passes; the

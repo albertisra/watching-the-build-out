@@ -1,0 +1,7 @@
+stratum,n_available,dropped_fold0_block,dropped_within_2km_fold0_site,dropped_within_2km_queue_site,dropped_any,n_remaining,n_selected
+registry_battery_In Betrieb,379,62,11,32,83,296,38
+registry_battery_In Planung,665,112,13,45,144,521,38
+registry_ground_pv_In Betrieb,2792,414,25,128,517,2275,37
+registry_ground_pv_In Planung,588,95,7,30,119,469,37
+osm_look_alike,20661,3528,146,713,4089,16572,75
+random_land,225,38,0,0,38,187,75

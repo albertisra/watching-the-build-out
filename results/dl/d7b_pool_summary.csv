@@ -1,0 +1,5 @@
+stratum,n_listed,n_fetched,months_per_site,valid_month_share_s2_mean,n_with_s1_orbit,valid_month_share_s1_mean,source,quantity_type
+osm_look_alike,75,75,118,0.914,75,1.0,earthengine,observed
+random_land,75,75,118,0.9148,75,1.0,earthengine,observed
+registry_battery,76,76,118,0.9238,76,1.0,earthengine,observed
+registry_ground_pv,74,74,118,0.9191,74,1.0,earthengine,observed

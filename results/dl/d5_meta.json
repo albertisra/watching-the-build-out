@@ -1,0 +1,269 @@
+{
+ "task": "D5 supervised site-class baselines, 4-fold spatial CV over folds 1 to 4 (fold 0 unused)",
+ "quantity_type": "detected (model output from imagery); targets are registry identity only",
+ "cache": "ee_r1_c32_2017-01_2026-10",
+ "classes": [
+  "none",
+  "pv",
+  "battery"
+ ],
+ "seed": 20261112,
+ "early_stopping": "inner fold among the three training folds, then refit on all three",
+ "gb_hyperparameters": {
+  "categorical_features": "from_dtype",
+  "class_weight": "balanced",
+  "early_stopping": false,
+  "interaction_cst": null,
+  "l2_regularization": 1.0,
+  "learning_rate": 0.05,
+  "loss": "log_loss",
+  "max_bins": 255,
+  "max_depth": null,
+  "max_features": 1.0,
+  "max_iter": 300,
+  "max_leaf_nodes": 15,
+  "min_samples_leaf": 10,
+  "monotonic_cst": null,
+  "n_iter_no_change": 10,
+  "random_state": 20261112,
+  "scoring": "loss",
+  "tol": 1e-07,
+  "validation_fraction": 0.1,
+  "verbose": 0,
+  "warm_start": false
+ },
+ "gb_features": "yearly medians 2017 to 2026 of monthly chip median and chip sd of 8 channels and NDVI, NDBI, VH minus VV; NaN kept",
+ "folds": {
+  "fold1_gb": {
+   "fold": 1,
+   "runtime_s": 6.482719421386719,
+   "n_features": 220,
+   "n_train": 246,
+   "n_val": 82
+  },
+  "fold1_transformer": {
+   "fold": 1,
+   "inner_fold": 2,
+   "best_epoch": 23,
+   "runtime_s": 425.33710384368896,
+   "n_train": 246,
+   "n_val": 82,
+   "device": "mps",
+   "n_parameters": 135147,
+   "model_config": {
+    "n_months": 118,
+    "first_month_of_year": 0,
+    "in_channels": 10,
+    "widths": [
+     24,
+     32,
+     48,
+     64
+    ],
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2,
+    "ff_dim": 128,
+    "dropout": 0.1,
+    "n_classes": 3
+   },
+   "train_config": {
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.05,
+    "max_epochs": 40,
+    "min_epochs": 5,
+    "patience": 8,
+    "month_dropout": 0.15,
+    "grad_clip": 1.0,
+    "seed": 20261112
+   },
+   "history_inner_n_epochs": 31,
+   "history_inner_last": {
+    "epoch": 31,
+    "train_loss": 0.47908834706653247,
+    "val_loss": 1.1629786491394043,
+    "val_macro_f1": 0.6274016524848932
+   },
+   "history_refit_n_epochs": 23,
+   "history_refit_last": {
+    "epoch": 23,
+    "train_loss": 0.454738587141037
+   }
+  },
+  "fold2_gb": {
+   "fold": 2,
+   "runtime_s": 6.418017625808716,
+   "n_features": 220,
+   "n_train": 246,
+   "n_val": 82
+  },
+  "fold2_transformer": {
+   "fold": 2,
+   "inner_fold": 3,
+   "best_epoch": 18,
+   "runtime_s": 515.7703132629395,
+   "n_train": 246,
+   "n_val": 82,
+   "device": "mps",
+   "n_parameters": 135147,
+   "model_config": {
+    "n_months": 118,
+    "first_month_of_year": 0,
+    "in_channels": 10,
+    "widths": [
+     24,
+     32,
+     48,
+     64
+    ],
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2,
+    "ff_dim": 128,
+    "dropout": 0.1,
+    "n_classes": 3
+   },
+   "train_config": {
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.05,
+    "max_epochs": 40,
+    "min_epochs": 5,
+    "patience": 8,
+    "month_dropout": 0.15,
+    "grad_clip": 1.0,
+    "seed": 20261112
+   },
+   "history_inner_n_epochs": 26,
+   "history_inner_last": {
+    "epoch": 26,
+    "train_loss": 0.5439330678094517,
+    "val_loss": 0.7507697343826294,
+    "val_macro_f1": 0.7275599976060806
+   },
+   "history_refit_n_epochs": 18,
+   "history_refit_last": {
+    "epoch": 18,
+    "train_loss": 0.54572644084692
+   }
+  },
+  "fold3_gb": {
+   "fold": 3,
+   "runtime_s": 8.865838289260864,
+   "n_features": 220,
+   "n_train": 245,
+   "n_val": 83
+  },
+  "fold3_transformer": {
+   "fold": 3,
+   "inner_fold": 4,
+   "best_epoch": 6,
+   "runtime_s": 221.15219593048096,
+   "n_train": 245,
+   "n_val": 83,
+   "device": "mps",
+   "n_parameters": 135147,
+   "model_config": {
+    "n_months": 118,
+    "first_month_of_year": 0,
+    "in_channels": 10,
+    "widths": [
+     24,
+     32,
+     48,
+     64
+    ],
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2,
+    "ff_dim": 128,
+    "dropout": 0.1,
+    "n_classes": 3
+   },
+   "train_config": {
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.05,
+    "max_epochs": 40,
+    "min_epochs": 5,
+    "patience": 8,
+    "month_dropout": 0.15,
+    "grad_clip": 1.0,
+    "seed": 20261112
+   },
+   "history_inner_n_epochs": 14,
+   "history_inner_last": {
+    "epoch": 14,
+    "train_loss": 0.5957970266992395,
+    "val_loss": 0.9856624603271484,
+    "val_macro_f1": 0.6426388888888889
+   },
+   "history_refit_n_epochs": 6,
+   "history_refit_last": {
+    "epoch": 6,
+    "train_loss": 0.8245836533606052
+   }
+  },
+  "fold4_gb": {
+   "fold": 4,
+   "runtime_s": 6.277420520782471,
+   "n_features": 220,
+   "n_train": 247,
+   "n_val": 81
+  },
+  "fold4_transformer": {
+   "fold": 4,
+   "inner_fold": 1,
+   "best_epoch": 9,
+   "runtime_s": 267.7186539173126,
+   "n_train": 247,
+   "n_val": 81,
+   "device": "mps",
+   "n_parameters": 135147,
+   "model_config": {
+    "n_months": 118,
+    "first_month_of_year": 0,
+    "in_channels": 10,
+    "widths": [
+     24,
+     32,
+     48,
+     64
+    ],
+    "d_model": 64,
+    "n_heads": 4,
+    "n_layers": 2,
+    "ff_dim": 128,
+    "dropout": 0.1,
+    "n_classes": 3
+   },
+   "train_config": {
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.05,
+    "max_epochs": 40,
+    "min_epochs": 5,
+    "patience": 8,
+    "month_dropout": 0.15,
+    "grad_clip": 1.0,
+    "seed": 20261112
+   },
+   "history_inner_n_epochs": 17,
+   "history_inner_last": {
+    "epoch": 17,
+    "train_loss": 0.5552294606512244,
+    "val_loss": 0.8711742758750916,
+    "val_macro_f1": 0.6529167848508178
+   },
+   "history_refit_n_epochs": 9,
+   "history_refit_last": {
+    "epoch": 9,
+    "train_loss": 0.6422619391232729
+   }
+  }
+ },
+ "torch": "2.15.0",
+ "platform": "macOS-27.2-arm64-arm-64bit",
+ "processor": "arm64"
+}
