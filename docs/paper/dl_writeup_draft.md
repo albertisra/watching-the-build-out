@@ -1,8 +1,10 @@
 <!-- Working draft D10 for the author, updated 2026-12-12, following KICKOFF Section 8. Not for commit until the
      author says so. Remove this comment before publication. -->
 
-Every number carries its source file in an HTML comment. All model results below are development evidence on folds
-1 to 4. Fold 0 has not been scored by any deep learning model, and nothing here is a test result. The track has two
+Every number carries its source file in an HTML comment. Except for Section 5.2c, all model results below are
+development evidence on folds 1 to 4. Section 5.2c reports the one scoring of the frozen D8r comparison on the held-out
+fold 0, run once on 2026-12-12<!-- results/dl/fold0_runs.csv -->; it is the only test result in this draft. The PV
+track has not been scored on fold 0. The track has two
 parts: site classification of battery, PV and negative sites (Sections 2 to 5, including the confirmatory development
 rerun D8r), and a PV track that detects visible ground-mounted PV and dates the month it first appears (Section 6).
 
@@ -40,7 +42,7 @@ of planned battery MW<!-- results/dl/registry_pipeline_by_size.csv --> (observed
 1 to 5 MW, a share of 0.4721<!-- results/dl/registry_pipeline_by_size.csv --> already carry a planned commissioning
 date in the past (observed). The registry records intent; it does not say which of these sites are being built.
 
-What the development folds show, with every result detected:
+What the development folds and the one fold-0 test show, with every result detected:
 
 **Site classification (battery, PV, none)**
 
@@ -52,6 +54,14 @@ What the development folds show, with every result detected:
   +0.027<!-- results/dl/d8r_contrasts.csv --> macro F1 above it (97.5 % block interval -0.041 to
   0.094<!-- results/dl/d8r_contrasts.csv -->). That meets the protocol's non-inferiority reading and shows no
   advantage. The advantage seen in D8 against an untuned comparator on the same image cache does not carry over.
+* On the held-out fold 0, scored once with the frozen D8r configuration, the transformer did not show the
+  non-inferiority it showed on the development folds. On 65 sites in 27 blocks<!-- results/dl/d8r_fold0_contrasts.csv --> it scored
+  -0.038<!-- results/dl/d8r_fold0_contrasts.csv --> macro F1 against GBp with all labels (97.5 % block interval
+  -0.172 to 0.110<!-- results/dl/d8r_fold0_contrasts.csv -->, inconclusive) and
+  -0.124<!-- results/dl/d8r_fold0_contrasts.csv --> with 25 % of the labels (-0.207 to
+  -0.016<!-- results/dl/d8r_fold0_contrasts.csv -->, "GB better"). With few labels the physics-feature gradient
+  boosting is the better classifier on this test. With all labels the test cannot separate the two, and the
+  transformer's non-inferiority is not shown.
 * Dropping Sentinel-2 cost 0.120 macro F1<!-- results/dl/d8_contrasts.csv -->; dropping Sentinel-1 cost no
   measurable amount.
 * A probe for fetch artefacts found that coverage patterns carry some class signal, but no cue-only model came
@@ -121,7 +131,8 @@ months with valid Sentinel-2 data was between 0.914 and 0.9238 across pool strat
 (observed).
 
 **Fold 0.** Fold 0 holds 82 sites in 27 blocks<!-- results/timeline/split_v1_summary.csv -->, labelled by the
-author. It is held out from the deep learning track and has not been scored. The fold is not fresh for the project
+author. It was held out from all deep learning development. The frozen D8r comparison was scored on it once
+(Section 5.2c); the PV track has not been scored on it. The fold is not fresh for the project
 as a whole: the physics track was scored on it once, in its registered run, and those results are known to the
 author<!-- docs/dl_eval_protocol.md Section 0 -->. Agents that built or tuned deep learning models worked without
 reading fold-0 results of any track. That rule is procedural; code cannot enforce it.
@@ -175,7 +186,8 @@ of the data (Section 7).
   replicate<!-- results/dl/d8_contrasts.csv -->. The two primary D8 cells also carry Bonferroni 97.5 % intervals.
   Site bootstrap intervals are reported alongside in the tables. D8r uses B = 10,000<!-- results/dl/d8r_meta.json -->.
 * **Meaningful difference.** 0.05 in macro F1, fixed in the protocol before any result<!-- docs/dl_eval_protocol.md Section 6.2 -->.
-* **Guards.** Fold 0 is dropped by the loader before any array reaches a model, and a shared deny-list refuses
+* **Guards.** In every development run fold 0 is dropped by the loader before any array reaches a model; only the
+  separate fold-0 module of Section 5.2c loads it, once. A shared deny-list refuses
   registry columns in every frame passed to a model. Normalisation statistics come from training rows only. Tests
   cover each guard<!-- docs/reviews/dl-d8.md, Response -->.
 * **Shortcut probe.** Positives and negatives were fetched by different routes and may differ in coverage. A probe
@@ -191,7 +203,7 @@ of the data (Section 7).
 ## 5. Results (development folds 1 to 4, detected, exploratory)
 
 All numbers in this section are macro F1 over the three classes on 328 development sites, pooled out of fold, with
-95 % block bootstrap intervals unless stated otherwise.
+95 % block bootstrap intervals unless stated otherwise. The exception is Section 5.2c, the one-shot test on fold 0.
 
 ### 5.1 Pretraining does not help at this data scale
 
@@ -299,7 +311,7 @@ gradient-boosted classifier on site summaries of the 50 allow-listed physics fea
 inputs<!-- results/dl/d8r_meta.json -->. It was tuned over an 8-entry grid<!-- results/dl/d8r_meta.json --> inside
 each training split by leaving out one training fold at a time; the outer fold never entered
 tuning<!-- docs/analysis_plan.md Section 16 -->. "Confirmatory" means that nothing was chosen after a D8r number
-existed. It is still development evidence on folds 1 to 4, not the fold-0 test.
+existed. It is still development evidence on folds 1 to 4; the fold-0 test is in Section 5.2c.
 
 The primary population is the protocol population without co-located and planned sites: 256 development sites in
 106 blocks<!-- results/dl/d8r_contrasts.csv -->. Macro F1, mean over 5 runs, paired 50 km block bootstrap with
@@ -332,6 +344,78 @@ features and tuning. By registry size class at 100 % labels, the transformer rec
 0.759<!-- results/dl/d8r_size_recall.csv -->, 28 sites<!-- results/dl/d8r_size_recall.csv -->) and GBp
 0.679<!-- results/dl/d8r_size_recall.csv --> (0.519 to 0.833<!-- results/dl/d8r_size_recall.csv -->). The small-site
 advantage of Section 5.2 does not appear against GBp.
+
+### 5.2c Held-out test (fold 0, one shot)
+
+Both arms were retrained on all 328 development sites<!-- results/dl/d8r_fold0_meta.json --> with the configuration
+frozen at the end of Section 16 of the analysis plan, five runs each at 100 % and 25 % of the labels, and fold 0 was
+loaded once, after the trained models had been frozen by hash<!-- results/dl/fold0_runs.csv -->. The two primary
+cells were then compared with the decision rule of Section 5.2b, on a paired 50 km block bootstrap over the fold-0
+blocks with B = 10,000 and 97.5 % intervals<!-- results/dl/d8r_fold0_meta.json -->.
+
+The truth is the stratum class, the registry identity of the site (observed), not the author's image labels. The
+primary population is protocol 2.3 without co-located and planned sites: 65 sites<!-- results/dl/d8r_fold0_summary.csv -->
+in 27 blocks<!-- results/dl/d8r_fold0_summary.csv -->, of which 24 are negatives, 20 PV and 21
+battery<!-- results/dl/d8r_fold0_summary.csv -->. Macro F1, mean over 5 runs, with 95 % block intervals for each arm:
+
+| Labels | Transformer | GBp |
+|---|---|---|
+| 100 % | 0.689 (0.603 to 0.770) <!-- results/dl/d8r_fold0_summary.csv --> | 0.727 (0.609 to 0.822) <!-- results/dl/d8r_fold0_summary.csv --> |
+| 25 % | 0.553 (0.491 to 0.610) <!-- results/dl/d8r_fold0_summary.csv --> | 0.677 (0.591 to 0.733) <!-- results/dl/d8r_fold0_summary.csv --> |
+
+The primary contrasts, transformer minus GBp:
+
+| Labels | Difference | 97.5 % block interval | Decision | Protocol 6.3 reading |
+|---|---|---|---|---|
+| 100 % | -0.038 <!-- results/dl/d8r_fold0_contrasts.csv --> | -0.172 to 0.110 <!-- results/dl/d8r_fold0_contrasts.csv --> | inconclusive <!-- results/dl/d8r_fold0_contrasts.csv --> | non-inferiority not shown (lower bound below -0.05) <!-- results/dl/d8r_fold0_contrasts.csv --> |
+| 25 % | -0.124 <!-- results/dl/d8r_fold0_contrasts.csv --> | -0.207 to -0.016 <!-- results/dl/d8r_fold0_contrasts.csv --> | GB better <!-- results/dl/d8r_fold0_contrasts.csv --> | meaningful size <!-- results/dl/d8r_fold0_contrasts.csv --> |
+
+The two cells disagree, so there is no pooled verdict<!-- results/dl/d8r_fold0_meta.json -->. The Monte Carlo
+standard errors of the four bounds lie between 0.0013 and 0.0017<!-- results/dl/d8r_fold0_contrasts.csv -->, and
+across ten bootstrap seeds the upper 25 % bound stayed between -0.0164 and
+-0.0115<!-- results/dl/d8r_fold0_contrasts.csv -->, so the "GB better" decision does not depend on the bootstrap seed.
+
+On the development folds the comparison was inconclusive, with a point estimate of
++0.027<!-- results/dl/d8r_contrasts.csv --> above GBp with all labels; on fold 0 it is
+-0.038<!-- results/dl/d8r_fold0_contrasts.csv -->, and the lower bound of -0.172 lies below -0.05, so the
+non-inferiority reading of Section 5.2b is not reproduced. The interval is wide enough to include a gain of 0.110 for
+the transformer as well, so the 100 % cell does not show GBp to be better. With 25 % of the labels the gradient
+boosting is better, by more than the 0.05 margin in the point estimate; the upper bound of -0.016 does not exclude a
+difference smaller than the margin. GBp at 100 % is one deterministic model (five identical runs), so the
+intervals cover block sampling of the test sites, not retraining variance. Run by run, the 25 % difference was below zero in four of five
+runs<!-- results/dl/d8r_fold0_contrasts.csv -->.
+
+By class at 25 %, the transformer's deficit lies in the negative and battery classes, with F1 of 0.427 and 0.470
+against 0.644 and 0.680 for GBp<!-- results/dl/d8r_fold0_summary.csv -->; on PV it scored 0.762 against
+0.707<!-- results/dl/d8r_fold0_summary.csv -->. GBp gave the same macro F1 in all five runs at
+100 %<!-- results/dl/d8r_fold0_summary.csv -->, so the run spread in that cell comes from the transformer seeds.
+Recall by registry size class rests on 2 to 8 sites per cell<!-- results/dl/d8r_fold0_size_recall.csv --> and is
+reported as points only in the file.
+
+**Secondary rows** (95 % intervals, no decision attached), on all 82 fold-0 sites, 12 of them
+co-located<!-- results/dl/d8r_fold0_summary.csv -->:
+
+* Protocol 2.3(a) scoring, where a co-located site counts as correct if the prediction is any technology present at
+  the chip: -0.020<!-- results/dl/d8r_fold0_contrasts.csv --> at 100 % (-0.133 to
+  0.106<!-- results/dl/d8r_fold0_contrasts.csv -->) and -0.094<!-- results/dl/d8r_fold0_contrasts.csv --> at 25 %
+  (-0.164 to -0.008<!-- results/dl/d8r_fold0_contrasts.csv -->).
+* Stratum-class scoring, the development convention of Section 16:
+  -0.036<!-- results/dl/d8r_fold0_contrasts.csv --> at 100 % (-0.140 to
+  0.077<!-- results/dl/d8r_fold0_contrasts.csv -->) and -0.118<!-- results/dl/d8r_fold0_contrasts.csv --> at 25 %
+  (-0.180 to -0.042<!-- results/dl/d8r_fold0_contrasts.csv -->).
+
+Both rules for scoring the secondary population were fixed before fold 0 was
+loaded<!-- docs/analysis_plan.md Section 13, row of 2026-12-12 before the D8r fold-0 run -->. They point the same way
+as the primary cells.
+
+**Stop rules.** None of the 28 checks fired<!-- results/dl/d8r_fold0_meta.json -->. The highest single-run macro F1
+was 0.757<!-- results/dl/d8r_fold0_summary.csv -->, far below the 0.95 stop, and the largest primary difference,
+0.124 in absolute value<!-- results/dl/d8r_fold0_contrasts.csv -->, is below the 0.25 stop. The rule on recall 1.0
+in the 1 to 5 MW class was inert in all 16 of its cells<!-- results/dl/d8r_fold0_meta.json -->, because it needs at
+least 10 sites and no fold-0 size cell has that many; this was recorded before the run, and no substitute rule was
+added<!-- docs/analysis_plan.md Section 13, row of 2026-12-12 before the D8r fold-0 run -->. One of these inert cells
+would have met the condition: GBp at 100 % recalled 1.0 of the 6 PV sites of 1 to 5 MW in the primary
+population<!-- results/dl/d8r_fold0_size_recall.csv -->.
 
 ### 5.3 Sensor ablation
 
@@ -670,8 +754,13 @@ All in `figures/pv/`, built from the files named in `figures/manifest.csv`, aggr
 
 ## 7. Limitations
 
-* **Development evidence only.** Every number in this draft comes from folds 1 to 4. Fold 0 has not been used, so
-  no number here has been tested on held-out labels from people.
+* **Development evidence, with one exception.** Every model result in this draft except those of Section 5.2c comes
+  from folds 1 to 4. The fold-0 test covers only the D8r site classification, with registry identity as truth and 65
+  sites in its primary population<!-- results/dl/d8r_fold0_summary.csv -->, too few to separate the arms with all
+  labels. No PV-track number has been tested on fold 0, and none has been tested against image labels from people.
+* **Provenance of the fold-0 run.** The evaluation protocol is still a draft. Its hash was pinned for the run on
+  2026-12-12 because no frozen protocol record exists, and the run used a working tree with uncommitted changes; the
+  hash of each code module is recorded instead<!-- results/dl/d8r_fold0_meta.json -->.
 * **Seeds.** D6, D6b and D8 use three seeds, D5 and the shortcut probe one. D8r and the PV arms SC and GBt use five,
   PT three.
 * **Small data.** 328 development sites<!-- results/dl/d5_cv_summary.csv --> with about 28 battery sites per
@@ -720,11 +809,13 @@ All in `figures/pv/`, built from the files named in `figures/manifest.csv`, aggr
 
 ## 8. What would change the conclusions
 
-* **Fold 0.** A single scoring of the frozen D8r configuration and of the frozen PV configuration (plan Section 17.5)
-  on fold 0, each only on the author's go, is the only test of these development readings. With about 65 sites in
-  the primary classification population, an inconclusive result is likely and would be reported as
-  such<!-- docs/dl_eval_protocol.md Section 6.3 -->. If the transformer falls more than 0.05 below GBp there, the
-  non-inferiority reading of Section 5.2b does not hold.
+* **Fold 0 for the PV track.** A single scoring of the frozen PV configuration (plan Section 17.5) on fold 0, only on
+  the author's go, is the only test of the PV development readings. It waits for the Earth Engine reset on
+  2027-01-01 and the author's fold-0 labels<!-- docs/analysis_plan.md Section 13, row of 2026-12-12 on the author go for D8r -->.
+* **A new held-out set for site classification.** Fold 0 is now spent for D8r. With all labels it could not tell the
+  transformer from GBp. Only a further held-out set, fixed before any model sees it and larger than 65 sites, could
+  show whether the transformer matches GBp there. The "GB better" reading at 25 % would change if such a set showed
+  the transformer at or above GBp with few labels.
 * **Author timing labels on PV1 sites.** The plan provides for pass-1 timing labels by the author on a seeded
   sample of 30 PV1 parks<!-- docs/analysis_plan.md Section 17.4 -->. If D falls far from the author's dates there,
   the leads lose their basis. No external lead claim should precede this check.
@@ -745,7 +836,7 @@ All in `figures/pv/`, built from the files named in `figures/manifest.csv`, aggr
 
 ## Sources
 
-Results tables: `results/dl/d5_*`, `d6_*`, `d6b_*`, `d7b_*`, `d8_*`, `d8r_*`, `d9_*`, `shortcut_probe.csv`,
+Results tables: `results/dl/d5_*`, `d6_*`, `d6b_*`, `d7b_*`, `d8_*`, `d8r_*` (including `d8r_fold0_*`), `fold0_runs.csv`, `d9_*`, `shortcut_probe.csv`,
 `registry_pipeline_by_size.csv`, `pv_meta.json`, `pv_source_probe.csv`, `pv_dev_taskA_summary.csv`,
 `pv_dev_taskA_by_group.csv`, `pv_dev_taskA_contrasts.csv`, `pv_dev_label_selection.csv`, `pv_taskB_image.csv`,
 `pv_dev_taskB_timing_tails.csv`, `pv_taskB_lead.csv`, `pv_primary_readings.csv`, `pv_lead_diagnostics.csv`,

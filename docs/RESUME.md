@@ -1,3 +1,8 @@
+> **Update 2026-12-12 16:05: D8r fold-0 one-shot run DONE** (author go; results/dl/d8r_fold0_*.csv, log row d8r-3bd9da120f).
+> SC minus GBp macro F1: 100 % -0.038 (97.5 % -0.172 to 0.110) inconclusive; 25 % -0.124 (-0.207 to -0.016) GB better.
+> NEXT: (1) red-team review of the fold-0 outputs; (2) writer adds the fold-0 result to docs/paper/dl_writeup_draft.md
+> (5.2b and summary); (3) STATUS row. Backup branch backup/dl-pv-track-2026-12-12 at f8932f0; main untouched.
+
 > **Update 2026-12-12 evening (author machine): PV track and D10 write-up done and signed off, LOCAL ONLY, nothing committed.**
 > Re-review `docs/reviews/pv-final.md`: sign-off, no blocker. Write-up `docs/paper/dl_writeup_draft.md` (motivation paragraph
 > for the author). Deviations DV-PV1 to DV-PV1e and the interim-look disclosure in `docs/analysis_plan.md` Section 13; freeze
