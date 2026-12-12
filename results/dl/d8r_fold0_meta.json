@@ -1,0 +1,349 @@
+{
+ "task": "D8r fold-0 run of the configuration frozen at the end of docs/analysis_plan.md Section 16",
+ "quantity_type": "detected; fold-0 test, one-shot",
+ "dry_run": false,
+ "attempt_id": "d8r-3bd9da120f",
+ "reeval": null,
+ "evaluation_fold": 0,
+ "train_folds": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "n_training_sites": 328,
+ "populations": {
+  "primary_protocol_2_3": 65,
+  "all_fold_sites": 82,
+  "all_fold_sites_stratum_truth": 82
+ },
+ "population_truth": {
+  "primary_protocol_2_3": "stratum class (protocol 2.3 primary population; co-located and 'In Planung' excluded)",
+  "all_fold_sites": "protocol 2.3(a): a co-located site counts as correct if the prediction is any technology present at that chip (pv or battery); other sites against their stratum class",
+  "all_fold_sites_stratum_truth": "stratum class (Section 16 development convention)"
+ },
+ "n_evaluation_blocks": 27,
+ "decisions": {
+  "1.0": "inconclusive",
+  "0.25": "GB better"
+ },
+ "overall": "no pooled verdict; cells reported separately",
+ "seed_base": 20261112,
+ "seed_offsets_r": [
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "fractions": [
+  1.0,
+  0.25
+ ],
+ "n_boot": 10000,
+ "bootstrap_seed": 20261112,
+ "mc_repeats": 10,
+ "mc_seeds": [
+  20262113,
+  20262114,
+  20262115,
+  20262116,
+  20262117,
+  20262118,
+  20262119,
+  20262120,
+  20262121,
+  20262122
+ ],
+ "sc_epochs": {
+  "f1.0 r10": {
+   "es_best": [
+    27,
+    17,
+    13,
+    10
+   ],
+   "refit": 15
+  },
+  "f1.0 r11": {
+   "es_best": [
+    16,
+    15,
+    9,
+    17
+   ],
+   "refit": 16
+  },
+  "f1.0 r12": {
+   "es_best": [
+    19,
+    17,
+    18,
+    11
+   ],
+   "refit": 18
+  },
+  "f1.0 r13": {
+   "es_best": [
+    28,
+    16,
+    18,
+    5
+   ],
+   "refit": 17
+  },
+  "f1.0 r14": {
+   "es_best": [
+    18,
+    18,
+    12,
+    18
+   ],
+   "refit": 18
+  },
+  "f0.25 r10": {
+   "es_best": [
+    8,
+    18,
+    5,
+    5
+   ],
+   "refit": 7
+  },
+  "f0.25 r11": {
+   "es_best": [
+    8,
+    19,
+    5,
+    5
+   ],
+   "refit": 7
+  },
+  "f0.25 r12": {
+   "es_best": [
+    16,
+    9,
+    5,
+    15
+   ],
+   "refit": 12
+  },
+  "f0.25 r13": {
+   "es_best": [
+    5,
+    5,
+    8,
+    10
+   ],
+   "refit": 7
+  },
+  "f0.25 r14": {
+   "es_best": [
+    5,
+    9,
+    16,
+    14
+   ],
+   "refit": 12
+  }
+ },
+ "gbp_chosen_grid_index_counts": {
+  "f1.0": {
+   "2": 5
+  },
+  "f0.25": {
+   "2": 2,
+   "1": 1,
+   "0": 2
+  }
+ },
+ "model_freeze_sha256": "26d9a171484ad18a73781338b0fc93b19f2a8dbb4d3285428bcd87a503f0db9f",
+ "section16_sha256": "1df92ee326becde7f37bac0db5aeff7ed37762f945c7146a88c6a5b8b1c52e01",
+ "protocol_sha256": "6cebbcceafeede9b21353536a6929cdb1f641dc9ce3dc0c26088a9c7a9e30fdd",
+ "protocol_sha256_source": "pinned in bo.dl.d8r_fold0.PROTOCOL_SHA_PINNED on 2026-12-12 from the current docs/dl_eval_protocol.md, because no frozen protocol record exists",
+ "label_store_sha256": "ca37c73d48cccd63953a94a0e37a7e3cba6f69baf805b169b148bd3d512b7795",
+ "code_commit": "efdb95e39449f39830b612ed9c742321d936f3d6+dirty",
+ "code_sha256": {
+  "dl/d8r_fold0.py": "78a69cc7a5cb4d1a408704cc282bb4cec4aa71536644a6acb4ad51bf4c70a2d4",
+  "dl/d8r.py": "e65beb188251453c74dd7a7d934d54b0eaf4658d912541980ffeeda2eab11626",
+  "dl/train.py": "0e62ca053e19b98043c6b0412cb2b69e0d549e3af6bedb4109ed02b4368b90cb",
+  "dl/model.py": "c300712ed736f8b09eff61aa33bf08b45b4ce5825504172991945038c758b46b",
+  "dl/data.py": "33fa72e3b5276c96062f3a702726d907e291b943e35bad59668b46a499144cd1",
+  "dl/d6.py": "887931ba5f2c089a4f3db5be0b63686f8ba05bc0df8ad79611596c108f464ab0",
+  "dl/guards.py": "5a593b74c9a1de50884bb554f021e7b4863c3bbef5c3e87d2101ef0d916add34",
+  "models/detector.py": "0a6711bb7e0bed19918e05f4e7143c08d163824f20223f7a2ea75ccbf9da8531",
+  "models/assemble.py": "1b4270c77677506c8f538f325eb90b2ae7eecff3e40ce0380d89c369e97f7c24",
+  "models/guards.py": "6d2977b2b9c8cb0ab80ca231c7a8c1fee183e93e4af5e851f317cac9d92eab92",
+  "features/allowlist.py": "ada487aca0893711faf65cff0ed52535f0e7a869401bfeab558150dd8ae2db1c",
+  "timeline/guard.py": "c9fec627fc3b54be0fa3daa566fe28c8ec63a5bcf4f816972b2bb13757acf098"
+ },
+ "stop_rules": {
+  "fired": [],
+  "inert": [
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "gbp",
+    "fraction": 0.25,
+    "class": "pv",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "gbp",
+    "fraction": 0.25,
+    "class": "battery",
+    "n": 5,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "gbp",
+    "fraction": 1.0,
+    "class": "pv",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "gbp",
+    "fraction": 1.0,
+    "class": "battery",
+    "n": 5,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "sc",
+    "fraction": 0.25,
+    "class": "pv",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "sc",
+    "fraction": 0.25,
+    "class": "battery",
+    "n": 5,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "sc",
+    "fraction": 1.0,
+    "class": "pv",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "primary_protocol_2_3",
+    "arm": "sc",
+    "fraction": 1.0,
+    "class": "battery",
+    "n": 5,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "gbp",
+    "fraction": 0.25,
+    "class": "pv",
+    "n": 9,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "gbp",
+    "fraction": 0.25,
+    "class": "battery",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "gbp",
+    "fraction": 1.0,
+    "class": "pv",
+    "n": 9,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "gbp",
+    "fraction": 1.0,
+    "class": "battery",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "sc",
+    "fraction": 0.25,
+    "class": "pv",
+    "n": 9,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "sc",
+    "fraction": 0.25,
+    "class": "battery",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "sc",
+    "fraction": 1.0,
+    "class": "pv",
+    "n": 9,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   },
+   {
+    "rule": "recall 1.0 in the 1-5 MW class",
+    "population": "all_fold_sites_stratum_truth",
+    "arm": "sc",
+    "fraction": 1.0,
+    "class": "battery",
+    "n": 6,
+    "status": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+   }
+  ],
+  "n_checks": 28,
+  "note": "inert: fewer than 10 sites in the cell (protocol 5.4.7 needs n >= 10; every fold-0 size cell is below 10, protocol 6.1); no substitute rule (Section 13, 2026-12-12)"
+ },
+ "runtimes_s": {
+  "training_s": 4729.8,
+  "scoring_s": 6.8,
+  "bootstrap_s": 1.3,
+  "total_s": 4738.7
+ },
+ "device": "mps",
+ "platform": "macOS-27.2-arm64-arm-64bit",
+ "processor": "arm64",
+ "extra": {
+  "fold0_sites_without_cache": []
+ },
+ "design_notes": [
+  "secondary population all_fold_sites scored by protocol 2.3(a): a co-located site counts as correct if the prediction is pv or battery (both present at a co-located chip); all_fold_sites_stratum_truth is the extra row 'stratum class (Section 16 development convention)'; Section 13, 2026-12-12",
+  "stop rules: protocol 5.4.7 only (Section 16 frozen bullet). Macro F1 >= 0.95 uses the highest single run, deliberately stricter than the arm metric (mean over runs, protocol 3.3), as in the development code. Recall 1.0 in the 1-5 MW class needs n >= 10 in the cell; with fewer sites the check is recorded as inert and no substitute rule is applied (Section 13, 2026-12-12)",
+  "protocol hash: pinned in bo.dl.d8r_fold0.PROTOCOL_SHA_PINNED on 2026-12-12 from the current docs/dl_eval_protocol.md, because no frozen protocol record exists; checked at start, at freeze_written and before the tables",
+  "subsamples stratified by class (bo.dl.d6.subsample, split key 5), as Section 16"
+ ]
+}
