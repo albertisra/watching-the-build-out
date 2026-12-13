@@ -1,10 +1,25 @@
+> **START HERE (2026-12-13). State: all autonomous work is done; nothing runs; everything waits for the author.**
+> * Git: work lives on branch `backup/dl-pv-track-2026-12-12` (pushed). Stay on it: `main` (d22c457) lacks this work.
+>   Never commit to or merge into `main`; commit only to a backup branch and only with the author's go.
+> * Read in this order: this note; `docs/STATUS.md` rows R.39 to R.42; `docs/dl_plan.md` (task rows);
+>   `docs/analysis_plan.md` Section 13 (deviations DV-PV1 to DV-PV1f, D8r fold-0 rows) and Sections 16 and 17;
+>   `docs/paper/dl_writeup_draft.md` (write-up; 5.2c is the D8r fold-0 result).
+> * Done: PV track (signed off, `docs/reviews/pv-final.md`); O2 matching rule (DV-PV1f); D8r fold-0 one-shot
+>   (valid, `docs/reviews/d8r-fold0-results.md`). Fold 0 for D8r is now spent; never rerun it.
+> * Waiting for the author: (1) motivation paragraph in the write-up; (2) optional timing labels for about 30 PV
+>   sites (`python -m bo.dl.pv timing-sample`); (3) fold-0 labels for the PV one-shot.
+> * After the 2027-01-01 Earth Engine reset (December at 123.1 of 125 EECU-h): fetch the remaining 137 PV sites,
+>   the 74-site large-park list and the context-matched farmland negatives (DV-PV1 (e) needs its own Section 13
+>   entry first); then the PV fold-0 one-shot (Section 17.5), only with the author's go.
+> * Never edit `src/bo/dl/pv.py` or the frozen Sections 16/17 (hash checked); new code goes in new modules.
+
 > **Update 2026-12-12 16:05: D8r fold-0 one-shot run DONE** (author go; results/dl/d8r_fold0_*.csv, log row d8r-3bd9da120f).
 > SC minus GBp macro F1: 100 % -0.038 (97.5 % -0.172 to 0.110) inconclusive; 25 % -0.124 (-0.207 to -0.016) GB better.
 > Review `docs/reviews/d8r-fold0-results.md`: valid, signed off. Write-up section 5.2c added. Backup branch
 > backup/dl-pv-track-2026-12-12 (main untouched). Remaining: author reads the write-up and writes the motivation
 > paragraph; PV fold 0 after the 2027-01-01 quota reset and the author's fold-0 labels; January fetches.
 
-> **Update 2026-12-12 evening (author machine): PV track and D10 write-up done and signed off, LOCAL ONLY, nothing committed.**
+> **[Superseded by START HERE above]** Update 2026-12-12 evening (author machine): PV track and D10 write-up done and signed off, LOCAL ONLY, nothing committed.**
 > Re-review `docs/reviews/pv-final.md`: sign-off, no blocker. Write-up `docs/paper/dl_writeup_draft.md` (motivation paragraph
 > for the author). Deviations DV-PV1 to DV-PV1e and the interim-look disclosure in `docs/analysis_plan.md` Section 13; freeze
 > hash intact. 1027 tests pass, lint clean. Waiting for the author: (1) go or no-go for the fold-0 one-shot (D8r and PV);
