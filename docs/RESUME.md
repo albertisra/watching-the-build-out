@@ -1,4 +1,4 @@
-> **START HERE (2026-12-13). State: see the evening update below it (review fixes done, PV fold-0 runner built and under re-review).**
+> **START HERE (2026-12-13). State: all autonomous work done; nothing runs; waiting for the author (see the updates below).**
 > * Git: work lives on branch `backup/dl-pv-track-2026-12-12` (pushed). Stay on it: `main` (d22c457) lacks this work.
 >   Never commit to or merge into `main`; commit only to a backup branch and only with the author's go.
 > * Read in this order: this note; `docs/STATUS.md` rows R.39 to R.42; `docs/dl_plan.md` (task rows);
@@ -13,7 +13,8 @@
 >   entry first); then the PV fold-0 one-shot (Section 17.5), only with the author's go.
 > * Never edit `src/bo/dl/pv.py` or the frozen Sections 16/17 (hash checked); new code goes in new modules.
 
-> **Update 2026-12-13 evening (in progress).** Closure review `docs/reviews/dl-pv-closure.md` (conditional sign-off,
+> **Update 2026-12-14 01:50: runner DONE and backed up (commit 99dbc85 on the backup branch).** Re-review verdict: ready for the author's go; R2 fixes (readings 12, 13) implemented, 9 governing rows pinned, 1133 tests pass. Only open minor: R2-m4 (what a timing stop withholds; reading 6 says every fold-0 table). Nothing runs.
+> **Update 2026-12-13 evening.** Closure review `docs/reviews/dl-pv-closure.md` (conditional sign-off,
 > 0 blockers): all code, write-up and docs findings fixed (1116 tests then, lint clean). OPEN for the author: M-1, 9 pool
 > coordinates were in `results/imagery/quota_log.csv` on the pushed backup branch; scrubbed in the working tree, still in
 > branch history (rewrite or delete the branch? author decides). PV fold-0 runner built: `src/bo/dl/pv_fold0.py`
