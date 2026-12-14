@@ -44,6 +44,16 @@
 
 # Resume point (written 2026-11-24)
 
+> **Update 2026-12-14 (collaborator machine): website redesigned around the model track.** The static site
+> in `docs/` now reports the deep learning track and the PV track: a new page `docs/dl-track.html` with the
+> full model track (questions, evaluation, development tables, the fold-0 one-shot, the PV track with its
+> five figures), a rebuilt `docs/index.html` with a findings band of the three result groups, two embedded
+> figures and a model track row in the phase table, and `docs/progress.html` with two new workstreams and
+> the fold-0 runner stream. Every number cites its results file in an HTML comment; an automated audit
+> traced every number on the pages to the repository files, the dash discipline and the layout were checked
+> headlessly at 1440, 800 and 380 px. Design briefs updated (`docs/website-design.md`, `docs/website.md`);
+> STATUS row R.43. Nothing is committed or pushed; the commit is the author's word.
+
 > **Update 2026-12-10, 22:00 (author machine): laptop shutdown at about 19:15 interrupted D6b.** D4 to D7b had
 > finished before it (results in `results/dl/`, plan rows in `docs/dl_plan.md`). D6b (pool pretraining plus three
 > fine-tuning schedules, `src/bo/dl/d6b.py`) was restarted at about 21:45 from its existing code; its jobs skip

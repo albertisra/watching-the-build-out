@@ -178,6 +178,68 @@ h3 { font-family: var(--serif); font-size: 21px; margin: 40px 0 8px; }
   .button { transition: none; }
 }
 
+/* ---- results band (three headline findings, 2026-12 redesign) ---- */
+.findings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin-top: 36px; }
+.finding { border-top: 2px solid var(--ink); padding-top: 16px; }
+.finding h3 { margin-top: 0; font-size: 19px; }
+.finding .tag-row { margin: 0 0 10px; }
+.finding p, .finding li { font-size: 15px; }
+.finding ul { margin: 10px 0 0; padding-left: 18px; }
+.finding .more { margin-top: 12px; font-size: 14px; }
+
+/* ---- quantity labels: observed, detected, modelled ---- */
+.tag {
+  display: inline-block; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.05em;
+  padding: 1px 7px; border: 1px solid var(--line); border-radius: 2px;
+  color: var(--muted); vertical-align: 2px; background: transparent;
+}
+.tag.observed { color: var(--ink); border-color: var(--ink); }
+.tag.detected { color: var(--green); border-color: var(--green); }
+.tag.modelled { color: var(--muted); border-color: var(--muted); border-style: dashed; }
+.tag-row { line-height: 2.2; }
+
+/* ---- real figures ---- */
+.fig { margin: 28px 0 8px; }
+.fig img { display: block; width: 100%; height: auto; background: #ffffff; border: 1px solid var(--line); }
+.fig figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; max-width: 52em; }
+.fig figcaption code { font-size: 12px; }
+.fig .credits { display: block; font-size: 12.5px; margin-top: 4px; }
+.figrow { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 12px; }
+.figrow .fig { margin-top: 0; }
+
+/* ---- result tables (real numbers, wider than the phase table) ---- */
+.dt { border-collapse: collapse; width: 100%; max-width: 62em; margin-top: 14px; }
+.dt caption { caption-side: top; text-align: left; font-family: var(--serif); font-size: 16px; padding-bottom: 8px; }
+.dt th, .dt td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; vertical-align: top; }
+.dt th { font-family: var(--sans); font-weight: 600; border-bottom: 1px solid var(--ink); font-size: 13.5px; }
+.dt td.num, .dt th.num { text-align: right; font-family: var(--mono); font-size: 13.5px; white-space: nowrap; }
+.dt .rowlabel { font-weight: 600; }
+.dt small { color: var(--muted); }
+
+/* ---- blockquote for pre-registered questions ---- */
+.quote { border-left: 3px solid var(--green); margin: 18px 0; padding: 4px 0 4px 18px; max-width: 46em; font-family: var(--serif); font-size: 18px; }
+
+/* ---- method step cards for the model track page ---- */
+.part { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 40px; }
+.part h3 { margin-top: 18px; }
+
+/* ---- responsive ---- */
+@media (max-width: 860px) {
+  .findings { grid-template-columns: 1fr; gap: 28px; }
+  .figrow { grid-template-columns: 1fr; }
+  .dt { font-size: 13px; }
+}
+
+@media (max-width: 700px) {
+  .dt td.num, .dt th.num { white-space: normal; }
+  .sources td, .sources th, .phases td, .phases th, .dt td, .dt th, .tasks li { overflow-wrap: anywhere; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .button { transition: none; }
+}
+
 /* ---- collapsible blocks (pure HTML details, no JavaScript) ---- */
 /* Rhythm follows .guard: a ruled box, one green summary line, borders over shadows. */
 details {

@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watching the Build-out: the model track, a temporal transformer and the PV visibility question</title>
+<meta name="description" content="The deep learning track of the project: a self-supervised temporal transformer on Sentinel time series against the tuned physics feature detector, the one scoring on the held-out fold, and the PV track that dates the month ground mounted solar first appears.">
+<meta name="theme-color" content="#16222c">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<header class="nav">
+  <a class="wordmark" href="index.html">Watching the Build-out</a>
+  <nav>
+    <a href="index.html#what">What this is</a>
+    <a href="index.html#method">Method</a>
+    <a href="index.html#results">Results</a>
+    <a href="dl-track.html">Model track</a>
+    <a href="progress.html">Progress</a>
+    <a href="screen-rule.html">Screen rule</a>
+    <a href="index.html#about">About</a>
+  </nav>
+</header>
+
+<main id="top">
+
+<section class="pagehead" id="intro">
+  <div class="wrap">
+    <!-- This page reports the deep learning track (docs/dl_plan.md tasks D4 to D10) and the PV track
+         (docs/analysis_plan.md Section 17). Every number cites its results file in an HTML comment.
+         All model numbers except the fold-0 section are development evidence on folds 1 to 4. -->
+    <h1>The model track, in full</h1>
+    <p class="lede">A self-supervised temporal transformer on Sentinel time series, tested against the tuned
+    physics feature detector of the main project, scored once on the held-out test fold, plus a separate PV
+    track that dates the month ground mounted solar first appears and measures the lead over the registry.
+    Every number comes from a results file named next to it in the page source. Detected and modelled
+    quantities are labelled; the evaluation truth of the main project stays the author's labels.</p>
+    <p class="status">State of 2026-12-14. The development folds are complete and reviewed. The one scoring of
+    the frozen comparison on fold 0 is done and reviewed; fold 0 is spent for that comparison. The PV track has
+    not been scored on fold 0; its run waits for the 2027-01-01 quota reset and the author's go.</p>
+    <!-- State: docs/RESUME.md (START HERE and update of 2026-12-14 01:50); reviews docs/reviews/d8r-fold0-results.md and docs/reviews/pv-final.md. -->
+  </div>
+</section>
+
+<section class="section" id="question">
+  <div class="wrap">
+    <h2>The two pre-registered questions</h2>
+    <!-- Question wording: docs/dl_plan.md Section 1; docs/dl_eval_protocol.md Section 1. -->
+    <blockquote class="quote">Does self-supervised pretraining on unlabelled Sentinel time series let a small
+    temporal transformer detect and date utility-scale construction with few labels better than the existing
+    gradient boosted detector?</blockquote>
+    <p>A second question was pre-registered on 2026-12-11, before any model for it was fitted, and it has three
+    parts about ground mounted PV:</p>
+    <!-- PV questions: docs/analysis_plan.md Section 17.1. -->
+    <ol class="hyp-list">
+      <li>Is ground mounted PV built and visible at the end of the series (2026-10)?</li>
+      <li>In which month does PV first become visible?</li>
+      <li>By how many months does that month precede registration and commissioning in the registry?</li>
+    </ol>
+    <p>The registry shows why the second question matters. On the export of 16 November 2026, 753 battery units
+    with 13,082.3&nbsp;MW gross were registered as planned <span class="tag observed">observed</span>. The 26
+    planned battery sites of 100&nbsp;MW or more hold 8,546.96&nbsp;MW, a share of 0.6533 of planned battery MW.
+    Among planned battery sites of 1 to 5&nbsp;MW, a share of 0.4721 already carry a planned commissioning date
+    in the past. The registry records intent; it does not say which of these sites are being built.</p>
+    <!-- 753 units and 13,082.3 MW: docs/data_card_registry.md Section 3 (observed); size class shares: results/dl/registry_pipeline_by_size.csv (battery In Planung >=100: 26 sites, 8,546.96 MW, share 0.6533; battery In Planung 1-5: share_planned_date_in_past 0.4721). -->
+  </div>
+</section>
+
+<section class="section alt" id="data-model">
+  <div class="wrap">
+    <h2>Data, model, compute</h2>
+    <h3>Data</h3>
+    <p>The queue holds 410 sites in spatial folds built from 50&nbsp;km blocks, with sites within 2&nbsp;km of
+    each other kept in one fold. Folds 1 to 4 hold 328 development sites in 109 blocks, with 28 battery sites
+    and 29 to 31 PV sites and 24 negatives per fold. The negatives include hard look-alikes (greenhouses,
+    industrial yards, car parks, quarries, warehouse roofs) and random land. The class target is the registry
+    identity of the site; registry dates, status and capacity never enter a model.</p>
+    <!-- Queue and folds: results/timeline/split_v1_summary.csv; development counts: results/dl/d5_cv_summary.csv, results/dl/d6_cv_summary.csv; strata: results/dl/d5_cv_by_stratum.csv (44 hard and 52 random negatives). -->
+    <p>Each site is a stack of 118 months from 2017-01 to 2026-10 with the Sentinel-2 bands B02, B03, B04, B08,
+    B11, B12 and the Sentinel-1 bands VV and VH on one fixed relative orbit, cut to 32 by 32 pixels at
+    10&nbsp;m, with a validity mask for every pixel and month. Cloudy, snowy or missing months stay missing and
+    enter the model as masked tokens. Nothing is interpolated.</p>
+    <!-- Series: results/dl/d5_meta.json (n_months 118); bands and masks: docs/dl_eval_protocol.md Section 2.1. -->
+    <p>For pretraining, 300 further unlabelled sites were fetched through Earth Engine: 76 registry battery
+    sites, 74 registry PV sites, 75 OpenStreetMap look-alikes and 75 random land points. Pool sites were dropped
+    if they lay in a fold-0 block or within 2&nbsp;km of any fold-0 or queue site, and the guard passed in every
+    split. Per split, pool sites in blocks of the validation fold were dropped as well, leaving 225, 236, 239
+    and 226 pool sites.</p>
+    <!-- Pool: results/dl/d7b_pool_summary.csv; guard: results/dl/d6b_pool_check.csv. -->
+    <h3>The model</h3>
+    <p>Three parts. A small convolutional encoder turns each month's 32 by 32 pixel stack, with its validity
+    masks, into one token (channel widths 24, 32, 48, 64). A temporal transformer with 2 layers, 4 heads and
+    width 64 reads the month tokens with a learned calendar month embedding; fully missing months are padded
+    out of attention rather than encoded. A linear head predicts the site class. The classifier has 135,147
+    parameters. The PV track reuses the encoder and transformer with a two class head and adds a monotone
+    two state decoder that reads the series truncated at each month.</p>
+    <!-- Architecture and parameters: results/dl/d5_meta.json (n_parameters 135147, widths 24/32/48/64, n_layers 2, n_heads 4); decoder: docs/analysis_plan.md Section 17.4, src/bo/dl/pv.py. -->
+    <p>Training used a batch size of 16, learning rate 0.001, weight decay 0.05, at most 40 epochs and random
+    month dropout of 0.15. Runs ran on an Apple M1 laptop through PyTorch MPS, with peak resident memory of
+    3,765.75&nbsp;MB in the largest run.</p>
+    <!-- Training: results/dl/d5_meta.json; memory: results/dl/d8_meta.json. -->
+    <h3>Labels</h3>
+    <p>On folds 1 to 4 the image labels come from the model labeller ai_v3, a general purpose language model
+    (GLM 5.3 Flash) that read the same blind Sentinel panels as the labelling app, without registry fields. On
+    fold 0, where the author labelled the same items, its class labels agree with the author's at kappa 0.079
+    (95 % block interval -0.008 to 0.162). It sets the Task A filter of the PV track, the Task B timing
+    reference and the D9 targets. The fold-0 scoring of the D8r comparison does not use image labels at all: its
+    truth is the stratum class, the registry identity of the site.</p>
+    <!-- ai_v3: docs/analysis_plan.md Section 13 rows of 2026-12-03, 2026-12-04 and 2026-12-09; kappa: results/labels/model_author_agreement.csv; fold-0 truth: results/dl/d8r_fold0_meta.json. -->
+  </div>
+</section>
+
+<section class="section" id="evaluation">
+  <div class="wrap">
+    <h2>How it is evaluated</h2>
+    <ul class="hyp-list">
+      <li><strong>Spatial cross-validation.</strong> Four folds over the development data; each fold is held out
+      once and the model trains on the other three. Every result is pooled over the four held-out folds, so each
+      development site is scored once per seed by a model that never saw it or its 50&nbsp;km block.</li>
+      <li><strong>Seeds.</strong> Three fine-tuning seeds per arm in D6, D6b and D8, five new ones in D8r, five
+      in the PV arms SC and GBt and three in PT. The arm metric averages the seeds.</li>
+      <li><strong>Label fractions.</strong> 10, 25, 50 and 100 % of the training sites of each split, subsampled
+      by class; the protocol asks for subsampling by 2&nbsp;km cluster, and that deviation is recorded.</li>
+      <!-- Deviation: docs/analysis_plan.md Section 13, D8 subsampling row; results/dl/d8_meta.json. -->
+      <li><strong>Intervals.</strong> Percentile intervals from a paired bootstrap over the 50&nbsp;km blocks,
+      B&nbsp;=&nbsp;2,000 for D8 and the PV tables and B&nbsp;=&nbsp;10,000 for D8r and the fold-0 test, with
+      both arms of a contrast resampled on the same draws and the seeds averaged inside each replicate.</li>
+      <!-- Interval columns name B and the resampling unit: results/dl/d8_contrasts.csv, d8r_contrasts.csv, d8r_fold0_contrasts.csv, pv_dev_taskA_summary.csv. -->
+      <li><strong>Meaningful difference.</strong> 0.05 in macro F1, fixed in the protocol before any result.</li>
+      <!-- docs/dl_eval_protocol.md Section 6.2. -->
+      <li><strong>Guards.</strong> Fold 0 is dropped by the loader before any array reaches a model; only the
+      separate fold-0 module loads it, once. A shared deny list refuses registry columns in every frame passed
+      to a model. Normalisation statistics come from training rows only. Tests cover each guard.</li>
+      <!-- Guards: src/bo/dl/guards.py, tests/test_dl_guards.py; review docs/reviews/dl-d8.md Response. -->
+      <li><strong>Shortcut probe.</strong> Models that see no ground content (validity masks, acquisition
+      metadata, location, quality flags) are trained and every result is flagged if a cue-only model comes
+      within 0.05 macro F1 of the transformer.</li>
+      <!-- docs/assumptions.md Part 17b, DLA10; results/dl/shortcut_probe.csv. -->
+    </ul>
+    <p>Status of the protocol: it is a draft and not frozen. Its design choices were registered after the D5 to
+    D8 development numbers had been seen, so that registration is late, not blind. The D8 plan was written
+    before any D8 part was trained, with the D5, D6 and D6b results known. D8r and the PV track were each
+    written into the analysis plan before their first model was trained.</p>
+    <!-- docs/assumptions.md Part 17b; docs/analysis_plan.md Sections 13, 16 and 17. -->
+  </div>
+</section>
+
+<section class="section alt" id="development">
+  <div class="wrap">
+    <h2>What the development folds say</h2>
+    <p>Every number in this section is macro F1 over the three classes on the 328 development sites, pooled out
+    of fold, with 95 % block bootstrap intervals unless stated otherwise. All of it is development evidence on
+    folds 1 to 4, and all of it is <span class="tag detected">detected</span>. The one held-out test is in the
+    next section.</p>
+
+    <div class="part">
+      <h3>Pretraining does not help at this data scale</h3>
+      <p>Masked pretraining hides 40 % of the month tokens and drops a whole sensor with probability 0.15, and
+      the model reconstructs the hidden values. No label of any kind enters. Two variants were run: D6
+      pretrains on the imagery of the training folds of each split, D6b adds the 300 unlabelled pool sites. The
+      table holds every pooled contrast against training from scratch.</p>
+      <!-- Pretraining setup: results/dl/d6_meta.json, results/dl/d6b_meta.json; all rows: results/dl/d6_label_efficiency.csv, results/dl/d6b_cv_summary.csv, results/dl/d8_contrasts.csv (contrast pool_default_minus_scratch, 95 % block intervals). -->
+      <table class="dt">
+        <caption>Pool and labelled site pretraining minus training from scratch, macro F1</caption>
+        <tr><th>Comparison</th><th>Labels</th><th class="num">Difference</th><th class="num">95 % block interval</th></tr>
+        <tr><td class="rowlabel">D6, labelled sites</td><td>25 %</td><td class="num">+0.028</td><td class="num">-0.014 to 0.068</td></tr>
+        <tr><td class="rowlabel">D6, labelled sites</td><td>100 %</td><td class="num">-0.031</td><td class="num">-0.062 to -0.002</td></tr>
+        <tr><td class="rowlabel">D6b, pool added</td><td>25 %</td><td class="num">+0.036</td><td class="num">-0.003 to 0.075</td></tr>
+        <tr><td class="rowlabel">D6b, pool added</td><td>100 %</td><td class="num">-0.067</td><td class="num">-0.110 to -0.026</td></tr>
+        <tr><td class="rowlabel">D6b, check arm, default schedule</td><td>100 %</td><td class="num">-0.022</td><td class="num">-0.051 to 0.003</td></tr>
+        <tr><td class="rowlabel">D8, pool arm</td><td>10 %</td><td class="num">-0.021</td><td class="num">-0.052 to 0.013</td></tr>
+        <tr><td class="rowlabel">D8, pool arm</td><td>25 %</td><td class="num">+0.037</td><td class="num">-0.004 to 0.078</td></tr>
+        <tr><td class="rowlabel">D8, pool arm</td><td>50 %</td><td class="num">-0.057</td><td class="num">-0.088 to -0.025</td></tr>
+        <tr><td class="rowlabel">D8, pool arm</td><td>100 %</td><td class="num">-0.022</td><td class="num">-0.051 to 0.003</td></tr>
+      </table>
+      <p>Read against the 0.05 margin, a meaningful gain is ruled out at 10, 50 and 100 % of the labels and not
+      ruled out at 25 %. A linear probe on frozen encoders gave mean macro F1 of 0.578 for the pool encoder,
+      0.562 for the D6 encoder and 0.532 for a randomly initialised encoder, point estimates over four splits
+      without an interval, so pretraining encoded some class information without changing the fine-tuned
+      classifier. Several choices favoured the pretrained arms, among them three schedules for the pretrained
+      arms against one for scratch, so the negative result is not an artefact of them.</p>
+      <!-- Frozen probe: results/dl/d6b_probe.csv; schedule asymmetry: results/dl/d6b_meta.json; review docs/reviews/dl-d8.md M3. -->
+    </div>
+
+    <div class="part">
+      <h3>Against the untuned same-cache comparator (D8, exploratory)</h3>
+      <p>The D5 and D8 comparator is a gradient boosted classifier on the same image cache, with fixed
+      hyperparameters and no tuning. It is not the tuned physics feature detector; the confirmatory comparison
+      against that one is D8r below.</p>
+      <!-- Comparator: results/dl/d5_meta.json; assumption DL5 in docs/assumptions.md Part 17. -->
+      <table class="dt">
+        <caption>Scratch transformer versus same-cache gradient boosting, primary population, macro F1</caption>
+        <tr><th>Labels</th><th class="num">Transformer</th><th class="num">Gradient boosting</th><th class="num">Difference</th><th class="num">97.5 % block interval</th></tr>
+        <tr><td>25 %</td><td class="num">0.493</td><td class="num">0.511</td><td class="num">-0.018</td><td class="num">-0.073 to 0.035</td></tr>
+        <tr><td>100 %</td><td class="num">0.654</td><td class="num">0.592</td><td class="num">+0.061</td><td class="num">0.001 to 0.122</td></tr>
+      </table>
+      <!-- results/dl/d8_summary.csv and results/dl/d8_contrasts.csv (contrast scratch_minus_gb, rows of fraction 0.25 and 1.0, 97.5 % columns). -->
+      <p>The independent review gives three reasons to treat the 100 % cell as exploratory: both of its sides
+      had been computed and read before the D8 plan was written; its lower bound of 0.001 lies within bootstrap
+      Monte Carlo error of zero, and reruns with nine other bootstrap seeds give lower bounds of 0.0010 to
+      0.0066; and one of the three seeds shows a difference of only 0.014 against 0.086 and 0.084 for the
+      others, while the transformer's epochs are chosen on an inner fold and the gradient boosted model gets no
+      equivalent tuning.</p>
+      <!-- M1 to M3: docs/reviews/dl-d8.md; Monte Carlo bounds: results/dl/d8_review_mc_bounds.csv; per seed differences: results/dl/d8_contrasts.csv. -->
+    </div>
+
+    <div class="part">
+      <h3>Against the tuned physics feature comparator (D8r, confirmatory development)</h3>
+      <p>D8r answers the review. Its arms, seeds, populations, interval and decision rule were written into the
+      analysis plan before any D8r model was trained, and every D8r command checked the hash of that section.
+      Five training seeds were used that no earlier run had used. The comparator GBp is the one the protocol
+      registers: a three class gradient boosted classifier on site summaries of the 50 allow-listed physics
+      features of the main project, 250 inputs, tuned over an 8-entry grid inside each training split; the outer
+      fold never entered tuning.</p>
+      <!-- Pre-registration and freeze hash: docs/analysis_plan.md Section 16, results/dl/d8r_meta.json; GBp setup: results/dl/d8r_meta.json. -->
+      <table class="dt">
+        <caption>D8r primary population (256 sites in 106 blocks, co-located and planned sites out), macro F1, mean over 5 runs</caption>
+        <tr><th>Labels</th><th class="num">Transformer</th><th class="num">GBp</th><th class="num">Difference</th><th class="num">97.5 % block interval</th><th>Decision</th></tr>
+        <tr><td>100 %</td><td class="num">0.683</td><td class="num">0.656</td><td class="num">+0.027</td><td class="num">-0.041 to 0.094</td><td>inconclusive</td></tr>
+        <tr><td>25 %</td><td class="num">0.522</td><td class="num">0.539</td><td class="num">-0.017</td><td class="num">-0.069 to 0.033</td><td>inconclusive</td></tr>
+      </table>
+      <!-- results/dl/d8r_summary.csv and results/dl/d8r_contrasts.csv; decisions in results/dl/d8r_meta.json. -->
+      <p>Neither cell meets the rule for a pooled verdict. At 100 % the lower bound lies above -0.05, which the
+      protocol reads as non-inferiority; at 25 % it lies below, so non-inferiority is not shown there. The Monte
+      Carlo standard errors of the four bounds lie between 0.0008 and 0.0013, so the decisions do not depend on
+      the bootstrap seed. Secondary contrasts at 100 %: the transformer beat the untuned same-cache model by
+      +0.082 (0.024 to 0.139), physics features beat the untuned same-cache model by +0.054 (-0.010 to 0.116),
+      and the transformer beat GBp on all 328 development sites by +0.046 (-0.008 to 0.098). The margin over the
+      untuned model largely disappears once gradient boosting gets the physics features and tuning. By registry
+      size class at 100 % labels, the transformer recalled 0.650 of battery sites of 1 to 5&nbsp;MW (0.521 to
+      0.759, 28 sites) and GBp 0.679 (0.519 to 0.833), so the small site advantage of D8 does not appear against
+      GBp.</p>
+      <!-- Secondary contrasts and size recall: results/dl/d8r_contrasts.csv, results/dl/d8r_size_recall.csv. -->
+    </div>
+
+    <div class="part">
+      <h3>Sensor ablation</h3>
+      <p>Each sensor was removed by setting its validity mask to zero in training and validation, so that months
+      holding only that sensor became missing months; the architecture stayed the same.</p>
+      <table class="dt">
+        <caption>Inputs at 100 % labels, macro F1, difference against both sensors</caption>
+        <tr><th>Inputs</th><th class="num">Macro F1</th><th class="num">Difference</th><th class="num">95 % block interval</th></tr>
+        <tr><td>Both sensors</td><td class="num">0.654</td><td class="num"></td><td class="num"></td></tr>
+        <tr><td>Sentinel-1 only</td><td class="num">0.534</td><td class="num">-0.120</td><td class="num">-0.163 to -0.077</td></tr>
+        <tr><td>Sentinel-2 only</td><td class="num">0.646</td><td class="num">-0.008</td><td class="num">-0.040 to 0.025</td></tr>
+      </table>
+      <!-- results/dl/d8_summary.csv and results/dl/d8_contrasts.csv (scratch_s1only_minus_scratch, scratch_s2only_minus_scratch). -->
+      <p>The interval for Sentinel-2 only lies inside the 0.05 margin on both sides, so on these sites the radar
+      adds no measurable class information to the optical series. The Sentinel-1 only score may itself be
+      inflated by coverage: every battery site has all 118 Sentinel-1 months, while some negatives miss months.
+      It is best read as an upper bound on what the radar content alone supports.</p>
+      <!-- Coverage: results/dl/d8_review_s1_coverage.csv. -->
+    </div>
+
+    <div class="part">
+      <h3>Shortcut probe</h3>
+      <p>The reference is the single-seed D5 scratch transformer at 0.678 on all development sites. Models that
+      see no ground content scored:</p>
+      <table class="dt">
+        <caption>Cue-only arms against the transformer reference, macro F1</caption>
+        <tr><th>Cue-only arm</th><th class="num">Macro F1</th></tr>
+        <tr><td>Gradient boosting on mask patterns</td><td class="num">0.437</td></tr>
+        <tr><td>Gradient boosting on acquisition metadata</td><td class="num">0.358</td></tr>
+        <tr><td>Gradient boosting on quality flags</td><td class="num">0.366</td></tr>
+        <tr><td>Gradient boosting on location</td><td class="num">0.352</td></tr>
+        <tr><td>Gradient boosting on all cues</td><td class="num">0.455</td></tr>
+        <tr><td>Transformer on masks only, pixel values set to 0</td><td class="num">0.334</td></tr>
+      </table>
+      <!-- results/dl/shortcut_probe.csv. -->
+      <p>The best cue-only arm lies 0.223 below the reference (paired block interval -0.291 to -0.155), so no
+      arm comes within the 0.05 flag margin and the transformer's result is not explained by coverage alone.
+      Coverage does carry some class signal, since the mask pattern model scores above the roughly 0.33 expected
+      by chance; the mask only transformer is a weak probe, below chance in every fold, so the gradient boosted
+      mask arm is the binding bound.</p>
+      <!-- docs/reviews/dl-d8.md Response; results/dl/shortcut_probe.csv. -->
+    </div>
+
+    <div class="part">
+      <h3>The monthly state head stopped at its gate (D9)</h3>
+      <p>The second goal was a per month state head, from undisturbed through cleared and under construction to
+      complete, trained on monthly targets from imagery labels, never from registry dates. Targets, a censored
+      loss for months inside uncertain event brackets, monotone decoding and the multi-task head are implemented
+      and tested. The protocol set a minimum training base of 40 dated starts and 40 dated completions before
+      any model may be fitted. The registered development labeller gives 34 dated starts and 33 dated completions
+      pooled, of which battery contributes 5 starts and 4 completions and PV 29 and 29. The gate is not met, so
+      no state head was trained and no comparison with the hidden Markov model was run; one development fold
+      holds no dated battery target at all.</p>
+      <!-- Gate: docs/assumptions.md Part 17b, DLA11; counts: results/dl/d9_feasibility.csv, results/dl/d9_meta.json; fold: results/dl/d9_feasibility_by_fold.csv. -->
+    </div>
+  </div>
+</section>
+
+<section class="section" id="fold0">
+  <div class="wrap">
+    <h2>The one held-out test: fold 0, one shot</h2>
+    <p>Both D8r arms were retrained on all 328 development sites with the configuration frozen at the end of
+    Section 16 of the analysis plan, five runs each at 100 % and 25 % of the labels, and fold 0 was loaded once,
+    after the trained models had been frozen by hash. The two primary cells were then compared with the decision
+    rule of the development comparison, on a paired 50&nbsp;km block bootstrap over the fold-0 blocks with
+    B&nbsp;=&nbsp;10,000. The run is logged in the append-only run log as attempt d8r-3bd9da120f, and the results
+    review signed it off as valid.</p>
+    <!-- Setup: docs/analysis_plan.md Section 16 frozen configuration; results/dl/fold0_runs.csv; results/dl/d8r_fold0_meta.json; review docs/reviews/d8r-fold0-results.md. -->
+    <table class="dt">
+      <caption>Fold 0, primary population: 65 sites in 27 blocks, 24 negatives, 20 PV, 21 battery; truth is the stratum class (observed)</caption>
+      <tr><th>Labels</th><th class="num">Transformer</th><th class="num">GBp</th></tr>
+      <tr><td>100 %</td><td class="num">0.689 (0.603 to 0.770)</td><td class="num">0.727 (0.609 to 0.822)</td></tr>
+      <tr><td>25 %</td><td class="num">0.553 (0.491 to 0.610)</td><td class="num">0.677 (0.591 to 0.733)</td></tr>
+    </table>
+    <!-- results/dl/d8r_fold0_summary.csv. -->
+    <table class="dt">
+      <caption>Fold 0, primary contrasts, transformer minus GBp</caption>
+      <tr><th>Labels</th><th class="num">Difference</th><th class="num">97.5 % block interval</th><th>Decision</th><th>Protocol reading</th></tr>
+      <tr><td>100 %</td><td class="num">-0.038</td><td class="num">-0.172 to 0.110</td><td>inconclusive</td><td>below the 0.05 margin</td></tr>
+      <tr><td>25 %</td><td class="num">-0.124</td><td class="num">-0.207 to -0.016</td><td>GB better</td><td>meaningful size</td></tr>
+    </table>
+    <!-- results/dl/d8r_fold0_contrasts.csv; the protocol reading column quotes the file. -->
+    <p>The two cells disagree, so there is no pooled verdict. On the development folds the comparison was
+    inconclusive with a point estimate of +0.027 above GBp with all labels; on fold 0 it is -0.038, and the
+    lower bound of -0.172 lies below -0.05, so the non-inferiority reading of the development comparison is not
+    reproduced. The interval is wide enough to include a gain of 0.110 for the transformer as well, so the
+    100 % cell does not show GBp to be better. With 25 % of the labels the gradient boosting is better, by more
+    than the 0.05 margin in the point estimate. The Monte Carlo standard errors of the four bounds lie between
+    0.0013 and 0.0017, and across ten bootstrap seeds the upper 25 % bound stayed between -0.0164 and -0.0115,
+    so the "GB better" decision does not depend on the bootstrap seed.</p>
+    <!-- results/dl/d8r_fold0_contrasts.csv (mcse and mc ranges); results/dl/d8r_contrasts.csv for the development point estimate. -->
+    <p>By class at 25 %, the transformer's deficit lies in the negative and battery classes, with F1 of 0.427
+    and 0.470 against 0.644 and 0.680 for GBp; on PV it scored 0.762 against 0.707. GBp gave the same macro F1
+    in all five runs at 100 %, so the run spread in that cell comes from the transformer seeds.</p>
+    <!-- results/dl/d8r_fold0_summary.csv. -->
+    <p>Secondary rows, on all 82 fold-0 sites with 12 of them co-located, point the same way. Under protocol
+    2.3(a), where a co-located site counts as correct if the prediction is any technology present at the chip,
+    the difference is -0.020 (-0.133 to 0.106) at 100 % and -0.094 (-0.164 to -0.008) at 25 %. Under the
+    stratum class convention of the development folds it is -0.036 (-0.140 to 0.077) and -0.118 (-0.180 to
+    -0.042). Both scoring rules were fixed before fold 0 was loaded.</p>
+    <!-- Secondary rows: results/dl/d8r_fold0_contrasts.csv; pre-fix: docs/analysis_plan.md Section 13 row of 2026-12-12 before the D8r fold-0 run. -->
+    <p>None of the 28 stop rule checks fired; the highest single run macro F1 was 0.757, far below the 0.95
+    stop. The recall stop on the 1 to 5&nbsp;MW class needs at least 10 sites in a cell, every such fold-0 cell
+    holds 5 to 9, so all 16 recall checks were inert. That the rule would be inert was recorded before the run,
+    and no substitute rule was added. One of these inert cells would have met the condition: GBp at 100 %
+    recalled 1.0 of the 6 PV sites of 1 to 5&nbsp;MW in the primary population.</p>
+    <!-- Stop checks: results/dl/d8r_fold0_meta.json; inert rule and disclosure: docs/analysis_plan.md Section 13 row of 2026-12-12; cell: results/dl/d8r_fold0_size_recall.csv. -->
+    <p>What this means for the track: with all labels the test cannot separate the transformer from the tuned
+    physics feature detector, and the transformer's development non-inferiority is not shown on the test fold.
+    With few labels the physics feature gradient boosting is the better classifier on this test. Fold 0 is now
+    spent for this comparison; only a further held-out set, fixed before any model sees it and larger than 65
+    sites, could show whether the transformer matches GBp there.</p>
+    <!-- docs/paper/dl_writeup_draft.md Section 8; docs/reviews/d8r-fold0-results.md. -->
+  </div>
+</section>
+
+<section class="section alt" id="pv">
+  <div class="wrap">
+    <h2>The PV visibility track</h2>
+    <p>In the classification track the target is the registry class, so a planned site counts as positive
+    although nothing may be built there. The PV track sets the target to what the imagery shows. Its three
+    questions are the three parts of the pre-registered Section 17; everything below is
+    <span class="tag detected">detected</span> model output against observed registry dates and
+    <span class="tag observed">observed</span> site lists, on development folds 1 to 4.</p>
+
+    <div class="part">
+      <h3>Design</h3>
+      <ul class="hyp-list">
+        <li><strong>Sites.</strong> The primary population holds 621 sites in 128 blocks with 366 positives:
+        307 from the PV1 Earth Engine list (registry ground PV sites inside or within 200&nbsp;m of an
+        OpenStreetMap solar polygon), 35 from the queue where the ai_v3 label and the registry agree, and 24
+        from the pool. The negatives are the confusers: look-alikes, battery sites without PV and pilot sites.
+        Random land does not set the threshold.</li>
+        <!-- Population: results/dl/pv_meta.json (n_primary 621, n_pos 366, n_blocks 128); composition: results/dl/pv_dev_taskA_by_group.csv; PV1 list: docs/research/pv_labels.md. -->
+        <li><strong>Guards.</strong> Folds 1 to 4 of the existing 50&nbsp;km blocks; fold 0 is never loaded.
+        Registry identity, status and capacity enter only as filters and evaluation strata. Registry dates are
+        read only by the lead step, after the detected months had been frozen by hash. There is no temporal
+        hold-out, because the Task A target is the state at 2026-10; the guard is spatial only.</li>
+        <!-- docs/analysis_plan.md Section 17.4; results/dl/pv_meta.json. -->
+        <li><strong>Arms.</strong> SC, the scratch transformer (5 runs); PT, the same transformer fine-tuned
+        from a pretrained encoder (3 runs); GBt, tuned gradient boosting on the same-cache yearly summaries
+        (5 runs); GB-mask and GB-cues probes; and, added after the leakage audit, the Sentinel-1 VV median alone
+        and a logistic regression on five last-12-month band medians.</li>
+        <!-- Baselines: docs/analysis_plan.md Section 13, DV-PV1b; arms: src/bo/dl/pv.py. -->
+        <li><strong>Metric.</strong> Recall at a false positive rate of 0.05 against the confuser negatives, on
+        pooled out-of-fold scores.</li>
+        <!-- docs/analysis_plan.md Section 17.3. -->
+        <li><strong>Task B.</strong> For each month t the out-of-fold transformer scores the series truncated at
+        t; a monotone two state decoder at threshold 0.5 gives D, the first month on the PV state. Step 2
+        estimates the lead with a truncation aware nonparametric maximum likelihood estimator, with right
+        censoring at the registry snapshot and right truncation for sites drawn from the registry.</li>
+        <!-- docs/analysis_plan.md Section 17.4; src/bo/dl/pv.py. -->
+        <li><strong>Readings.</strong> Four confirmatory readings form one Holm family at 0.05: SC works on Task
+        A, SC minus GBt, the registration lead L_R and the commissioning lead L_C. Everything else is
+        exploratory. Stop rules send the run to a leakage audit, among them a run mean average precision of
+        0.99 or more for any arm.</li>
+        <!-- docs/analysis_plan.md Section 17.3. -->
+      </ul>
+    </div>
+
+    <div class="part">
+      <h3>What happened</h3>
+      <p>The Task A stop rule fired: SC, PT and GBt reached a run mean average precision of 0.99 or more on the
+      primary population. The leakage audit found no leakage and no fetch artefact: a source probe on negatives
+      reached ROC AUC 0.551 (0.493 to 0.604), below its flag of 0.70. The population is easy: 307 of the 366
+      positives are chips centred on OpenStreetMap-mapped parks, and within the queue and pool rows no arm
+      reaches 0.99, with SC average precision 0.956 there. The audit also found that site context separates PV
+      sites from the look-alike negatives before any panel exists: gradient boosting on 2017 imagery alone
+      reaches ROC AUC 0.944 (0.911 to 0.970) on queue PV sites whose first structures came later. PV parks sit
+      on open farmland; quarries, yards and battery sites do not. Task A became exploratory under deviation
+      DV-PV1: both Task A readings are recorded as "not read (stop rule fired)", and the Holm family of four is
+      kept, which is at least as strict as the pre-registered adjustment.</p>
+      <!-- Stop: results/dl/pv_meta.json; audit: docs/reviews/pv-leakage-audit.md; source probe: results/dl/pv_source_probe.csv; context: results/dl/pv_site_context_auc.csv; within queue and pool: results/dl/pv_dev_taskA_summary.csv; readings: results/dl/pv_primary_readings.csv. -->
+    </div>
+
+    <div class="part">
+      <h3>Task A: is PV visible (exploratory, the stop rule fired)</h3>
+      <table class="dt">
+        <caption>Primary population, 621 sites, recall at FPR 0.05 and ROC AUC, 95 % block intervals</caption>
+        <tr><th>Arm</th><th class="num">Recall at FPR 0.05</th><th class="num">ROC AUC</th><th class="num">Recall, 1 to 5 MW (127 parks)</th></tr>
+        <tr><td class="rowlabel">SC transformer</td><td class="num">0.983 (0.967 to 0.993)</td><td class="num">0.988</td><td class="num">0.965 (0.937 to 0.987)</td></tr>
+        <tr><td class="rowlabel">PT transformer</td><td class="num">0.979 (0.968 to 0.992)</td><td class="num">0.989</td><td class="num">0.966 (0.935 to 0.991)</td></tr>
+        <tr><td class="rowlabel">GBt gradient boosting</td><td class="num">0.918 (0.872 to 0.969)</td><td class="num">0.986</td><td class="num">0.780 (0.706 to 0.859)</td></tr>
+        <tr><td class="rowlabel">Five feature logistic regression</td><td class="num">0.776 (0.717 to 0.868)</td><td class="num">0.960</td><td class="num">0.496 (0.411 to 0.587)</td></tr>
+        <tr><td class="rowlabel">Sentinel-1 VV median alone</td><td class="num">0.686 (0.445 to 0.813)</td><td class="num">0.926</td><td class="num">0.449 (0.361 to 0.545)</td></tr>
+        <tr><td class="rowlabel">Cue-only probe</td><td class="num">0.156 (0.089 to 0.267)</td><td class="num">0.719</td><td class="num">0.063 (0.023 to 0.112)</td></tr>
+      </table>
+      <!-- Recall and AUC: results/dl/pv_dev_taskA_summary.csv; 1 to 5 MW intervals: results/dl/pv_dev_taskA_by_group.csv. -->
+      <p>The pooled numbers are dominated by PV1. Read by source, the simple baselines come close: in the queue
+      rows only (147 sites, 35 positives) SC scores 0.983, GBt 0.971 and the regression 0.971; on queue plus
+      pool (236 sites, 59 positives) SC scores 0.963, GBt 0.983 and the regression 0.932, with SC minus GBt
+      -0.020 (-0.069 to 0.079) and SC minus the regression +0.031 (-0.013 to 0.142). The transformer's clear
+      margin is among parks of 1 to 5&nbsp;MW, almost all of them OpenStreetMap-mapped parks centred in the
+      chip: on the PV1 rows only, SC minus the regression is +0.263 (0.108 to 0.410).</p>
+      <!-- By source: results/dl/pv_dev_taskA_summary.csv; contrasts: results/dl/pv_dev_taskA_contrasts.csv. -->
+      <p>At the SC threshold the share of negatives flagged as PV was 0.121 for battery sites (0.060 to 0.194),
+      0.025 for look-alikes and 0.052 for random land. Battery construction is the most frequent confuser.</p>
+      <!-- results/dl/pv_dev_taskA_by_group.csv (flag_rate_at_primary_threshold). -->
+      <h3>Other truths, computed late under DV-PV1d</h3>
+      <table class="dt">
+        <caption>SC recall at FPR 0.05 on alternative label selections</caption>
+        <tr><th>Population</th><th class="num">Sites</th><th class="num">Positives</th><th class="num">SC recall</th></tr>
+        <tr><td>Registry plus OpenStreetMap, no ai_v3 label needed</td><td class="num">645</td><td class="num">390</td><td class="num">0.972 (0.955 to 0.986)</td></tr>
+        <tr><td>Registry decides conflicts</td><td class="num">913</td><td class="num">454</td><td class="num">0.948 (0.929 to 0.967)</td></tr>
+        <tr><td>Pure visibility, ai_v3 decides conflicts</td><td class="num">913</td><td class="num">366</td><td class="num">0.525 (0.393 to 0.700)</td></tr>
+      </table>
+      <!-- results/dl/pv_dev_label_selection.csv; GBt 0.467 and the regression 0.473 on pure visibility are in the same file. -->
+      <p>Under the pure visibility truth, the 88 queue sites where the registry has PV and the model labeller
+      sees none count as negatives. SC scores 0.805 of them above its threshold (0.729 to 0.878), against 0.989
+      of the 35 queue positives. Whether the transformer or the labeller is right on these sites cannot be
+      decided without human labels. The gap of 0.184 (0.111 to 0.269) lies below the pre-registered flag of
+      0.20, so Task A is not marked label selection dependent, although its interval reaches past the flag.</p>
+      <!-- results/dl/pv_dev_label_selection.csv. -->
+      <h3>What a national scan would see</h3>
+      <table class="dt">
+        <caption>Projection to a national scan at the OpenStreetMap ground PV prevalence of 0.0011 of land area</caption>
+        <tr><th>Arm</th><th class="num">Random land FPR</th><th class="num">False positives per 1,000 km2</th><th class="num">Precision at scan prevalence</th></tr>
+        <tr><td class="rowlabel">SC transformer</td><td class="num">0.052 (0.034 to 0.072)</td><td class="num">507 (329 to 702)</td><td class="num">0.020 (0.015 to 0.031)</td></tr>
+        <tr><td class="rowlabel">PT transformer</td><td class="num">0.057 (0.032 to 0.086)</td><td class="num">558 (316 to 842)</td><td class="num">0.019 (0.012 to 0.032)</td></tr>
+        <tr><td class="rowlabel">GBt gradient boosting</td><td class="num">0.059 (0.029 to 0.094)</td><td class="num">574 (280 to 919)</td><td class="num">0.017 (0.011 to 0.036)</td></tr>
+        <tr><td class="rowlabel">Five feature logistic regression</td><td class="num">0.029 (0.010 to 0.054)</td><td class="num">287 (95 to 523)</td><td class="num">0.028 (0.016 to 0.082)</td></tr>
+      </table>
+      <!-- Random land FPR is detected: results/dl/pv_dev_taskA_extra.csv; the projection columns are modelled and marked as such in the same file; prevalence 0.0011 is the OpenStreetMap land share, a lower bound. -->
+      <p>The false positive rate on random land is <span class="tag detected">detected</span>; the projection to
+      false positives per 1,000&nbsp;km2 and the precision at the scan prevalence are
+      <span class="tag modelled">modelled</span>. At the scan prevalence the modelled precision of every arm is
+      about 0.02 to 0.03, so most flags on open land would be false. The Task A detector alone cannot serve as a
+      national scanner. Whether it is useful for monitoring a known list of candidate sites, such as
+      registry-planned sites, where the prior share of PV is higher, is untested.</p>
+      <p>Calibration on the primary population: SC reached a Brier score of 0.027 (0.018 to 0.037) and an
+      expected calibration error over 10 bins of 0.022 (0.015 to 0.034), against 0.050 and 0.036 for GBt and
+      0.084 and 0.046 for the regression. Descriptively, the share scored above the SC primary threshold is 0.805
+      for registry-PV sites without PV in the ai_v3 label (88 sites), 0.275 for registry-planned sites (72
+      sites, 0.184 to 0.370), 0.432 for pool battery sites without PV evidence (76 sites) and 0.800 for pool PV
+      sites not matched to an OpenStreetMap polygon (13 sites). These shares say how the detector scores the
+      sites, not whether PV is there.</p>
+      <!-- Calibration and excluded group shares: results/dl/pv_dev_taskA_extra.csv. -->
+    </div>
+
+    <div class="part">
+      <h3>Task B, step 1: the detected first PV month against image labels</h3>
+      <table class="dt">
+        <caption>SC at threshold 0.5 against the first visible structures of the model labeller, 29 queue items in 25 blocks</caption>
+        <tr><th>Statistic</th><th class="num">Value</th><th class="num">95 % block interval</th></tr>
+        <tr><td>Median absolute error, months</td><td class="num">0</td><td class="num">0 to 1</td></tr>
+        <tr><td>Share within 2 months</td><td class="num">0.793</td><td class="num">0.667 to 0.926</td></tr>
+        <tr><td>Mean absolute error, capped at 12 months</td><td class="num">2.0</td><td class="num">0.85 to 3.28</td></tr>
+        <tr><td>Not detected</td><td class="num">0</td><td class="num"></td></tr>
+      </table>
+      <!-- results/dl/pv_taskB_image.csv (sc, tau 0.5, struct). -->
+      <p>The exploratory H2 reading is "supported", and the timing gate that allows the lead to be read was met.
+      The summary hides a heavy early tail: of the 29 items, 23 fall within 2 months, 1 falls 3 to 11 months
+      early, 2 fall 3 or more months late and 3 fall more than 24 months early. Against the completion bracket
+      the median absolute error is 2.0 months and the share within 2 months is 0.621.</p>
+      <!-- Reading and tails: results/dl/pv_taskB_image.csv, results/dl/pv_dev_taskB_timing_tails.csv. -->
+      <p>The reference is itself a model. On fold 0, where the author labelled the same panels, the labeller's
+      first structure months for PV differ from the author's by a median of 9 months on 5 sites, with no
+      overlapping bracket; agreement on PV presence has kappa 0.178 (0.054 to 0.331). Step 1 therefore checks D
+      against another Sentinel-based model, not against people or the ground.</p>
+      <!-- results/labels/model_author_agreement.csv. -->
+    </div>
+
+    <div class="part">
+      <h3>Task B, step 2: the lead over the registry</h3>
+      <p>The primary cohort for the registration lead L_R covers 143 sites in 80 blocks (101 from PV1, 20 from
+      the pool and 22 from the queue); the commissioning lead L_C covers 158 sites in 83 blocks. As
+      pre-registered, L_R leaves out 158 sites commissioned before the registry began, and the L_C cohort leaves
+      out 141 sites whose PV was already visible at the start of the series.</p>
+      <!-- Cohorts: results/dl/pv_taskB_lead.csv. -->
+      <p><strong>L_R, the pre-registered reading.</strong> Registration follows the first PV month detected in
+      Sentinel imagery: the reading is supported, with a Holm-adjusted p of 0.004. The median lead is at least
+      3.6 months (lower 98.75 % bound 1.5), reported as a bound because the distribution is not identified above
+      97 months: 141 of the 143 rows are truncated by the registry snapshot, and truncated rows carry no
+      information about leads beyond their bound. The 3.6 months are the median among leads up to 97 months,
+      with a 95 % block interval of 1.8 to 4.9; the unconditional median is at least that large. Two untruncated
+      queue rows decide the unidentified mass, and the review traced the heavier one to a gap in reference
+      matching, a battery site whose registry reference holds co-located PV but no ground PV unit within
+      300&nbsp;m.</p>
+      <!-- Reading: results/dl/pv_primary_readings.csv (Holm p 0.004); bound: results/dl/pv_lead_diagnostics.csv (reporting bound row: median at least 3.61, lower 98.75 % bound 1.48, interval 1.84 to 4.90, mass above 97 flagged not identified); diagnosis: docs/research/pv_lead_diagnostics.md; reference match: docs/reviews/pv-results.md B2. -->
+      <p><strong>L_C, the pre-registered reading.</strong> Commissioning follows the detected month by a median
+      of 2.8 months (95 % block interval 1.2 to 3.7; supported, Holm-adjusted p 0.004). The share of sites
+      commissioned in or before the detected month is 0.40 (0.33 to 0.49). First structures precede
+      commissioning, so a positive lead is expected for built parks. The median is sensitive to one site:
+      without the row that has no matched ground PV reference it is 1.5 months (1.2 to 3.5).</p>
+      <!-- results/dl/pv_taskB_lead.csv (median 2.786, 1.226 to 3.742; p_le0 0.40, 0.332 to 0.494); sensitivity: results/dl/pv_lead_diagnostics.csv (b2_excl_no_ground_pv_reference: 1.516, 1.161 to 3.484). -->
+      <p>Operators must register a unit within one month after commissioning, and first structures precede
+      commissioning, so positive leads are expected for built parks. Neither reading shows that the detector
+      sees planned projects before they are registered.</p>
+      <!-- Registration rule: docs/research/mastr.md, Known data-quality issues. -->
+      <h3>Three caveats that apply to both leads</h3>
+      <ul class="hyp-list">
+        <li>D is checked only against the model labeller on 29 queue items. No timing accuracy is claimed for
+        the 121 PV1 and pool sites of the L_R cohort.</li>
+        <!-- results/dl/pv_taskB_lead.csv. -->
+        <li>Site context before construction separates PV sites from confusers and can pull D earlier, which
+        biases both leads upward. The three items of step 1 that fall more than 24 months early show that this
+        happens.</li>
+        <!-- docs/reviews/pv-leakage-audit.md I2; DV-PV1b caveat in results/dl/pv_primary_readings.csv. -->
+        <li>Parks commissioned before the series began can be decoded in its first year. Among the 11 sites
+        first detected in 2018, the L_C median is -21.1 months, a detection lag at the start of the series and
+        not a property of the registry.</li>
+        <!-- results/dl/pv_taskB_lead.csv (L_C primary_cohort_by_detection_year 2018). -->
+      </ul>
+    </div>
+
+    <div class="part">
+      <h3>False detections and planned sites (post hoc check)</h3>
+      <p>From the frozen detections, 8 of 459 Task A negatives have a decoded PV month (0.017, 0.007 to 0.030);
+      battery sites account for 4 of them, out of 58. Among registry-planned PV sites, 14 of 72 have a decoded
+      PV month (0.194, 0.100 to 0.289). Of the 14, 3 are already PV at the start of the series and so are not
+      the planned project, 2 are first decoded before 2025 and 9 in 2025 to 2026. The model labeller says PV is
+      absent at 2 of them; the other 12 have no image label. None is confirmed by any label, and these
+      detections are not reported as early detection of planned parks.</p>
+      <!-- results/dl/pv_dev_taskB_false_detections.csv. -->
+    </div>
+
+    <div class="part" id="pv-figures">
+      <h3>Figures</h3>
+      <p>Aggregates only, built from the results files named in each caption; the canonical files sit in
+      <code>figures/pv/</code> in the repository and this folder is a serving copy. Every plotted quantity is
+      <span class="tag detected">detected</span> or <span class="tag modelled">modelled</span> as labelled.</p>
+      <div class="figrow">
+        <figure class="fig">
+          <img src="figures/pv/pv_fig1_taskA_recall_by_capacity.svg"
+               alt="Bar chart of Task A recall by capacity class for five arms; the 1 to 5 MW class shows the largest gaps between arms.">
+          <figcaption><span class="tag detected">detected</span> Task A recall at the primary 5 % false
+          positive rate threshold by capacity class, five arms, with 95 % intervals. Exploratory after the stop
+          rule (DV-PV1).<span class="credits">Figure: <code>bo.figures.pv</code>, from
+          <code>results/dl/pv_dev_taskA_by_group.csv</code>.</span></figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="figures/pv/pv_fig2_taskA_summary_by_population.svg"
+               alt="Dot and interval chart of ROC AUC and average precision lift per arm for five evaluation populations.">
+          <figcaption><span class="tag detected">detected</span> Task A ROC AUC and average precision lift per
+          arm for five evaluation populations, with 95 % intervals.<span class="credits">Figure:
+          <code>bo.figures.pv</code>, from <code>results/dl/pv_dev_taskA_summary.csv</code>.</span></figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="figures/pv/pv_fig3_taskB_timing_error.svg"
+               alt="Panel of timing error statistics for the decoded first PV month against image labels, with the count of early tails.">
+          <figcaption><span class="tag detected">detected</span> Task B step 1: median absolute error and share
+          within 2 months for SC and PT at threshold 0.5, first structure and complete events (n&nbsp;=&nbsp;29),
+          with the share of items more than 24 months off.<span class="credits">Figure:
+          <code>bo.figures.pv</code>, from <code>results/dl/pv_taskB_image.csv</code> and
+          <code>results/dl/pv_dev_taskB_timing_tails.csv</code>.</span></figcaption>
+        </figure>
+        <figure class="fig">
+          <img src="figures/pv/pv_fig4_lead_over_registry.svg"
+               alt="Interval chart of the median lead over the registry; the registration lead is drawn as a lower bound without a point estimate.">
+          <figcaption><span class="tag detected">detected</span> against <span class="tag observed">observed</span>
+          registry dates. Median lead over the registry: L_C primary, L_R pre-registered as a lower bound with
+          its Holm-adjusted p and no point estimate, plus the exploratory conditional L_R
+          median.<span class="credits">Figure: <code>bo.figures.pv</code>, from
+          <code>results/dl/pv_taskB_lead.csv</code>, <code>results/dl/pv_lead_diagnostics.csv</code> and
+          <code>results/dl/pv_primary_readings.csv</code>.</span></figcaption>
+        </figure>
+      </div>
+      <figure class="fig">
+        <img src="figures/pv/pv_fig5_false_detections.svg"
+             alt="Bar chart of the share of negatives and of registry-planned sites with a decoded PV month, by negative category.">
+        <figcaption><span class="tag detected">detected</span> Share of negatives and of registry-planned sites
+        with a decoded PV month, by negative category. None of the decoded planned sites is confirmed by any
+        label.<span class="credits">Figure: <code>bo.figures.pv</code>, from
+        <code>results/dl/pv_dev_taskB_false_detections.csv</code>.</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="part">
+      <h3>What would change the conclusions</h3>
+      <ul class="hyp-list">
+        <li><strong>Fold 0 for the PV track.</strong> A single scoring of the frozen PV configuration on fold 0,
+        only on the author's go, is the only test of the PV development readings. It waits for the Earth Engine
+        reset on 2027-01-01 and the author's fold-0 labels.</li>
+        <!-- docs/analysis_plan.md Section 17.5 and Section 13 row of 2026-12-12. -->
+        <li><strong>Author timing labels.</strong> The plan provides for pass-1 timing labels by the author on a
+        seeded sample of 30 PV1 parks. If the decoded month falls far from the author's dates there, the leads
+        lose their basis. No external lead claim should precede this check.</li>
+        <!-- docs/analysis_plan.md Section 17.4. -->
+        <li><strong>Context-matched negatives.</strong> Farmland within 1 to 5&nbsp;km of existing parks, drawn
+        from development blocks and fetched after the quota reset. If transformer recall at FPR 0.05 against
+        these negatives drops to the level of the simple baselines, Task A shows nothing beyond the land-cover
+        contrast. They need their own Section 13 entry first.</li>
+        <!-- docs/analysis_plan.md Section 13, DV-PV1 item (e). -->
+        <li><strong>Planned sites with a decoded PV month.</strong> An author check of these sites against
+        Sentinel-2 and, where licensed, orthophotos would show whether any planned park is seen under
+        construction. Until then none is.</li>
+        <!-- docs/paper/dl_writeup_draft.md Section 8. -->
+        <li><strong>A new held-out set for site classification.</strong> Fold 0 is spent for the D8r comparison.
+        Only a further held-out set, fixed before any model sees it and larger than 65 sites, could show whether
+        the transformer matches the tuned detector there.</li>
+        <!-- docs/paper/dl_writeup_draft.md Section 8. -->
+        <li><strong>More pool data and more dated labels.</strong> The pretraining pool was 300 sites, bounded
+        by disk and free compute; the 25 % cell is the only one where the development data leave room for a
+        meaningful gain. Six more dated starts and seven more dated completions would meet the pooled gate for
+        the state head, and human labels on the development folds would remove the model labeller caveat.</li>
+        <!-- results/dl/d7b_pool_summary.csv; results/dl/d9_meta.json; docs/paper/dl_writeup_draft.md Section 8. -->
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="next">
+  <div class="wrap">
+    <h2>Where the track stands, and what comes next</h2>
+    <p>The PV fold-0 runner is built and code reviewed: <code>src/bo/dl/pv_fold0.py</code> with the commands
+    <code>check</code>, <code>requirements</code>, <code>manifest</code>, <code>run</code>, <code>finish</code>,
+    <code>recover</code> and <code>release</code>. Its requirements table shows no data blocker: all 82 fold-0
+    queue sites carry an author pass-1 label and imagery in the cache, and the labels are not a blocker. The
+    secondary timing sample needs 172 sites, modelled at 27.64 EECU-h of Earth Engine; the January demand in
+    total is 49.66 EECU-h, before the context-matched farmland negatives, which are not counted.</p>
+    <!-- Runner and re-review: docs/reviews/pv-fold0-code.md; requirements: results/dl/pv_fold0_requirements.csv; dry run meta: data/processed/dl/pv_fold0_dryrun/ (2.6 h, fold 4 standing in). -->
+    <p>Earth Engine use in December reached 123.1 of the author's 125 EECU-h, so the fetches wait for the
+    2027-01-01 reset: the remaining 137 PV2 development sites, the 74-site large-park list and the secondary
+    sample. The PV fold-0 run itself needs the author's go in three steps, <code>manifest
+    --author-go</code>, the fetch, then <code>run --author-go</code>. A stop rule is expected to fire: the
+    full-size dry run with fold 4 standing in fired the average precision and the macro F1 stops, and a fired
+    stop means a mandatory leakage audit before any reading.</p>
+    <!-- Quota: results/imagery/quota_log.csv (December 123.1 of 125 EECU-h); sites left: results/dl/pv2_fetch_summary.csv (total row, n_left_for_january 137); dry run: docs/RESUME.md update of 2026-12-13 evening and 2026-12-14. -->
+    <p>Reviews of this track: <code>docs/reviews/dl-d5.md</code>, <code>dl-d8.md</code>,
+    <code>pv-prereg.md</code>, <code>pv-leakage-audit.md</code>, <code>pv-dv1.md</code>,
+    <code>pv-results.md</code>, <code>pv-final.md</code>, <code>d8r-fold0-code.md</code>,
+    <code>d8r-fold0-results.md</code>, <code>dl-writeup.md</code> and <code>dl-pv-closure.md</code>. The full
+    write-up draft, with the same numbers and their sources, is
+    <code>docs/paper/dl_writeup_draft.md</code>; its motivation paragraph is the author's to write.</p>
+    <!-- Review list: docs/reviews/ as named; write-up: docs/paper/dl_writeup_draft.md. -->
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Watching the Build-out. Code under the MIT licence. Data under the licences named on the
+    <a href="index.html#data">main page</a>. This page reports the model track: development results come from
+    folds 1 to 4, and the one fold-0 scoring is the D8r comparison. Every number cites its results file in the
+    page source; detected and modelled quantities are labelled as such and are never registry facts.</p>
+    <p class="fine">Sentinel data: Copernicus, processed by the project. Earth Engine: Google, Community tier,
+    non-commercial use. Registry data: Marktstammdatenregister. OpenStreetMap: ODbL. Figures: built by the
+    project from its own results tables.</p>
+  </div>
+</footer>
+</body>
+</html>

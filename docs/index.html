@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Watching the Build-out: battery storage and solar construction seen from orbit</title>
-<meta name="description" content="Detecting construction of utility-scale battery storage and ground-mounted solar parks in Germany from free satellite imagery, measuring the lead time over the national registry, and turning the observed pipeline into capacity scenarios.">
+<meta name="description" content="Detecting construction of utility-scale battery storage and ground-mounted solar parks in Germany from free satellite imagery, measuring the lead time over the national registry, and testing a learned model against the physics features.">
 <meta property="og:title" content="Watching the Build-out">
 <meta property="og:description" content="Battery storage and solar construction, seen from free satellite imagery before the registry records it.">
 <meta property="og:type" content="website">
@@ -14,17 +14,14 @@
 <body>
 <a class="skip" href="#top">Skip to content</a>
 <header class="nav">
-  <a class="wordmark" href="#top">Watching the Build-out</a>
+  <a class="wordmark" href="index.html">Watching the Build-out</a>
   <nav>
     <a href="#what">What this is</a>
     <a href="#method">Method</a>
-    <a href="#how">How it works</a>
-    <a href="#hypotheses">Hypotheses</a>
     <a href="#results">Results</a>
+    <a href="dl-track.html">Model track</a>
     <a href="progress.html">Progress</a>
     <a href="screen-rule.html">Screen rule</a>
-    <a href="#data">Data</a>
-    <a href="#limitations">Limitations</a>
     <a href="#about">About</a>
   </nav>
 </header>
@@ -36,16 +33,17 @@
     <div class="hero-copy">
       <!-- What the project does: KICKOFF.md 1. One sentence, no motivation narrative (that paragraph is the author's). -->
       <h1>Utility-scale battery storage and solar parks, seen from orbit before the registry writes them down.</h1>
-      <!-- Lede: KICKOFF.md 1 and 2.2. The detection scope and thresholds (1 MW, 1 MWp) are stated with their source in the What this is section below. -->
+      <!-- Lede: KICKOFF.md 1 and 2.2; the learned track is docs/dl_plan.md Section 1 and docs/analysis_plan.md Section 17. Detection thresholds (1 MW, 1 MWp) are stated in What this is. -->
       <p class="lede">We detect construction of utility-scale battery storage sites and ground-mounted solar parks
       in Germany, from free satellite imagery and open aerial photographs. We measure how early the satellite
       sees the build start compared with the Marktstammdatenregister, and turn the observed pipeline into
-      capacity scenarios.</p>
-      <p class="status">Work in progress. The registered evaluation run, the lead-time step and the first
-      scenario stage are complete; the phase report and the screen rule decisions wait for the author.
-      Detailed results follow on this page when the write-up is approved; the headline findings sit on the
-      progress page.</p>
-      <!-- Status: results/timeline/fold0_runs.csv (real rows of 2026-12-10), results/timeline/h3_primary_cells.csv, results/scenarios/pipeline_gap_rho.csv, docs/reviews/phase-4.md, docs/reports/phase-4.md. -->
+      capacity scenarios. A second, learned track asks whether a small temporal transformer, pretrained on
+      unlabelled time series, can do the same with fewer labels, and dates the month solar panels first appear.</p>
+      <p class="status">Work in progress. The registered evaluation run, the lead-time step, the scenario stage
+      and the market link are complete; the learned model track and the PV visibility track ran on development
+      folds, and the one held-out test of the learned model is done and reviewed. What waits for the author: the
+      phase report, the write-up, the PV fold-0 go and the national scan decisions.</p>
+      <!-- Status: docs/RESUME.md (START HERE, 2026-12-14); results/timeline/fold0_runs.csv, results/dl/d8r_fold0_contrasts.csv, results/dl/pv_meta.json, results/scenarios/pipeline_gap_rho.csv, results/market/association_note.md. -->
       <p class="actions">
         <a class="button" href="#method">Read the method</a>
         <a class="button ghost" href="#results">See the results</a>
@@ -71,12 +69,12 @@
   </div>
 </section>
 
-<!-- Fact strip: plan facts from the queue design and KICKOFF.md. No results are stated. -->
+<!-- Fact strip: plan facts and model facts from the queue design, the model metadata and KICKOFF.md. No results are stated. -->
 <section class="facts" aria-label="Project facts">
   <div class="wrap fact-grid">
     <div class="fact"><span class="num">410</span><span class="lab">labelled queue areas: 82 test fold, 328 development</span></div>
-    <div class="fact"><span class="num">2</span><span class="lab">tracks: Sentinel only, and Sentinel plus open orthophotos</span></div>
-    <div class="fact"><span class="num">5</span><span class="lab">hypotheses, tested against registered criteria</span></div>
+    <div class="fact"><span class="num">118</span><span class="lab">months per site series, 2017-01 to 2026-10, two sensors</span></div>
+    <div class="fact"><span class="num">135,147</span><span class="lab">parameters in the temporal transformer of the model track</span></div>
     <div class="fact"><span class="num">0</span><span class="lab">paid data sources in the pipeline</span></div>
   </div>
 </section>
@@ -112,6 +110,14 @@
     <strong>Track B</strong> adds open state orthophotos at 20 to 40&nbsp;cm for identity and size.
     Mecklenburg-Vorpommern orthophotos are excluded on licence grounds and nothing in any output derives from
     them.</p>
+    <!-- The learned track: docs/dl_plan.md Section 1 (goal and question), docs/analysis_plan.md Sections 16 and 17 (the two pre-registrations). -->
+    <p>A separate <strong>model track</strong> asks the machine learning question behind the same data: does
+    self-supervised pretraining on unlabelled Sentinel time series let a small temporal transformer detect and
+    date utility-scale construction with few labels better than the gradient boosted detector on physics
+    features? It reads the same monthly stacks with validity masks, trains on the same spatial folds, and is
+    scored once on the same untouched test fold. On 2026-12-11 a second question was pre-registered in the
+    plan: can the same model tell built ground-mounted PV from land without it, date the month PV first
+    becomes visible, and measure the lead of that month over the registry?</p>
     <details>
       <summary>The seven pipeline steps, with their make targets</summary>
       <ol class="steps">
@@ -145,7 +151,7 @@
   <div class="wrap">
     <h2>How it works</h2>
     <p>The whole system on one page: what flows in, what each stage does, and where the five tested claims
-    come from.</p>
+    come from. A second, smaller diagram shows the model track.</p>
     <!-- Authored flow diagram, same content as the Mermaid graph in docs/PROJECT_OVERVIEW.md. No results, only structure. -->
     <figure class="diagram" role="img" aria-label="Pipeline flow: registry, satellite and orthophoto inputs feed the queue, chips, features and labels; detectors and timelines lead to one registered run scored on the untouched test fold; durations feed scenarios; outputs are the five hypotheses and the write-up.">
       <svg viewBox="0 0 920 640" xmlns="http://www.w3.org/2000/svg">
@@ -186,13 +192,14 @@
         <rect x="300" y="310" width="252" height="46" class="box"/><text x="312" y="328" class="lbl">Detectors, two tracks, and</text><text x="312" y="344" class="lbl">HMM phase timelines</text>
         <rect x="300" y="372" width="252" height="46" class="box"/><text x="312" y="390" class="lbl">The single registered run</text><text x="312" y="406" class="cap">scored once on the untouched test fold</text>
         <rect x="300" y="434" width="252" height="46" class="box"/><text x="312" y="452" class="lbl">Discovery scan and capacity</text><text x="312" y="468" class="lbl">scenarios, Monte Carlo</text>
+        <rect x="300" y="496" width="252" height="40" class="box"/><text x="312" y="514" class="lbl">Learned track: transformer and</text><text x="312" y="528" class="lbl">PV visibility and timing</text>
         <!-- outputs -->
         <rect x="680" y="290" width="224" height="40" class="out"/><text x="692" y="314" class="lbl">H1 detection performance</text>
         <rect x="680" y="340" width="224" height="40" class="out"/><text x="692" y="364" class="lbl">H2 construction phases</text>
         <rect x="680" y="390" width="224" height="40" class="out"/><text x="692" y="414" class="lbl">H3 lead time vs registry</text>
         <rect x="680" y="452" width="224" height="40" class="out"/><text x="692" y="476" class="lbl">H4 pipeline gap</text>
         <rect x="680" y="502" width="224" height="40" class="out"/><text x="692" y="526" class="lbl">H5 market link, descriptive</text>
-        <rect x="680" y="556" width="224" height="40" class="out"/><text x="692" y="580" class="lbl">Review, paper, this page</text>
+        <rect x="680" y="556" width="224" height="40" class="out"/><text x="692" y="580" class="lbl">Reviews, paper, this site</text>
         <!-- edges: inputs to stages -->
         <path class="edge" d="M200 46 L300 46"/>
         <path class="edge" d="M200 172 C 250 172, 260 152, 300 152"/>
@@ -205,6 +212,7 @@
         <path class="edge" d="M426 294 L426 310"/>
         <path class="edge" d="M426 356 L426 372"/>
         <path class="edge" d="M426 418 L426 434"/>
+        <path class="edge" d="M426 480 L426 496"/>
         <!-- evaluation truth: human labels straight to the run, dashed -->
         <path class="edge" d="M312 276 C 268 300, 268 380, 300 392" stroke-dasharray="4 4"/>
         <text x="228" y="360" class="cap" transform="rotate(-90 228 360)">evaluation truth (human test fold)</text>
@@ -220,6 +228,8 @@
         <path class="edgeg" d="M552 470 C 610 470, 620 522, 680 522"/>
         <path class="edgeg" d="M200 474 C 300 474, 500 470, 680 472" stroke-dasharray="2 4"/>
         <path class="edgeg" d="M200 530 C 300 530, 560 524, 680 522"/>
+        <!-- learned track box to the model track page outputs -->
+        <path class="edgeg" d="M552 516 L680 516" stroke-dasharray="4 3"/>
         <!-- outputs to paper -->
         <path class="edgeg" d="M792 330 C 660 330, 660 576, 680 576"/>
         <path class="edgeg" d="M792 380 C 668 380, 668 576, 680 576"/>
@@ -232,7 +242,72 @@
     <p class="diagram-key">Every box is code in the repository. Solid arrows are data flow into and through the
     pipeline. The dashed arrow from the labels is the evaluation truth: the human labels of the test fold score
     the run after all training and tuning. Registry dates are compared only after the run, never as an
-    input.</p>
+    input. The dashed arrow out of the learned track box leads to the
+    <a href="dl-track.html">model track page</a>, where the transformer, its fold-0 test and the PV track have
+    their own tables and figures.</p>
+
+    <h3>The model track on one page</h3>
+    <!-- Authored schematic of the learned track: docs/dl_plan.md Sections 3 to 5 and docs/analysis_plan.md Section 17. No results, only structure. -->
+    <figure class="diagram" role="img" aria-label="Model track flow: the image cache and its validity masks feed a per-month convolutional encoder, a temporal transformer and the PV decoder; the site class head is scored pooled out of fold on development folds and once on fold 0; the PV decoder gives Task A and the month D of Task B; registry identity provides strata and the fold-0 truth, and registry dates are compared only after the detected month is frozen.">
+      <svg viewBox="0 0 920 340" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink)"/>
+          </marker>
+          <marker id="arrg2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--green)"/>
+          </marker>
+        </defs>
+        <style>
+          .box2 { fill: var(--alt); stroke: var(--ink); stroke-width: 1; }
+          .src2 { fill: none; stroke: var(--muted); stroke-width: 1; }
+          .out2 { fill: #e4efe9; stroke: var(--green); stroke-width: 1.2; }
+          .edge2 { stroke: var(--ink); stroke-width: 1.2; fill: none; marker-end: url(#arr2); }
+          .edgeg2 { stroke: var(--green); stroke-width: 1.2; fill: none; marker-end: url(#arrg2); }
+          .lbl2 { font-family: var(--sans); font-size: 12px; fill: var(--ink); }
+          .cap2 { font-family: var(--sans); font-size: 11px; fill: var(--muted); }
+          .hcap2 { font-family: var(--serif); font-size: 13px; fill: var(--muted); font-style: italic; }
+        </style>
+        <text x="16" y="14" class="hcap2">Inputs (observed, free)</text>
+        <text x="300" y="14" class="hcap2">Stages</text>
+        <text x="660" y="14" class="hcap2">Scores and readings</text>
+        <rect x="16" y="30" width="200" height="56" class="src2"/>
+        <text x="26" y="50" class="lbl2">Image cache</text>
+        <text x="26" y="66" class="cap2">118 months, 8 bands, 32 by 32 px</text>
+        <text x="26" y="80" class="cap2">validity mask per month</text>
+        <rect x="16" y="240" width="200" height="56" class="src2"/>
+        <text x="26" y="260" class="lbl2">Registry and OpenStreetMap</text>
+        <text x="26" y="276" class="cap2">identity for strata and truth</text>
+        <text x="26" y="290" class="cap2">dates only after D is frozen</text>
+        <rect x="300" y="30" width="270" height="44" class="box2"/>
+        <text x="312" y="50" class="lbl2">Month encoder</text><text x="312" y="66" class="cap2">month to token, widths 24 to 64</text>
+        <rect x="300" y="98" width="270" height="44" class="box2"/>
+        <text x="312" y="118" class="lbl2">Temporal transformer</text><text x="312" y="134" class="cap2">2 layers, 4 heads, width 64</text>
+        <rect x="300" y="166" width="270" height="44" class="box2"/>
+        <text x="312" y="186" class="lbl2">PV decoder</text><text x="312" y="202" class="cap2">monotone two state, month D</text>
+        <rect x="660" y="30" width="244" height="36" class="out2"/><text x="672" y="52" class="lbl2">Site class head</text>
+        <rect x="660" y="86" width="244" height="36" class="out2"/><text x="672" y="108" class="lbl2">Fold 0 one-shot (D8r)</text>
+        <rect x="660" y="142" width="244" height="36" class="out2"/><text x="672" y="164" class="lbl2">Task A: PV visible at 2026-10</text>
+        <rect x="660" y="198" width="244" height="36" class="out2"/><text x="672" y="220" class="lbl2">Task B: month D, lead L_R and L_C</text>
+        <!-- edges -->
+        <path class="edge2" d="M216 58 L300 52"/>
+        <path class="edge2" d="M435 74 L435 98"/>
+        <path class="edge2" d="M570 120 C 615 120, 625 48, 660 48"/>
+        <path class="edge2" d="M435 142 L435 166"/>
+        <path class="edge2" d="M216 78 C 262 88, 264 152, 300 180"/>
+        <path class="edge2" d="M570 188 C 615 188, 625 160, 660 160"/>
+        <path class="edge2" d="M570 188 C 615 188, 625 216, 660 216"/>
+        <!-- truth and late registry comparison, dashed -->
+        <path class="edgeg2" d="M216 262 L216 310 L630 310 L630 104 L660 104" stroke-dasharray="4 3"/>
+        <text x="236" y="324" class="cap2">evaluation truth on fold 0: registry identity (observed), never an image label</text>
+        <path class="edgeg2" d="M216 250 L580 250 L580 226 L660 226" stroke-dasharray="2 4"/>
+        <text x="300" y="270" class="cap2">registry dates are compared only after the detected month is frozen</text>
+      </svg>
+    </figure>
+    <p class="diagram-key">Solid arrows are data flow. The dashed arrows carry the observed information that is
+    never a model input: the registry identity is the truth of the fold-0 scoring, and the registry dates are
+    read only after the detected month is frozen by hash. The guards of the main pipeline hold here as well;
+    the details and every number sit on the <a href="dl-track.html">model track page</a>.</p>
   </div>
 </section>
 
@@ -258,36 +333,101 @@
         descriptively, with scenario ranges from the observed pipeline; no causal effect is claimed.</li>
       </ol>
     </details>
+    <p>The model track carries two further pre-registered questions: the confirmatory comparison of the
+    transformer against the tuned physics feature detector (frozen Section 16 of the analysis plan), and the
+    PV visibility and timing question with its four readings under one Holm family (frozen Section 17).</p>
+    <!-- docs/analysis_plan.md Sections 16 and 17; docs/dl_eval_protocol.md Section 6.2. -->
   </div>
 </section>
 
 <section class="section alt" id="results">
   <div class="wrap">
     <h2>Results</h2>
-    <p>No detailed results are published yet; the headline findings with their sources sit on the
-    <a href="progress.html">progress page</a>. The frames below name the results each figure will come
-    from, so the page can be filled without a redesign.</p>
-    <div class="placeholder-grid">
-      <!-- Placeholder frames: deliberate reserved slots, never fake visuals. Each names its future results file. -->
-      <figure class="slot"><figcaption>Detection performance by technology, size class and track</figcaption>
-        <p class="src">from <code>results/models/phase4_*</code> (detected quantities, Phase 4)</p></figure>
-      <figure class="slot"><figcaption>Lead time distribution against registry dates</figcaption>
-        <p class="src">from <code>results/timeline/</code> (observed labels versus detected onsets, H3)</p></figure>
-      <figure class="slot"><figcaption>Capacity scenarios from the observed pipeline</figcaption>
-        <p class="src">from <code>results/scenarios/</code> (modelled quantities, Phase 5)</p></figure>
-      <figure class="slot"><figcaption>Pipeline gap against connection commitments</figcaption>
-        <p class="src">from <code>results/scenarios/</code> against <code>results/registry/bnetza_commitments.csv</code> (H4)</p></figure>
+    <p>Results exist. Three groups are reported: the registered run of the main project and what followed it,
+    the learned model track with its one held-out test, and the PV visibility track. Every number cites its
+    results file in the page source, and detected and modelled quantities are labelled as such. The tables and
+    figures with their intervals sit on the <a href="dl-track.html">model track page</a>; this page holds the
+    headline cells.</p>
+
+    <div class="findings">
+      <div class="finding">
+        <h3>Solar parks are detectable; the success rule is not met</h3>
+        <span class="tag-row"><span class="tag detected">detected</span></span>
+        <ul>
+          <li>Largest size class recall: 0.45 with Sentinel alone, 0.64 with orthophotos, precision 1.00 on
+          both tracks, no false alarm on any confuser class. The orthophoto track finds significantly more,
+          paired +0.32 (+0.17 to +0.48).</li>
+          <li>Battery detection could not be trained: the development labels hold too few battery positives
+          for the calibration to be fitted. Battery timing still works; Sentinel alone dates the start with a
+          median error of 8 months, better than the orthophoto track.</li>
+          <li>The model labeller agrees with the author at kappa 0.079; label noise caps both tracks, and the
+          report says so.</li>
+        </ul>
+        <!-- results/models/phase4_metrics_strata.csv, phase4_precision_floor.csv, phase4_hard_negatives.csv, phase4_paired_track_difference.csv, phase4_detector_not_estimable.csv, phase4_timeline_errors_summary.csv, phase4_timeline_paired.csv; kappa: results/labels/model_author_agreement.csv. -->
+      </div>
+      <div class="finding">
+        <h3>Pretraining does not help; the transformer does not beat the tuned detector</h3>
+        <span class="tag-row"><span class="tag detected">detected</span></span>
+        <ul>
+          <li>Masked pretraining gives no gain at 10, 50 and 100 % of the labels (pool arm -0.022 at 100 %,
+          -0.057 at 50 % with the interval excluding zero) and an inconclusive +0.037 at 25 %.</li>
+          <li>On the development folds the transformer is non-inferior to the tuned physics feature detector
+          (+0.027 macro F1, interval -0.041 to 0.094). On the held-out fold 0 it is not: -0.038 with all labels
+          (inconclusive) and -0.124 with 25 % of the labels, where gradient boosting is better.</li>
+          <li>Dropping Sentinel-2 costs 0.120 macro F1; dropping Sentinel-1 costs nothing measurable. No
+          cue-only model comes near the transformer, so fetch artefacts do not explain it.</li>
+        </ul>
+        <!-- results/dl/d8_contrasts.csv, d8r_contrasts.csv, d8r_fold0_contrasts.csv (fold 0 one-shot), d8_summary.csv, d8_review_mc_bounds.csv, shortcut_probe.csv. -->
+      </div>
+      <div class="finding">
+        <h3>PV is easy to see on known sites and useless as a national scanner; it appears before commissioning</h3>
+        <span class="tag-row"><span class="tag detected">detected</span> <span class="tag modelled">modelled</span></span>
+        <ul>
+          <li>Among parks of 1 to 5&nbsp;MW the transformer recalls 0.965 at a 5 % false positive rate; the
+          tuned gradient boosting 0.780, a five band logistic regression 0.496.</li>
+          <li>Projected to a national scan at the OpenStreetMap prevalence, the modelled precision of every arm
+          is about 0.02 to 0.03, so most flags on open land would be false.</li>
+          <li>The detected first PV month sits within 2 months of the image labels at 0.793 of 29 queue items;
+          commissioning follows it by a median of 2.8 months (1.2 to 3.7), registration by at least 3.6 months.
+          Both lead readings are supported (Holm-adjusted p 0.004), with the site context caveat.</li>
+          <li>Of the 72 registry-planned PV sites, 14 decode a PV month; none is confirmed by any label.</li>
+        </ul>
+        <!-- results/dl/pv_dev_taskA_by_group.csv, pv_dev_taskA_extra.csv (scan projection modelled), pv_taskB_image.csv, pv_taskB_lead.csv, pv_lead_diagnostics.csv, pv_primary_readings.csv, pv_dev_taskB_false_detections.csv. -->
+      </div>
     </div>
-    <!-- Phase states: docs/RESUME.md and docs/STATUS.md (rows R.34 to R.36), read on 2026-12-10; H4 decision: results/scenarios/pipeline_gap_rho.csv (modelled, inconclusive). -->
-    <h3>Where the eight phases stand</h3>
+
+    <div class="figrow">
+      <figure class="fig">
+        <img src="figures/pv/pv_fig1_taskA_recall_by_capacity.svg"
+             alt="Bar chart of PV visibility recall by capacity class for five arms; the 1 to 5 MW class shows the largest gaps.">
+        <figcaption><span class="tag detected">detected</span> Recall by capacity class, five arms, 95 %
+        intervals. Exploratory after the Task A stop rule fired (DV-PV1).<span class="credits">Figure:
+        <code>bo.figures.pv</code>, from <code>results/dl/pv_dev_taskA_by_group.csv</code>. More figures and
+        tables on the <a href="dl-track.html#pv-figures">model track page</a>.</span></figcaption>
+      </figure>
+      <figure class="fig">
+        <img src="figures/pv/pv_fig4_lead_over_registry.svg"
+             alt="Interval chart of the median lead over the registry; the registration lead is drawn as a lower bound without a point estimate.">
+        <figcaption><span class="tag detected">detected</span> against <span class="tag observed">observed</span>
+        registry dates. The commissioning lead L_C is the primary reading; the registration lead L_R is
+        pre-registered as a lower bound, because the distribution is not identified above 97 months.
+        <span class="credits">Figure: <code>bo.figures.pv</code>, from
+        <code>results/dl/pv_taskB_lead.csv</code>, <code>results/dl/pv_lead_diagnostics.csv</code> and
+        <code>results/dl/pv_primary_readings.csv</code>.</span></figcaption>
+      </figure>
+    </div>
+
+    <!-- Phase states: docs/RESUME.md and docs/STATUS.md (rows R.39 to R.42), read on 2026-12-14; H4 decision: results/scenarios/pipeline_gap_rho.csv (modelled, inconclusive). -->
+    <h3>Where the phases and the model track stand</h3>
     <table class="phases">
-      <tr><th>Phase</th><th>State (2026-12-10)</th></tr>
+      <tr><th>Phase</th><th>State (2026-12-14)</th></tr>
       <tr><td>0 to 2: setup, registry ground truth, imagery pipelines</td><td>complete and reviewed</td></tr>
       <tr><td>3: physics features, labelling app, labels</td><td>complete: all 82 test areas labelled by hand; the model labeller labelled all 410 areas in pass 1 and all 359 with an orthophoto panel in pass 2</td></tr>
       <tr><td>4: detection and timelines</td><td>the registered run scored the test fold once; the review gave a conditional sign-off; the report awaits the author</td></tr>
       <tr><td>5: discovery scan and scenarios</td><td>the scenario stage ran and H4 reads inconclusive; the scan still awaits the author's screen rule decisions</td></tr>
       <tr><td>6: market link</td><td>executed under the pre-registered plan; write-up pending a licence review</td></tr>
-      <tr><td>7 and 8: review, paper, polish</td><td>the one-page summary is drafted; this page is filled with the approved results</td></tr>
+      <tr><td>Model track (deep learning and PV)</td><td>complete on development folds and reviewed; the D8r fold-0 one-shot is done and reviewed (fold 0 is spent for it); the PV fold-0 run waits for the 2027-01-01 quota reset and the author's go</td></tr>
+      <tr><td>7 and 8: review, paper, polish</td><td>the write-up drafts exist (main project one-page summary, model track); the motivation paragraph is the author's; this site reports the results</td></tr>
     </table>
     <!-- Price derived figures stay off this page until the SMARD licence review closes (docs/morning_inputs.md item 3). -->
   </div>
@@ -304,21 +444,25 @@
         <tr><th>Source</th><th>Use</th><th>Licence</th></tr>
         <tr><td>Marktstammdatenregister (BNetzA)</td><td>site table, registration and commissioning dates, capacity</td><td>MaStR terms, cited per use</td></tr>
         <tr><td>Copernicus Sentinel-1 and Sentinel-2</td><td>radar and optical time series</td><td>Copernicus free and open data licence</td></tr>
+        <tr><td>Google Earth Engine, Community tier</td><td>unlabelled pool of 300 sites, the PV1 site list and PV chips, non-commercial</td><td>Community tier terms, non-commercial use only</td></tr>
         <tr><td>State orthophotos (DOP), twelve open states</td><td>Track B identity and footprint checks</td><td>per state, recorded in NOTICE.md</td></tr>
         <tr><td>Energy-Charts</td><td>production and price controls</td><td>CC BY 4.0</td></tr>
         <tr><td>BNetzA / SMARD storage statistics</td><td>connection commitments for H4</td><td>CC BY 4.0, credit &ldquo;Bundesnetzagentur | SMARD.de&rdquo;</td></tr>
-        <tr><td>OpenStreetMap</td><td>confuser classes, coarse context only</td><td>ODbL</td></tr>
+        <tr><td>OpenStreetMap</td><td>confuser classes, PV polygons, coarse context only</td><td>ODbL</td></tr>
       </table>
     </details>
-    <p>No fee-based imagery is used; the commercial nationwide mosaic is excluded by rule. Imagery credits
-    appear with each figure once figures exist.</p>
+    <!-- Earth Engine use: results/dl/d7b_pool_summary.csv, results/dl/pv2_fetch_summary.csv, results/imagery/quota_log.csv; licence notes: docs/data_sources.md, docs/research/dl_pretrained_licences.csv. -->
+    <p>No fee-based imagery is used; the commercial nationwide mosaic is excluded by rule. Free quotas are
+    logged and respected: the December Earth Engine use reached 123.1 of the 125 EECU-h the author allows, and
+    the remaining fetches wait for the reset on 2027-01-01. Imagery credits appear with each figure.</p>
+    <!-- Quota: results/imagery/quota_log.csv; January fetches: results/dl/pv2_fetch_summary.csv (137 sites left). -->
   </div>
 </section>
 
 <section class="section" id="limitations">
   <div class="wrap">
     <h2>Limitations</h2>
-    <p>Stated plainly, because they bound every number this project will publish.</p>
+    <p>Stated plainly, because they bound every number this project publishes.</p>
     <details>
       <summary>The limitations in full</summary>
       <p>A 20&nbsp;m pixel cannot resolve a small battery site; the detection threshold therefore sits above
@@ -328,6 +472,15 @@
       reading of the imagery, with measured self-consistency and model agreement reported rather than assumed.
       The market comparison is descriptive; confounders remain and are named in the write-up. Training labels
       come partly from a model labeller and are never the evaluation truth.</p>
+      <p>The model track adds its own bounds. Every model result except the fold-0 scoring comes from the 328
+      development sites, too few to separate a 135,147 parameter transformer from gradient boosting with all
+      labels on 65 test sites; the pretraining result describes this data scale and may not hold with more
+      data. The PV Task A population is dominated by OpenStreetMap-mapped parks centred in the chip, so it is
+      easier than a national scan, where the hard cases are farmland, greenhouses and fresh earthworks next to
+      parks. The PV timing is checked only against the model labeller on 29 items, and site context can pull
+      the detected month earlier, which biases the leads upward. The lead distributions rest on
+      truncation-aware estimators, and the registration lead is reported as a lower bound.</p>
+      <!-- Model track limitations: docs/paper/dl_writeup_draft.md Section 7, condensed; each bound cites its file there. -->
     </details>
   </div>
 </section>
@@ -342,6 +495,7 @@
     <p class="actions">
       <a class="button" href="https://github.com/albertisra/watching-the-build-out">Repository on GitHub</a>
       <a class="button ghost" href="https://github.com/albertisra/watching-the-build-out/blob/main/docs/analysis_plan.md">Pre-registered plan</a>
+      <a class="button ghost" href="dl-track.html">The model track in full</a>
     </p>
   </div>
 </section>
@@ -353,9 +507,9 @@
     <p>Watching the Build-out. Code under the MIT licence. Data under the licences named above; imagery and
     registry credits appear with each figure. Results are aggregates: federal state, district and month.
     Detected and modelled quantities are labelled as such and are never registry facts.</p>
-    <p class="fine">Sentinel data: Copernicus, processed by the project. Registry data: Marktstammdatenregister.
-    Commitment statistics: &ldquo;Bundesnetzagentur | SMARD.de&rdquo;, CC BY 4.0. Orthophotos: the state
-    surveys, credited per figure.</p>
+    <p class="fine">Sentinel data: Copernicus, processed by the project. Earth Engine: Google, Community tier,
+    non-commercial use. Registry data: Marktstammdatenregister. Commitment statistics: &ldquo;Bundesnetzagentur
+    | SMARD.de&rdquo;, CC BY 4.0. Orthophotos: the state surveys, credited per figure.</p>
   </div>
 </footer>
 </body>

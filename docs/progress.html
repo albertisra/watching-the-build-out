@@ -17,6 +17,7 @@
     <a href="index.html#method">Method</a>
     <a href="index.html#how">How it works</a>
     <a href="index.html#results">Results</a>
+    <a href="dl-track.html">Model track</a>
     <a href="progress.html">Progress</a>
     <a href="screen-rule.html">Screen rule</a>
     <a href="index.html#about">About</a>
@@ -33,9 +34,10 @@
     and what happens next, in order. Every number on this page comes from a file named next to it in the page
     source; detected quantities are labelled as detected, and the evaluation truth of the test fold stays the
     author's labels.</p>
-    <p class="status">Updated 2026-12-10. The registered evaluation run, the lead-time step and the first
-    scenario stage are complete; the phase report, its independent review and the screen rule decisions wait
-    for the author.</p>
+    <p class="status">Updated 2026-12-14. The registered evaluation run, the lead-time step, the scenario stage
+    and the market link are complete; the deep learning track and the PV track ran on development folds, and the
+    one held-out test of the learned model is done and reviewed. The phase report, the write-up decisions, the
+    PV fold-0 go and the screen rule decisions wait for the author.</p>
   </div>
 </section>
 
@@ -65,8 +67,14 @@
       <tr><td>6: market link</td><td>executed under the pre-registered plan; the write-up states that no
       association beyond the shared trend was found; author review and a licence review pending</td></tr>
       <!-- H5 outcome: results/market/association_note.md, wording from docs/RESUME.md; no price-derived number on this page. -->
-      <tr><td>7 and 8: review, write-up, polish</td><td>the one-page summary is drafted; the paper waits for
-      the approved results</td></tr>
+      <tr><td>Model track: deep learning and PV</td><td>complete on development folds and reviewed: pretraining
+      gives no gain, the transformer does not beat the tuned physics feature detector on the held-out fold 0
+      (with 25 % of the labels gradient boosting is better), the monthly state head stopped at its label gate,
+      and the PV track ran with its stop rule, audit and lead readings; the PV fold-0 run waits for the
+      2027-01-01 quota reset and the author's go</td></tr>
+      <!-- Model track: docs/dl_plan.md task rows D4 to D10 and the PV rows; results results/dl/ (d6b_cv_summary.csv, d8_contrasts.csv, d8r_fold0_contrasts.csv, d9_feasibility.csv, pv_meta.json, pv_taskB_lead.csv); reviews docs/reviews/dl-d8.md, pv-final.md, d8r-fold0-results.md, dl-pv-closure.md. -->
+      <tr><td>7 and 8: review, write-up, polish</td><td>the one-page summary and the model track write-up are
+      drafted; the motivation paragraph is the author's; the site reports the results</td></tr>
     </table>
   </div>
 </section>
@@ -140,7 +148,101 @@
     </div>
 
     <div class="stream">
-      <h3>3. Screen rule for the discovery scan</h3>
+      <h3>3. Deep learning track: the transformer (D4 to D10)</h3>
+      <!-- Sources: docs/dl_plan.md task rows; results/dl/ tables; reviews docs/reviews/dl-d5.md, dl-d8.md, dl-writeup.md; docs/analysis_plan.md Section 16. -->
+      <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Data, model and training built and run.</strong>
+          The 410 site series became a tensor cache of 118 months and 8 channels at 32 by 32 pixels, with
+          validity masks; the 135,147 parameter transformer trained on an Apple M1 through PyTorch MPS.</li>
+        <!-- results/dl/d5_meta.json (n_months 118, n_parameters 135147); src/bo/dl/data.py, model.py, train.py. -->
+        <li><span class="task-status done">done</span><strong>Pretraining does not help at this data scale.</strong>
+          Pool pretraining minus scratch is -0.022 macro F1 at 100 % of the labels (-0.051 to 0.003), +0.037 at
+          25 % (-0.004 to 0.078), and -0.057 at 50 % with the interval excluding zero.</li>
+        <!-- results/dl/d8_contrasts.csv (pool_default_minus_scratch, 95 % block intervals); d6_label_efficiency.csv, d6b_cv_summary.csv. -->
+        <li><span class="task-status done">done</span><strong>Confirmatory comparison against the tuned physics
+          feature detector (D8r).</strong> Pre-registered with a freeze hash before any fit: +0.027 macro F1 for
+          the transformer at 100 % of the labels (-0.041 to 0.094), inconclusive, read as non-inferiority;
+          -0.017 at 25 %, also inconclusive.</li>
+        <!-- docs/analysis_plan.md Section 16; results/dl/d8r_contrasts.csv, d8r_summary.csv, d8r_meta.json. -->
+        <li><span class="task-status done">done</span><strong>The one held-out test on fold 0 (one shot).</strong>
+          Attempt d8r-3bd9da120f: -0.038 at 100 % (-0.172 to 0.110, inconclusive) and -0.124 at 25 % (-0.207 to
+          -0.016, GB better) on 65 sites in 27 blocks. The results review signed it off as valid; fold 0 is
+          spent for this comparison.</li>
+        <!-- results/dl/fold0_runs.csv, d8r_fold0_contrasts.csv, d8r_fold0_summary.csv; review docs/reviews/d8r-fold0-results.md. -->
+        <li><span class="task-status done">done</span><strong>Guards and diagnostics.</strong> Fold-0 and
+          registry deny lists in the loader with tests; a shortcut probe found no cue-only model within the
+          0.05 margin (best 0.455 against 0.678); the state head (D9) stopped at its registered label gate of
+          40 dated starts (34 available).</li>
+        <!-- src/bo/dl/guards.py, tests/test_dl_guards.py; results/dl/shortcut_probe.csv; results/dl/d9_feasibility.csv, d9_meta.json. -->
+        <li><span class="task-status done">done</span><strong>Write-up drafted.</strong>
+          <code>docs/paper/dl_writeup_draft.md</code> covers D5 to D9, D8r and the PV track; its motivation
+          paragraph is the author's.</li>
+        <!-- docs/paper/dl_writeup_draft.md; review docs/reviews/dl-writeup.md. -->
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>4. PV track: visibility, timing and the lead over the registry</h3>
+      <!-- Sources: docs/analysis_plan.md Section 17 and Section 13 (DV-PV1 to DV-PV1f); results/dl/pv_*.csv; reviews docs/reviews/pv-prereg.md, pv-leakage-audit.md, pv-dv1.md, pv-results.md, pv-final.md. -->
+      <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Pre-registered before any fit.</strong>
+          Section 17 froze the population, the arms, the metric, the four Holm readings and the stop rules; the
+          freeze hash is checked by every PV command.</li>
+        <!-- docs/analysis_plan.md Section 17; results/dl/pv_freeze_checks.csv. -->
+        <li><span class="task-status done">done</span><strong>Population and imagery.</strong> 621 primary
+          sites in 128 blocks (366 positives: 307 PV1, 35 queue, 24 pool) against confuser negatives; 463 of
+          the 600 listed PV2 sites fetched at 64.93 EECU-h before the quota filled.</li>
+        <!-- results/dl/pv_meta.json, pv_population_counts.csv, pv2_fetch_summary.csv, results/imagery/quota_log.csv. -->
+        <li><span class="task-status done">done</span><strong>The Task A stop rule fired; the audit found no
+          leakage.</strong> SC, PT and GBt reached a run mean average precision of 0.99 or more; the source
+          probe stayed at 0.551 AUC (flag 0.70) and the population is easy, with site context separating PV
+          from confusers before any panel (2017-only AUC 0.944). Task A became exploratory.</li>
+        <!-- results/dl/pv_meta.json, pv_source_probe.csv, pv_site_context_auc.csv; docs/reviews/pv-leakage-audit.md; docs/analysis_plan.md DV-PV1. -->
+        <li><span class="task-status done">done</span><strong>Task A headline.</strong> Among parks of 1 to
+          5 MW: SC 0.965 recall at the 5 % false positive rate (0.937 to 0.987), GBt 0.780, the logistic
+          regression 0.496. At the scan prevalence the modelled precision of every arm is about 0.02 to 0.03:
+          not a national scanner.</li>
+        <!-- results/dl/pv_dev_taskA_by_group.csv, pv_dev_taskA_extra.csv (projection modelled). -->
+        <li><span class="task-status done">done</span><strong>Task B.</strong> The detected first PV month
+          matches the image labels within 2 months at 0.793 of 29 items (median error 0); both lead readings
+          are supported (Holm-adjusted p 0.004): commissioning follows by 2.8 months (1.2 to 3.7), registration
+          by at least 3.6 months, reported as a bound because the distribution is not identified above 97
+          months.</li>
+        <!-- results/dl/pv_taskB_image.csv, pv_taskB_lead.csv, pv_lead_diagnostics.csv, pv_primary_readings.csv; docs/research/pv_lead_diagnostics.md. -->
+        <li><span class="task-status done">done</span><strong>Figures and sign-off.</strong> Five aggregate
+          figures in <code>figures/pv/</code>; the results re-review gave a sign-off; the closure review fixed
+          the last findings (1116 tests then, lint clean).</li>
+        <!-- figures/pv/ and figures/manifest.csv; docs/reviews/pv-final.md, dl-pv-closure.md. -->
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>5. PV fold-0 runner: built, reviewed, waiting for the author</h3>
+      <!-- Sources: src/bo/dl/pv_fold0.py; tests/test_pv_fold0.py; docs/reviews/pv-fold0-code.md; results/dl/pv_fold0_requirements.csv; docs/RESUME.md updates of 2026-12-13 and 2026-12-14. -->
+      <ul class="tasks">
+        <li><span class="task-status done">done</span><strong>Runner built and re-reviewed.</strong>
+          Commands check, requirements, manifest, run, finish, recover and release; the governing Section 13
+          rows are hash-pinned; the full-size dry run with fold 4 standing in took 2.6 hours.</li>
+        <!-- src/bo/dl/pv_fold0.py; docs/reviews/pv-fold0-code.md; data/processed/dl/pv_fold0_dryrun/. -->
+        <li><span class="task-status done">done</span><strong>No data blocker.</strong> All 82 fold-0 queue
+          sites carry an author pass-1 label and imagery in the cache; the secondary timing sample needs 172
+          sites, modelled at 27.64 EECU-h; the January total is 49.66 EECU-h before the context-matched
+          negatives.</li>
+        <!-- results/dl/pv_fold0_requirements.csv. -->
+        <li><span class="task-status next">next</span><strong>The author's three-step go after the 2027-01-01
+          reset.</strong> manifest --author-go, the fetch, then run --author-go. A stop rule is expected to
+          fire (the dry run fired the average precision and macro F1 stops), which means a mandatory leakage
+          audit before any reading.</li>
+        <!-- docs/RESUME.md update of 2026-12-14 01:50; docs/analysis_plan.md Section 17.5. -->
+        <li><span class="task-status open">open</span><strong>Author timing labels.</strong> Pass-1 timing
+          labels by the author on a seeded sample of about 30 PV1 parks; the leads lose their basis if the
+          decoded months fall far from them.</li>
+        <!-- docs/analysis_plan.md Section 17.4. -->
+      </ul>
+    </div>
+
+    <div class="stream">
+      <h3>6. Screen rule for the discovery scan</h3>
       <!-- Sources: docs/research/scan_screen_rule.md (revised 2026-12-09); docs/decisions_pending.md 2026-12-04; results/imagery/scan_benchmark_saarland_scl.md. -->
       <ul class="tasks">
         <li><span class="task-status done">done</span><strong>Design draft, block-based.</strong>
@@ -170,7 +272,7 @@
     </div>
 
     <div class="stream">
-      <h3>4. Phase 5: scenarios ran; the discovery scan awaits the author</h3>
+      <h3>7. Phase 5: scenarios ran; the discovery scan awaits the author</h3>
       <!-- Sources: docs/PLAN_AND_CHECKLIST.md section 5; docs/analysis_plan.md sections 7.4, 7.5 and Section 13 (scenario entry); docs/research/scan_design_options.md. -->
       <ul class="tasks">
         <li><span class="task-status done">done</span><strong>Feed the scenario machinery.</strong>
@@ -192,7 +294,7 @@
     </div>
 
     <div class="stream">
-      <h3>5. Phase 6: market link closure</h3>
+      <h3>8. Phase 6: market link closure</h3>
       <!-- Sources: results/market/association_note.md; docs/morning_inputs.md item 3; docs/research/market_data.md. -->
       <ul class="tasks">
         <li><span class="task-status done">done</span><strong>Pre-registered link executed.</strong>
@@ -206,7 +308,7 @@
     </div>
 
     <div class="stream">
-      <h3>6. Phases 7 and 8: review, paper, polish</h3>
+      <h3>9. Phases 7 and 8: review, paper, polish</h3>
       <!-- Sources: docs/paper/one_page_summary.md; docs/paper/project_description.md; docs/reviews/publication-audit.md; docs/RESUME.md. -->
       <ul class="tasks">
         <li><span class="task-status done">done</span><strong>One-page summary drafted.</strong>
@@ -217,23 +319,35 @@
         <li><span class="task-status open">open</span><strong>Paper and write-up.</strong>
           Author order fixed; contact details are the very last step; the motivation paragraph stays
           the author's own.</li>
-        <li><span class="task-status open">open</span><strong>This site receives the registered results.</strong>
-          The site has been live since 2026-12-10 and holds the current state; the detailed result figures
-          fill the placeholder frames once the write-up is approved.</li>
+        <li><span class="task-status done">done</span><strong>This site reports the results.</strong>
+          The site was rebuilt on 2026-12-14 around the model track: a findings band with the three result
+          groups, two embedded PV figures, a new model track page with the full tables, and a work log that
+          includes the deep learning and PV streams.</li>
+        <!-- docs/index.html, docs/dl-track.html, docs/progress.html; STATUS row R.43. -->
+        <li><span class="task-status open">open</span><strong>Phase 4 figures join after approval.</strong>
+          The Phase 4 report still waits for the author; its figures then follow the same pattern as the PV
+          figures (caption naming the results file, aggregates only).</li>
+        <!-- docs/reports/phase-4.md; docs/website.md filling steps. -->
       </ul>
     </div>
 
     <div class="stream">
-      <h3>7. Standing items the files leave with the author</h3>
-      <!-- Sources: docs/morning_inputs.md; docs/decisions_pending.md; docs/STATUS.md rows 2A.30 and 2B.8. -->
+      <h3>10. Standing items the files leave with the author</h3>
+      <!-- Sources: docs/morning_inputs.md; docs/decisions_pending.md; docs/RESUME.md START HERE; docs/reviews/dl-pv-closure.md M-1. -->
       <ul class="tasks">
         <li><span class="task-status open">open</span><strong>Confirm or reverse the timeline criteria P1 and P4</strong>,
           changed after the synthetic diagnostics; the companion rule passes with a small margin.</li>
         <li><span class="task-status open">open</span><strong>Confirm the fresh-clone test rule</strong>
           (data-dependent tests skip with a reason naming the producing stage) and the exact test
           command before phase reports.</li>
-        <li><span class="task-status blocked">blocked</span><strong>Two development sensitivities stay not run</strong>
-          by the author's quota decision; they are reported as not run in the phase report.</li>
+        <li><span class="task-status open">open</span><strong>Approve the Phase 4 report and the write-ups.</strong>
+          The model track write-up waits for the author's motivation paragraph; the phase report waits for his
+          approval.</li>
+        <!-- docs/reports/phase-4.md; docs/paper/dl_writeup_draft.md (motivation placeholder). -->
+        <li><span class="task-status open">open</span><strong>The branch history question (M-1).</strong>
+          Nine pool coordinates entered <code>results/imagery/quota_log.csv</code> on the pushed backup branch; the working
+          tree is scrubbed, the history is not. Rewriting or deleting the branch is the author's call.</li>
+        <!-- docs/reviews/dl-pv-closure.md M-1; docs/RESUME.md START HERE. -->
         <li><span class="task-status open">open</span><strong>The Hessen orthophoto question</strong>,
           open for any later Track B scan; the public portal situation was refreshed in December 2026.</li>
       </ul>
@@ -243,7 +357,73 @@
 
 <section class="section alt" id="now">
   <div class="wrap">
-    <h2>Current work: the scenarios ran; the scan waits for the author</h2>
+    <h2>Current work: the model track ran; the PV fold-0 waits for the author</h2>
+    <details>
+      <summary>What the deep learning track asked, and what it found</summary>
+      <p>The author decided on 2026-12-10 to build a self-supervised temporal transformer in PyTorch and ask a
+      narrow, pre-registered question: does masked pretraining on unlabelled Sentinel time series let a small
+      transformer detect and date utility-scale construction with few labels better than the existing gradient
+      boosted detector? The answer, reported whichever way it falls, is no at this data scale: pretraining
+      gives no gain at 10, 50 and 100 % of the labels and an inconclusive +0.037 at 25 %.</p>
+      <!-- Question: docs/dl_plan.md Section 1; label efficiency: results/dl/d8_contrasts.csv (pool_default_minus_scratch, 95 % block intervals). -->
+      <p>The confirmatory comparison against the tuned physics feature detector of the main project was
+      pre-registered with a freeze hash before any fit (Section 16 of the analysis plan). On the development
+      folds it is inconclusive: +0.027 macro F1 for the transformer at 100 % of the labels, which the protocol
+      reads as non-inferiority, and -0.017 at 25 %. The one scoring of that frozen comparison on the held-out
+      test fold ran once, on 2026-12-12 with the author's go: with all labels the difference is -0.038
+      (-0.172 to 0.110), inconclusive, and with 25 % of the labels it is -0.124 (-0.207 to -0.016), where
+      gradient boosting is better. The results review signed the run off as valid; fold 0 is spent for this
+      comparison.</p>
+      <!-- Development: results/dl/d8r_contrasts.csv, d8r_summary.csv; fold 0: results/dl/fold0_runs.csv, d8r_fold0_contrasts.csv; review docs/reviews/d8r-fold0-results.md. -->
+      <p>Two further results order the findings. Dropping Sentinel-2 costs 0.120 macro F1 and dropping
+      Sentinel-1 costs nothing measurable, so the optical series carries the signal on these sites. The
+      monthly state head, the second goal of the track, stopped at its registered gate: the development labels
+      hold 34 dated starts and 33 dated completions against the required 40 and 40, so no state model was
+      trained.</p>
+      <!-- Ablation: results/dl/d8_contrasts.csv (scratch_s1only_minus_scratch, scratch_s2only_minus_scratch); gate: results/dl/d9_feasibility.csv, d9_meta.json. -->
+    </details>
+    <details>
+      <summary>What the PV track asked, and what it found</summary>
+      <p>The PV track fixes the target to what the imagery shows: is ground-mounted PV built and visible at the
+      end of the series, in which month does it first appear, and by how much does that month precede the
+      registry. It was pre-registered before any model for it was trained (Section 17 of the analysis plan),
+      with four readings under one Holm family and stop rules that send the run to a leakage audit.</p>
+      <!-- docs/analysis_plan.md Section 17. -->
+      <p>The Task A stop rule fired: three arms reached a run mean average precision of 0.99 or more. The audit
+      found no leakage and no fetch artefact; the population is easy, and site context separates PV parks from
+      the look-alike negatives before any panel is built. Task A became exploratory, and the 1 to 5 MW stratum
+      was chosen as the headline after the audit: the transformer recalls 0.965 of those parks at a 5 % false
+      positive rate, against 0.496 for a five band logistic regression. Projected to a national scan, the
+      modelled precision of every arm is about 0.02, so the detector cannot scan the country on its own.</p>
+      <!-- Stop and audit: results/dl/pv_meta.json, docs/reviews/pv-leakage-audit.md; headline: results/dl/pv_dev_taskA_by_group.csv; scan: results/dl/pv_dev_taskA_extra.csv (modelled). -->
+      <p>Both lead readings are supported (Holm-adjusted p 0.004): commissioning follows the detected first PV
+      month by a median of 2.8 months (1.2 to 3.7), and registration follows it by at least 3.6 months,
+      reported as a bound because the distribution is not identified above 97 months. Three caveats apply: the
+      timing is checked only against the model labeller on 29 items, site context can pull the detected month
+      earlier, and parks commissioned before the series began can be decoded in its first year. Of the 72
+      registry-planned PV sites, 14 decode a PV month; none is confirmed by any label, and none is reported as
+      early detection.</p>
+      <!-- Leads: results/dl/pv_taskB_lead.csv, pv_lead_diagnostics.csv, pv_primary_readings.csv; caveats: docs/reviews/pv-leakage-audit.md I2 and DV-PV1b; planned sites: results/dl/pv_dev_taskB_false_detections.csv. -->
+    </details>
+    <h3>What waits for the author</h3>
+    <ul class="hyp-list">
+      <li>The motivation paragraph in the model track write-up, and the approval of the Phase 4 report.</li>
+      <!-- docs/paper/dl_writeup_draft.md; docs/reports/phase-4.md. -->
+      <li>Optional timing labels on about 30 PV1 parks, and the fold-0 labels for the PV one-shot.</li>
+      <!-- docs/RESUME.md START HERE; docs/analysis_plan.md Section 17.4. -->
+      <li>The three-step PV fold-0 go after the 2027-01-01 Earth Engine reset: manifest --author-go, the fetch
+      of the remaining 137 PV2 sites plus the 172-site secondary sample, then run --author-go. A stop rule is
+      expected to fire, which means a mandatory leakage audit before any reading.</li>
+      <!-- results/dl/pv2_fetch_summary.csv (137 sites left); results/dl/pv_fold0_requirements.csv (172 sites, 49.66 EECU-h January total); docs/RESUME.md update of 2026-12-14 01:50. -->
+      <li>The context-matched farmland negatives need their own Section 13 entry before they are fetched.</li>
+      <!-- docs/analysis_plan.md Section 13, DV-PV1 item (e). -->
+    </ul>
+  </div>
+</section>
+
+<section class="section" id="now-main">
+  <div class="wrap">
+    <h2>Earlier in December: the registered run, the lead-time step and the scenarios</h2>
     <details>
       <summary>How the labels came together</summary>
       <p>The training labels for the 328 development areas come from a model labeller that reads the same blind

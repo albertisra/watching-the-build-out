@@ -1,9 +1,10 @@
 # Project page (served from this docs/ folder)
 
-One static site, no JavaScript, no external requests: `docs/index.html` (main page), `docs/progress.html`
-(the work log with status-tagged tasks), `docs/screen-rule.html` (the discovery screen explained),
-`docs/styles.css`. The design brief is `docs/website-design.md`. The `docs/.nojekyll` file keeps GitHub
-Pages from running Jekyll, so every file is served exactly as written.
+One static site, no JavaScript, no external requests: `docs/index.html` (main page), `docs/dl-track.html`
+(the model track with its tables and figures), `docs/progress.html` (the work log with status-tagged tasks),
+`docs/screen-rule.html` (the discovery screen explained), `docs/styles.css`, and `docs/figures/pv/` (serving
+copies of the five PV figures). The design brief is `docs/website-design.md`. The `docs/.nojekyll` file keeps
+GitHub Pages from running Jekyll, so every file is served exactly as written.
 
 ## Publishing
 
@@ -16,9 +17,11 @@ no coordinates and no per-site data, in line with the publication audits
 
 ## Filling the page (Phase 7 and 8)
 
-1. Replace each `figure.slot` in the results section of `index.html` with the real figure (SVG preferred,
-   PNG acceptable) and keep the `src` line as an HTML comment naming the results file. Aggregates only.
-2. Add the motivation paragraph in the About section where the HTML comment marks the author's slot.
+1. The result figures of the model track are filled (the five PV figures are embedded on `dl-track.html` and
+   two of them on `index.html`); when the Phase 4 report is approved, its figures follow the same pattern:
+   an `img` plus a caption naming the results file, aggregates only.
+2. Add the motivation paragraph in the About section where the HTML comment marks the author's slot (and in
+   `docs/paper/dl_writeup_draft.md`).
 3. Add contact details at publication (the project deliberately keeps them out until then).
 4. Price derived figures stay off the page until the SMARD licence review closes
    (`docs/morning_inputs.md`, the HEDWIG item).
