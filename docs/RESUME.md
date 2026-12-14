@@ -9,7 +9,7 @@
 > * Done: PV track (signed off, `docs/reviews/pv-final.md`); O2 matching rule (DV-PV1f); D8r fold-0 one-shot
 >   (valid, `docs/reviews/d8r-fold0-results.md`). Fold 0 for D8r is now spent; never rerun it.
 > * Waiting for the author: (1) motivation paragraph in the write-up; (2) optional timing labels for about 30 PV
->   sites (`python -m bo.dl.pv timing-sample`); (3) fold-0 labels for the PV one-shot.
+>   sites (`python -m bo.dl.pv timing-sample`); (3) the go for the PV one-shot (labels exist; see `docs/NEXT_SESSION.md`).
 > * After the 2027-01-01 Earth Engine reset (December at 123.1 of 125 EECU-h): fetch the remaining 137 PV sites,
 >   the 74-site large-park list and the context-matched farmland negatives (DV-PV1 (e) needs its own Section 13
 >   entry first); then the PV fold-0 one-shot (Section 17.5), only with the author's go.

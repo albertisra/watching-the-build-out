@@ -8,8 +8,11 @@ immediately. Read it fully first, then `CLAUDE.md` (loaded automatically) and th
 1. `git branch --show-current` must print `backup/dl-pv-track-2026-12-12`. If it prints `main`, run
    `git checkout backup/dl-pv-track-2026-12-12`: all deep learning and PV work lives only on that branch.
    `main` (d22c457) must stay untouched, locally and on GitHub.
-2. `git status --short` should be empty. Last commits: `99dbc85` (closure fixes and PV fold-0 runner),
-   `d0a9f6c` (resume note), plus the commit that added this sheet.
+2. `git status --short` should be empty. Then `git pull --rebase origin backup/dl-pv-track-2026-12-12`:
+   a second contributor (commit identity "MBB", a collaborator machine or session) also pushes to this branch
+   (website, publication audit, `docs/research/pv_fold0_prep_notes.md` on 2026-12-14). Read `git log -8` and any
+   new commits before working; never force-push. Last own commits: `99dbc85` (closure fixes and PV fold-0 runner)
+   and the one that added this sheet.
 3. `df -h ~` (free disk; stop long runs below 5 GB; the Mac swaps heavily when Chrome is open) and
    `ls data/processed` (symlinks into `~/Data/Power_Grid/` must resolve).
 4. `uv sync --frozen`, then `uv run python -m bo.dl.pv_fold0 check` (expect `freeze_ok` and `one_shot_ok` true)
@@ -58,7 +61,10 @@ immediately. Read it fully first, then `CLAUDE.md` (loaded automatically) and th
    fold-0 sample yet. Build it in a new module (refuses without `--author-go`, quota check against the log, writes
    shards where `pv.shard_path({"source": "pv_ee", "pv_id": pv_pool_id(i)})` expects, logs EECU-h to
    `results/imagery/quota_log.csv` without coordinates). Offline tests with a mocked Earth Engine. Code review.
-3. **Context-matched farmland negatives (DV-PV1 (e), DV-PV1b).** Write their own Section 13 entry first
+3. **Context-matched farmland negatives (DV-PV1 (e), DV-PV1b).** A draft row already exists in
+   `docs/research/pv_fold0_prep_notes.md` (Row 1, by the collaborator; goes in only on the author's go and needs a
+   re-pin). Reconcile it with DV-PV1b (its 2 km distance rule differs from DV-PV1b's 5 km from fold-0 candidates and
+   300 m PV exclusion), show the author, then write the entry
    (farmland 1 to 5 km from existing parks, development blocks only, no mapped or registry PV within 300 m, 5 km
    from every fold-0 candidate, scored out of fold only), then the drawing code and the fetch list. No fetch.
 4. **January quota plan**: one table of every planned fetch with EECU-h and order (remaining 137 PV2 sites,
