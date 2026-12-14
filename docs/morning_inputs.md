@@ -1,4 +1,45 @@
-# Needs the author's input (updated 2026-12-09)
+# Needs the author's input (updated 2026-12-14)
+
+## 0. The December state: what waits for you now (2026-12-14)
+
+Everything autonomous is done: the deep learning track and the PV track ran on the development folds and were
+reviewed (`docs/reviews/dl-pv-closure.md`, conditional sign-off, 0 blockers), the one held-out test of the
+learned model ran once on 2026-12-12 and its review is signed off (`docs/reviews/d8r-fold0-results.md`), and
+the PV fold-0 runner is built and re-reviewed (`docs/reviews/pv-fold0-code.md`). The fast and the full test
+suites pass on this machine (fast 1101 passed, 35 skipped, 4 xfailed; full 1124 passed, 37 skipped, 4
+xfailed; 2026-12-14). The website was rebuilt around the model track (commit b86cb60 on the backup
+branch, not pushed). In order of importance:
+
+1. **The write-up motivation paragraph and the Phase 4 report.** `docs/paper/dl_writeup_draft.md` line 22
+   holds the placeholder; the report is `docs/reports/phase-4.md`.
+2. **The PV fold-0 go, after the 2027-01-01 Earth Engine reset.** Three steps on your word:
+   `manifest --author-go`, the fetch (172-site secondary sample, modelled 27.64 EECU-h; plus the 137 PV2
+   development sites and the 74-site large-park list, 22.02 EECU-h; January total 49.66 EECU-h before the
+   context-matched negatives), then `run --author-go`. Requirements table: all 82 fold-0 queue sites carry
+   your pass-1 label and imagery; labels are not a blocker
+   (`results/dl/pv_fold0_requirements.csv`). A stop rule is expected to fire (the dry run fired the average
+   precision and macro F1 stops), which means a mandatory leakage audit before any reading.
+3. **Before the context-matched negatives can be fetched** (DV-PV1 item (e)), the plan needs its own
+   Section 13 entry. A ready-to-paste row draft sits in `docs/research/pv_fold0_prep_notes.md`; adding a
+   governing row changes the pinned hashes, so the note also states the re-pin step.
+4. **R2-m4, the last open runner review minor:** one sentence on what a Task B timing stop makes
+   exploratory. Editing the pinned governing rows needs the same re-pin step; the proposed wording is in
+   `docs/research/pv_fold0_prep_notes.md`. Your go or no-go.
+5. **Optional timing labels.** Pass-1 timing labels on a seeded sample of about 30 PV1 parks
+   (`uv run python -m bo.dl.pv timing-sample`); the leads lose their basis if the decoded months fall far
+   from yours (`docs/analysis_plan.md` Section 17.4).
+6. **M-1, the branch history question.** Nine pool coordinates entered
+   `results/imagery/quota_log.csv` on the pushed backup branch; the working tree is scrubbed, the history is
+   not. Rewriting or deleting the branch is your call (`docs/reviews/dl-pv-closure.md` M-1).
+7. **Push and Pages.** The next push needs your word "push" and a fresh publication audit
+   (`docs/reviews/publication-audit.md`); the GitHub Pages switch (Settings, Pages, Deploy from a branch,
+   `main`, folder `/docs`) is still unset, so the site is only in the repository.
+8. **Still open from 2026-12-09:** the Saarland orthophoto go or no-go (dl-de/by-2.0 verified), the Hessen
+   orthophoto question, the S2 pilot chips call (the planning files disagree; the cancelled state stands),
+   the optional Monitoringbericht 2026 second H4 anchor (3,097 MW expected additions; needs a data sources
+   row and a code path), and the `CLAUDE.md` question "make test" versus "make test-all" before phase
+   reports.
+
 
 ## 1. Fold-0 labelling: complete; ai_v3 returns to your machine (2026-12-09)
 

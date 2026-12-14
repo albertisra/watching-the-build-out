@@ -2,7 +2,7 @@
 
 Tests whether free Sentinel imagery can date construction of German battery storage and solar parks before the official registry does.
 
-**Status, November 2026.** Registry ground truth, imagery pipelines, physical features and a labelling app are built and have been reviewed independently. The first round of hand labelling is about to start. There is no detection accuracy, no lead-time estimate and no capacity scenario yet. Everything below that describes those results is planned work.
+**Status, December 2026.** Registry ground truth, imagery pipelines, physical features, labels and the labelling app are built and reviewed. The author's fold-0 labels are complete; a model labeller labelled all 410 queue items blind. The single registered Phase 4 run scored the test fold exactly once and was reviewed (conditional sign-off; the phase report waits for the author). The lead-time step, the scenario stage and the pre-registered descriptive market link have run; the pipeline gap reads inconclusive and the market link finds no association beyond the shared trend. A deep learning track and a PV visibility track ran on the development folds and were reviewed, and the one held-out test of the learned model ran once on 2026-12-12. The national discovery scan waits for the author's screen-rule decisions. The project website in `docs/` (`index.html`, `dl-track.html`, `progress.html`) reports the results with their sources; the model track is documented in full in `docs/dl-track.html`.
 
 ## Question
 
@@ -24,6 +24,26 @@ Both tracks are evaluated on the same labelled test sites, the same spatial bloc
 
 * **Track A, Sentinel only.** Sentinel-1 radar and Sentinel-2 optical imagery for all of Germany, fully automatic. It asks how far free imagery at 10 m resolution<!-- docs/research/sentinel2.md --> can go on its own.
 * **Track B, Sentinel plus orthophotos.** Sentinel for timing, open aerial orthophotos (DOP) from the federal states at 20 to 40 cm<!-- docs/research/dop_sources.md --> for identity and footprint. It covers only the states that publish DOP openly. Orthophotos are flown every few years, so they confirm what a site is and how large it is, while the Sentinel series dates when it was built.
+
+## The model track: a learned model and the PV visibility question
+
+<!-- Sources: docs/dl_plan.md Sections 1 and 2, docs/analysis_plan.md Sections 16 and 17, results/dl/ tables, docs/dl-track.html. -->
+
+A second track, started on 2026-12-10<!-- docs/dl_plan.md -->, asks the machine learning question behind the same
+data: does self-supervised pretraining on unlabelled Sentinel time series let a small temporal transformer
+detect and date utility-scale construction with few labels better than the gradient-boosted detector on
+physics features? The answer is reported whichever way it falls. The comparison against the tuned physics
+feature detector was pre-registered in Section 16 of the analysis plan and scored once on the held-out test
+fold: with all labels the difference is -0.038 macro F1 (97.5 % block interval -0.172 to 0.110, inconclusive)
+and with 25 % of the labels -0.124 (-0.207 to -0.016), where gradient boosting is better<!-- results/dl/d8r_fold0_contrasts.csv -->.
+Masked pretraining gives no gain at 10, 50 and 100 % of the labels at this data scale<!-- results/dl/d8_contrasts.csv -->.
+
+A second question, pre-registered on 2026-12-11<!-- docs/analysis_plan.md Section 17 -->, concerns ground-mounted
+PV: is it built and visible at the end of the series, in which month does it first appear, and by how much does
+that month precede registration and commissioning? Its Task A stop rule fired and the leakage audit found no
+leakage; the lead readings are supported, with commissioning following the detected first PV month by a median
+of 2.8 months<!-- results/dl/pv_taskB_lead.csv -->. The full tables, the one-shot section and the five figures
+are on the model track page `docs/dl-track.html`; the write-up draft is `docs/paper/dl_writeup_draft.md`.
 
 ## Method in brief
 
@@ -53,14 +73,15 @@ Every quantity in the results is labelled observed (registry or market data), de
 | 0 | Setup, research brief, assumptions and data source registers | done |
 | 1 | Registry ground truth, data card, capacity series, comparison with official statistics | done, reviewed |
 | 2 | Imagery pipelines for both tracks, national scan benchmark on one state | done, reviewed |
-| 3 | Physical features, signature analysis, labelling app, first labelling queue | built; a model labeller has labelled all 410 queue items blind<!-- data/labels/labels.csv, labeller_id ai_v2 -->; the author's labels of the 82 fold-0 test sites<!-- results/timeline/split_v1_summary.csv --> are outstanding |
-| 4 | Detection and timelines in both tracks, lead time, track comparison | code built and tested on synthetic data only; no result |
-| 5 | Discovery scan, pipeline gap, capacity scenarios | planned |
-| 6 | Descriptive market link | price data layer and checks built (`make market`); analysis not run |
-| 7 | Full independent review and research note | planned |
+| 3 | Physical features, signature analysis, labelling app, first labelling queue | done: the author labelled all 82 fold-0 test sites (pass 1, pass 2 on the 71 with a usable orthophoto, 23 blind repeats) and the model labeller labelled all 410 items blind (410 pass 1, 359 pass 2)<!-- data/labels/labels.csv -->; agreement measured<!-- results/labels/model_author_agreement.csv --> |
+| 4 | Detection and timelines in both tracks, lead time, track comparison | done: the single registered run scored the test fold once (2026-12-10) and was reviewed (conditional sign-off); the lead-time step ran, all eight lead cells not estimable<!-- results/timeline/h3_primary_cells.csv -->; the phase report waits for the author |
+| 5 | Discovery scan, pipeline gap, capacity scenarios | the scenario stage ran; the H4 primary outcome reads inconclusive<!-- results/scenarios/pipeline_gap_rho.csv -->; the national scan awaits the author's screen-rule decisions |
+| 6 | Descriptive market link | executed under the pre-registered plan: no association beyond the shared trend<!-- results/market/association_note.md -->; licence review pending |
+| DL | Deep learning track and PV track | complete on development folds and reviewed; the D8r fold-0 one-shot ran once and was reviewed<!-- results/dl/d8r_fold0_contrasts.csv, docs/reviews/d8r-fold0-results.md -->; the PV fold-0 run waits for the 2027-01-01 quota reset and the author's go |
+| 7 | Full independent review and research note | the one-page summary and the model track write-up are drafted; review and paper open |
 | 8 | One-command rebuild, licence, citation file, published benchmark data card | planned |
 
-Phase 3 is complete only when at least 300 sites are labelled and the author's consistency on the blind subset is measured<!-- KICKOFF.md Section 7 -->. The detailed task log is `docs/STATUS.md`. Open decisions are in `docs/decisions_pending.md`. To continue the work, start with `HANDOVER.md`.
+The labelling phase is complete; the detailed task log is `docs/STATUS.md`. Open decisions are in `docs/decisions_pending.md` and `docs/morning_inputs.md`. To continue the work, start with `HANDOVER.md`.
 
 ## Data sources, licences and attribution
 
@@ -106,6 +127,9 @@ src/bo/features/    spectral and radar features, signature analysis
 src/bo/labelling/   label schema, storage, blind views
 src/bo/models/      detectors, guards, synthetic checks
 src/bo/timeline/    change points, hidden Markov model, lead time, spatial folds
+src/bo/dl/          deep learning track: data cache, transformer, D5 to D9, PV track, fold-0 runner
+src/bo/scenarios/   Phase 5 scenario machinery and its figures
+src/bo/market/      descriptive market link
 app/                local labelling and review apps (Streamlit)
 tests/              pytest suite
 data/labels/        author labels (kept in the repository)
@@ -142,6 +166,8 @@ notebooks/          exploration only, nothing canonical
 | `make scenarios`, `make scenarios-synthetic` | capacity scenarios from the Phase 4 duration draws; refuses with a message until its inputs exist; the synthetic variant is a software test |
 | `make market`, `make market-link`, `make figures-market` | day-ahead prices with checks and spreads; the pre-registered descriptive capacity link; the descriptive figures |
 | `make phase4` | the one registered Phase 4 run on the author's fold-0 labels (refuses until they exist) |
+| `uv run python -m bo.dl.<task>` | the model track steps (tensor cache, D5 to D9, the PV track); the task table is `docs/dl_plan.md`, the protocol `docs/dl_eval_protocol.md` |
+| `uv run python -m bo.dl.pv_fold0 <command>` | the PV fold-0 runner (`check`, `requirements`, `manifest`, `run`, `finish`, `recover`, `release`); never without the author's go, procedure in `docs/PV_RUN_RECOVERY.md` |
 | `make label`, `make review` | labelling app and post-labelling review app, local only |
 | `make analyse` | local analysis workbench: registry, Sentinel features, market data and label counts, exploration only |
 

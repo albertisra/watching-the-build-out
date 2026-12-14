@@ -3,6 +3,28 @@
 *Arbeitsdokument für das Projektteam, ergänzt um die Erklärung der letzten acht Commits. Alle Zahlen belegen
 ihre Quelle; Hashes und Dateipfade stehen jeweils dabei.*
 
+## 0a. Update 2026-12-14 (Arbeitsmaschine: Modell-Track und Website)
+
+Der Dezember hat das Projekt um einen zweiten Bein erweitert. Der Deep-Learning-Track (D4 bis D10,
+`docs/dl_plan.md`) und der PV-Track (Section 17 des Plans) liefen auf den Development-Folds und sind
+reviewt (`docs/reviews/dl-pv-closure.md`, conditional sign-off, 0 Blocker). Das eine Fold-0-Scoring des
+frozen D8r-Vergleichs lief einmal am 2026-12-12: bei 100 % Labels -0.038 Makro-F1 (inkonklusiv), bei 25 %
+-0.124, Gradient Boosting besser (`results/dl/d8r_fold0_contrasts.csv`; Review
+`docs/reviews/d8r-fold0-results.md` gültig). Fold 0 ist damit für diesen Vergleich verbraucht. Der
+PV-Track: die Task-A-Stopp-Regel feuerte (AP >= 0.99), die Leakage-Audit fand nichts
+(`docs/reviews/pv-leakage-audit.md`), die Lead-Readings sind unterstützt (L_C 2.8 Monate, 1.2 bis 3.7;
+L_R als untere Schranke mindestens 3.6 Monate; `results/dl/pv_taskB_lead.csv`,
+`pv_lead_diagnostics.csv`). Der PV-Fold-0-Runner ist gebaut und re-reviewt
+(`src/bo/dl/pv_fold0.py`, `docs/reviews/pv-fold0-code.md`); die Requirements-Tabelle zeigt keinen
+Daten-Blocker (`results/dl/pv_fold0_requirements.csv`), der Lauf wartet auf das 2027-01-01 Quota-Reset
+und das dreistufige Go. Die Website wurde um den Modell-Track herum neu gebaut: neue Seite
+`docs/dl-track.html`, `docs/index.html` mit Findings-Band und zwei Figuren, `docs/progress.html` mit drei
+neuen Workstreams; Commit b86cb60 auf dem Backup-Branch, nicht gepusht. Alles Wartende für Albert steht
+in `docs/morning_inputs.md` Abschnitt 0 (Stand 2026-12-14); die Entwürfe der beiden offenen Section-13-
+Zeilen (DV-PV1 (e) Negatives und R2-m4) liegen in `docs/research/pv_fold0_prep_notes.md`. Suite grün auf
+dieser Maschine: fast 1101 passed, 35 skipped, 4 xfailed; full 1124 passed, 37 skipped, 4 xfailed
+(2026-12-14, `make test` und `make test-all`).
+
 ## 0. Update 2026-12-09 (Arbeitsmaschine)
 
 Das Datenpaket liegt jetzt auf dieser Maschine, die Umgebung steht (uv installiert, Suite 795 passed,

@@ -49,7 +49,7 @@
     <!-- Question wording: docs/dl_plan.md Section 1; docs/dl_eval_protocol.md Section 1. -->
     <blockquote class="quote">Does self-supervised pretraining on unlabelled Sentinel time series let a small
     temporal transformer detect and date utility-scale construction with few labels better than the existing
-    gradient boosted detector?</blockquote>
+    gradient-boosted detector on physics features?</blockquote>
     <p>A second question was pre-registered on 2026-12-11, before any model for it was fitted, and it has three
     parts about ground mounted PV:</p>
     <!-- PV questions: docs/analysis_plan.md Section 17.1. -->
@@ -299,8 +299,11 @@
     after the trained models had been frozen by hash. The two primary cells were then compared with the decision
     rule of the development comparison, on a paired 50&nbsp;km block bootstrap over the fold-0 blocks with
     B&nbsp;=&nbsp;10,000. The run is logged in the append-only run log as attempt d8r-3bd9da120f, and the results
-    review signed it off as valid.</p>
-    <!-- Setup: docs/analysis_plan.md Section 16 frozen configuration; results/dl/fold0_runs.csv; results/dl/d8r_fold0_meta.json; review docs/reviews/d8r-fold0-results.md. -->
+    review signed it off as valid. Fold 0 is not fresh for the project as a whole: the physics track was scored
+    on it once, in its registered run, and those results are known to the author. The agents that built and
+    tuned the deep learning models worked without reading fold-0 results of any track; that rule is
+    procedural, and code cannot enforce it.</p>
+    <!-- Setup: docs/analysis_plan.md Section 16 frozen configuration; results/dl/fold0_runs.csv; results/dl/d8r_fold0_meta.json; review docs/reviews/d8r-fold0-results.md. Fold-0 freshness disclosure: docs/paper/dl_writeup_draft.md Section 2 (Fold 0) and docs/dl_eval_protocol.md Section 0; review docs/reviews/website-model-track.md minor 3. -->
     <table class="dt">
       <caption>Fold 0, primary population: 65 sites in 27 blocks, 24 negatives, 20 PV, 21 battery; truth is the stratum class (observed)</caption>
       <tr><th>Labels</th><th class="num">Transformer</th><th class="num">GBp</th></tr>

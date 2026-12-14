@@ -97,3 +97,25 @@ existed at the time of these decisions (`data/labels/` empty), so no result was 
    association beyond the shared trend was found.
 8. **Quota**: Sentinel Hub November use is capped and December is reserved; Earth Engine about 70 of
    150 EECU-h. S6 and S8 stay "not run (quota)".
+
+## Open, December 2026 (recorded 2026-12-14)
+
+9. **The model track fold-0 and January go.** The D8r fold-0 one-shot ran once on 2026-12-12 on the
+   author's go and its review is signed off; fold 0 is spent for that comparison. The PV fold-0 run waits
+   for the 2027-01-01 Earth Engine reset and the author's three-step go
+   (`results/dl/pv_fold0_requirements.csv`; procedure `docs/PV_RUN_RECOVERY.md`).
+10. **M-1, the backup branch history.** Nine pool coordinates and 151 registry and OpenStreetMap ids sit
+   in the pushed history of `backup/dl-pv-track-2026-12-12` inside `results/imagery/quota_log.csv`; the
+   working tree is scrubbed. Rewriting or deleting the branch is the author's decision
+   (`docs/reviews/dl-pv-closure.md` M-1).
+11. **Two Section 13 rows before any January fetch.** The DV-PV1 (e) context-matched negatives need their
+   own row, and the runner review minor R2-m4 needs a wording correction of a pinned governing row; both
+   drafts and the re-pin procedure are in `docs/research/pv_fold0_prep_notes.md`.
+12. **The website commit.** The redesign around the model track sits as commit b86cb60 on the backup
+   branch; pushing and the GitHub Pages switch are the author's word (the next push needs a fresh
+   publication audit; `docs/morning_inputs.md` item 0.7).
+13. **The Phase 4 report and the write-up drafts** await the author (approval and the motivation
+   paragraph, `docs/reports/phase-4.md`, `docs/paper/dl_writeup_draft.md`).
+14. **Still open from 2026-12-09:** the Saarland orthophoto go or no-go, the Hessen orthophoto question,
+   the S2 pilot chips call (item 6 above, the cancelled state stands), the optional Monitoringbericht 2026
+   second H4 anchor, and the `CLAUDE.md` make-test question.

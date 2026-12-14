@@ -5,6 +5,23 @@ tasks as a structured work breakdown, assembled from the current planning and st
 not a publication artifact. `docs/STATUS.md` stays the single source of truth; this file only
 restructures it and points at what is left.
 
+**Update (orchestrator, 2026-12-14, after the December sessions):** the tree below keeps its 2026-12-09
+statuses; this block amends them with what has since happened, and section W8 adds the work the tree did
+not know about. (1) W1 is done: ai_v3 labelled all 410 items in pass 1 and all 359 with an orthophoto in
+pass 2 (`docs/STATUS.md` rows R.28, R.29). (2) W2 is done through the run and the review: the registered
+run scored fold 0 once on 2026-12-10 (W2.4, R.34), the plan step 6 ran with all eight lead cells not
+estimable (W2.5, R.36), the red-team review and the phase report exist (W2.6a, W2.6b); W2.6c, the author's
+approval, stays `blocked_waiting_author`. (3) W4.3 is done: the scenario stage ran on the step 6 outputs
+(R.37) and the H4 primary outcome reads inconclusive (`results/scenarios/pipeline_gap_rho.csv`); W4.2 is
+done (the SC9 tables are complete). (4) W5.1 stays open; the executed link found no association beyond the
+shared trend (`results/market/association_note.md`). (5) W3 stays open at the author's screen-rule
+decisions. (6) W6.5 changed shape: the site is rebuilt around the model track (`docs/dl-track.html`,
+commit b86cb60 on the backup branch) and the PV figures are embedded; the Phase 4 figures follow after the
+report's approval. (7) The backup branch `backup/dl-pv-track-2026-12-12` holds the December work; M-1 of
+`docs/reviews/dl-pv-closure.md` (nine pool coordinates in the pushed branch history) waits for the
+author's decision. (8) New open items are in W8 and in `docs/morning_inputs.md` item 0 (updated
+2026-12-14).
+
 **Same-day update (orchestrator, 2026-12-09, after this tree was assembled):** four items landed
 while the tree was being written and update it as follows. (1) The screen-rule decision menu now
 exists (`docs/research/scan_screen_decision.md`, STATUS row R.22), so the author decisions of W3.2
@@ -344,3 +361,25 @@ Context: both phases are not started (`docs/STATUS.md` Phase overview rows 7 and
 | Subtask | Status | Owner | Blocked on | Source |
 |---|---|---|---|---|
 | W7.6a The two planning documents disagree: `docs/decisions_pending.md` records under the author's delegation that the S2 pilot chips follow after the December Sentinel Hub reset, while `docs/RESUME.md` says the S2 pilot chips stay cancelled (`docs/STATUS.md` row 3.5f, decision of 2026-11-19) and the Sentinel Hub pilot stores stay as a cross-check. An explicit call is needed before any December Sentinel Hub use | open | orchestrator (call); author (quota owner) | the conflicting entries; December Sentinel Hub quota is reserved | `docs/decisions_pending.md` (Phases 1 and 2 approval paragraph); `docs/RESUME.md` item 3; `docs/STATUS.md` row 3.5f and decision of 2026-11-30 |
+
+## W8 The model track: deep learning and PV (December 2026, started by the author's decision of 2026-12-10)
+
+This section records the work that happened after the tree was written. Statuses trace to the files named.
+Fold 0 is never loaded by any development run; the one fold-0 scoring is the registered D8r one-shot.
+
+| Subtask | Status | Owner | Blocked on | Source |
+|---|---|---|---|---|
+| W8.1 Plan, protocol and environment (torch 2.15.0, MPS) | done | orchestrator | empty | `docs/dl_plan.md` tasks D1 to D3; `docs/dl_eval_protocol.md` |
+| W8.2 Tensor cache, transformer, training, evaluation machinery | done | orchestrator | empty | `docs/dl_plan.md` tasks D4, D5; `src/bo/dl/{data,model,train}.py` |
+| W8.3 Pretraining experiments (D6, D6b, pool fetch D7/D7b) | done: no gain at 10, 50 and 100 % of the labels, inconclusive +0.037 at 25 % | orchestrator | empty | `docs/dl_plan.md` tasks D6, D6b, D7; `results/dl/d8_contrasts.csv`; `results/dl/d7b_pool_summary.csv` |
+| W8.4 Label efficiency and ablations (D8), cleanup and shortcut probe (D8c) | done: exploratory, review M1 to M3 recorded; best cue-only 0.455 against 0.678 | orchestrator | empty | `docs/dl_plan.md` tasks D8, D8c; `docs/reviews/dl-d8.md`; `results/dl/shortcut_probe.csv` |
+| W8.5 Confirmatory comparison D8r against the tuned physics feature detector, pre-registered Section 16 | done: +0.027 at 100 % (-0.041 to 0.094), inconclusive; -0.017 at 25 % | orchestrator | empty | `docs/analysis_plan.md` Section 16; `results/dl/d8r_contrasts.csv` |
+| W8.6 The one fold-0 scoring of the frozen D8r configuration (author go) | done: -0.038 at 100 % inconclusive, -0.124 at 25 % GB better; review valid; fold 0 spent for D8r | orchestrator | empty | `results/dl/fold0_runs.csv`, `d8r_fold0_contrasts.csv`; `docs/reviews/d8r-fold0-results.md` |
+| W8.7 Monthly state head (D9) | stopped at the registered label gate: 34 dated starts and 33 completions against 40 and 40 | orchestrator | empty | `docs/dl_plan.md` task D9; `results/dl/d9_feasibility.csv` |
+| W8.8 PV track pre-registration and build (PV1 to PV3) | done | orchestrator | empty | `docs/dl_plan.md` PV rows; `docs/analysis_plan.md` Section 17; `results/dl/pv_fold_counts.csv` |
+| W8.9 PV Task A, Task B and leads (PV4), stop rule and leakage audit | done: stop fired (AP >= 0.99), audit clean, Task A exploratory; lead readings supported, L_R reported as a bound (at least 3.6 months), L_C 2.8 months (1.2 to 3.7) | orchestrator | empty | `results/dl/pv_meta.json`, `pv_dev_taskA_by_group.csv`, `pv_taskB_lead.csv`, `pv_lead_diagnostics.csv`; `docs/reviews/pv-leakage-audit.md`, `pv-results.md`, `pv-final.md` |
+| W8.10 Write-up draft (D10) and closure review | done as draft; motivation paragraph waits for the author | orchestrator; author | author's motivation paragraph | `docs/paper/dl_writeup_draft.md`; `docs/reviews/dl-writeup.md`, `dl-pv-closure.md` |
+| W8.11 PV fold-0 runner (check, requirements, manifest, run, finish, recover, release) | done and re-reviewed; dry run 2.6 h with fold 4 standing in | orchestrator | empty | `src/bo/dl/pv_fold0.py`; `docs/reviews/pv-fold0-code.md`; `docs/RESUME.md` update of 2026-12-13 |
+| W8.12 January fetches and the PV fold-0 one-shot | blocked_waiting_author | author (go); orchestrator (run) | 2027-01-01 Earth Engine reset; author's three-step go; Section 13 entry for DV-PV1 (e) before the negatives; optional R2-m4 wording (both drafts in `docs/research/pv_fold0_prep_notes.md`) | `results/dl/pv_fold0_requirements.csv`; `results/dl/pv2_fetch_summary.csv`; `docs/analysis_plan.md` Section 17.5 |
+| W8.13 Optional author timing labels on about 30 PV1 parks | blocked_waiting_author | author | empty | `docs/analysis_plan.md` Section 17.4; `docs/morning_inputs.md` item 0.5 |
+| W8.14 Website rebuilt around the model track | done (commit b86cb60 on the backup branch, not pushed) | orchestrator | empty | `docs/dl-track.html`; `docs/STATUS.md` row R.43 |
