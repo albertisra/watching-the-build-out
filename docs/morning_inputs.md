@@ -31,9 +31,14 @@ branch, not pushed). In order of importance:
 6. **M-1, the branch history question.** Nine pool coordinates entered
    `results/imagery/quota_log.csv` on the pushed backup branch; the working tree is scrubbed, the history is
    not. Rewriting or deleting the branch is your call (`docs/reviews/dl-pv-closure.md` M-1).
-7. **Push and Pages.** The next push needs your word "push" and a fresh publication audit
-   (`docs/reviews/publication-audit.md`); the GitHub Pages switch (Settings, Pages, Deploy from a branch,
-   `main`, folder `/docs`) is still unset, so the site is only in the repository.
+7. **Push and Pages.** Pushed on 2026-12-14 on your instruction "okay committe und pushe bitte": the two
+   December commits (b86cb60 website model-track rebuild, c37d1ff December docs and review fixes) plus the
+   fresh push audit (`docs/reviews/publication-audit.md`, section of 2026-12-14) went to
+   `origin/backup/dl-pv-track-2026-12-12`. Nothing was merged to `main`; the GitHub Pages switch
+   (Settings, Pages, Deploy from a branch, `main`, folder `/docs`) is still unset, so the site is only in
+   the repository. Merging to `main` (which would publish the site content) and the M-1 branch-history
+   decision remain yours. Commits from this machine carry the GitHub profile identity MBB
+   <176499089+M-BSquared@users.noreply.github.com> and never a personal email.
 8. **Still open from 2026-12-09:** the Saarland orthophoto go or no-go (dl-de/by-2.0 verified), the Hessen
    orthophoto question, the S2 pilot chips call (the planning files disagree; the cancelled state stands),
    the optional Monitoringbericht 2026 second H4 anchor (3,097 MW expected additions; needs a data sources

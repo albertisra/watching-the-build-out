@@ -281,3 +281,37 @@ Checks (per the audit list above):
 
 **Verdict: ready to push.** The GitHub Pages switch (Settings, Pages, main, /docs) remains a separate,
 manual step for the team; nothing on the site is public until it is set.
+
+## Push audit of 2026-12-14 (machine-owner instruction "okay committe und pushe bitte")
+
+Scope: the two unpushed commits d0a9f6c..HEAD, b86cb60 (website model-track rebuild) and c37d1ff (December
+docs, prep notes, website review fixes), plus this audit commit. Checks follow the list of the 2026-12-10
+audit.
+
+1. Secrets: none in the added lines (token, password, key, Bearer and private-key scans: 0 hits). Only
+   `.env.example` is tracked among env files and it holds names only; `.env` is untracked and ignored.
+2. Per-site data: none. A refined scan of every added line and of all five serving SVGs found zero
+   coordinate pairs in German latitude and longitude ranges; the decimal pairs in the text are statistical
+   intervals (for example "0.017, 0.007 to 0.030"). No queue id, MaStR unit number or OSM way id appears in
+   any added line. The figures are the aggregate tables of `figures/manifest.csv`.
+3. Mecklenburg-Vorpommern derivations: none (0 hits for Mecklenburg, mv_dop and DOP paths in the diff).
+4. Absolute local paths: none (0 hits for /home/, /Users/, drive letters).
+5. Licences and attribution: the five serving SVGs are byte-identical to the canonical `figures/pv/*.svg`,
+   which carry the Copernicus, MaStR and OSM credits (review `docs/reviews/website-model-track.md`
+   checklist 6); `docs/figures/pv/README.md` states the serving-copy relation. No new data file was added.
+6. Quantity labelling: the site labels detected, modelled and observed with tag spans and cites every
+   number's results file in an HTML comment; the review verified 86 numbers against their files.
+7. Writing rules: zero em and en dashes in the added lines of all pages and docs; headless layout checks
+   at 1440, 800 and 380 px pass.
+8. Hygiene and identities: working tree clean; fast suite 1101 passed and full suite 1124 passed on
+   2026-12-14; ruff clean; largest new file is a 162 KB SVG; both commits authored by
+   MBB <176499089+M-BSquared@users.noreply.github.com>.
+
+**Known open item, carried, not new:** M-1 of `docs/reviews/dl-pv-closure.md` sits in the already-pushed
+branch history (nine pool coordinate notes and 151 registry and OpenStreetMap ids in
+`results/imagery/quota_log.csv`, added by efdb95e). This audit adds nothing there; the two new commits do
+not touch that file. The decision to rewrite or delete the branch history stays with the author.
+
+**Verdict: ready to push** to `origin/backup/dl-pv-track-2026-12-12`. `main` is not touched; merging to
+`main` and the GitHub Pages switch (Settings, Pages, Deploy from a branch, `main`, folder `/docs`)
+remain separate author decisions.
