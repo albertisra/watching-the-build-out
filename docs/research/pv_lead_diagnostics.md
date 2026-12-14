@@ -52,7 +52,7 @@ the typical lead.
 Restricted to leads at or below the largest truncation bound, the truncation-corrected pooled NPMLE median is
 3.6 months, with a 95 % block bootstrap interval of 1.8 to 4.9 (`median_trunc_given_le_max_bound`, pooled L_R).
 Using the 141 registry-truncated rows only gives 3.2 months (1.5 to 4.5). Dropping the one right-censored row
-gives 3.6 months. Read L_R as "registration follows the first detected PV month by a median of about 3 to 4
+gives 3.6 months. Reported as a bound (DV-PV1d, DV-PV1e): the pooled L_R median is at least 3.6 months and the distribution is not identified above 97 months. Read L_R as "registration follows the first detected PV month by a median of about 3 to 4
 months among sites registered within eight years". About 9 to 13 % of the truncation-corrected mass lies above
 24 months.
 

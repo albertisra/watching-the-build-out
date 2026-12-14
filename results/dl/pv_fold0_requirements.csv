@@ -1,0 +1,20 @@
+item,value,quantity_type,note
+fold0_queue_sites,82.0,"observed (ids and file existence only; no label answer, no imagery value)",
+fold0_queue_sites_with_author_pass1_label,82.0,"observed (ids and file existence only; no label answer, no imagery value)","author labeller ids: author; first pass-1 rows, relabels excluded"
+fold0_queue_sites_without_author_pass1_label,0.0,"observed (ids and file existence only; no label answer, no imagery value)",
+fold0_queue_sites_in_d4_cache,82.0,"observed (ids and file existence only; no label answer, no imagery value)",PV-track queue imagery is the D4 cache (bo.dl.pv.load_arrays); the cache is read by id only
+fold0_queue_sites_in_pv_manifest,0.0,"observed (ids and file existence only; no label answer, no imagery value)","the PV manifest holds development sites only, by construction"
+fold0_queue_sites_with_chip_store,82.0,"observed (ids and file existence only; no label answer, no imagery value)",acquisition cues of GB-cues come from the chip store attributes
+secondary_sample_cell_A_1-5 MW,40.0,"observed (sampling-frame composition of the frozen candidate list: class, capacity class, position; sample not drawn)","quota 40, eligible 317"
+secondary_sample_cell_A_5-20 MW,40.0,"observed (sampling-frame composition of the frozen candidate list: class, capacity class, position; sample not drawn)","quota 40, eligible 156"
+secondary_sample_cell_A_20-100 MW,16.0,"observed (sampling-frame composition of the frozen candidate list: class, capacity class, position; sample not drawn)","quota 40, eligible 16"
+secondary_sample_cell_A_>=100 MW,1.0,"observed (sampling-frame composition of the frozen candidate list: class, capacity class, position; sample not drawn)","quota 40, eligible 1"
+secondary_sample_cell_N_lookalike_any,50.0,"observed (sampling-frame composition of the frozen candidate list: class, capacity class, position; sample not drawn)","quota 50, eligible 2698"
+secondary_sample_cell_N_random_any,25.0,"observed (sampling-frame composition of the frozen candidate list: class, capacity class, position; sample not drawn)","quota 25, eligible 647"
+secondary_sample_sites_to_draw,172.0,"observed (ids and file existence only; no label answer, no imagery value)",not drawn yet (needs fold0-sample --author-go); counted with the 17.5 rules
+secondary_sample_sites_to_fetch,172.0,"observed (ids and file existence only; no label answer, no imagery value)",
+eecu_h_per_site_quota_log,0.1607,"observed (results/imagery/quota_log.csv, stages dl_pv_ee*, logged estimates)","74.41 EECU-h over 463 distinct sites; the 64.93 EECU-h of pv2_fetch_summary.csv cover the main stage only, so dividing them by all fetched sites is not a rate (review F-m7)"
+eecu_h_estimate_secondary_fetch,27.64,modelled (sites to fetch x the per-site rate),Earth Engine free quota; fetch only under the author's fold-0 go (17.5)
+pv2_sites_left_for_january,137.0,"observed (results/dl/pv2_fetch_summary.csv, n_left_for_january)",competing January demand (PV2 development fetch)
+eecu_h_estimate_pv2_left_for_january,22.02,modelled (sites left x the per-site rate),
+eecu_h_estimate_january_total,49.66,modelled (secondary fetch plus PV2 sites left),"before the planned context-matched negatives (DV-PV1 (e)), which are not counted"

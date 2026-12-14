@@ -1,6 +1,3 @@
-<!-- Working draft D10 for the author, updated 2026-12-12, following KICKOFF Section 8. Not for commit until the
-     author says so. Remove this comment before publication. -->
-
 Every number carries its source file in an HTML comment. Except for Section 5.2c, all model results below are
 development evidence on folds 1 to 4. Section 5.2c reports the one scoring of the frozen D8r comparison on the held-out
 fold 0, run once on 2026-12-12<!-- results/dl/fold0_runs.csv -->; it is the only test result in this draft. The PV
@@ -279,9 +276,9 @@ Whether it is better is not shown. The independent review gives three reasons to
 * **M1.** Both sides of the 100 % cell were computed and read before the D8 analysis plan was written. The scratch
   side reuses the D6 runs and the gradient-boosted side is deterministic and equal to D5, so only the interval was
   new. At 25 % only the gradient-boosted side was new<!-- docs/reviews/dl-d8.md, M1 -->.
-* **M2.** The lower 97.5 % bound of 0.001 is within bootstrap Monte Carlo error of zero. Reviewer reruns with nine
-  other bootstrap seeds gave lower bounds of 0.0009 to 0.0053, and an independent implementation gave
-  -0.0034<!-- docs/reviews/dl-d8.md, M2 --> (reviewer checks, not project results). One of the three seeds shows a
+* **M2.** The lower 97.5 % bound of 0.001 is within bootstrap Monte Carlo error of zero. Reruns with nine
+  other bootstrap seeds give lower bounds of 0.0010 to 0.0066<!-- results/dl/d8_review_mc_bounds.csv -->, and an
+  independent resampling implementation gives 0.0028<!-- results/dl/d8_review_mc_bounds.csv -->. One of the three seeds shows a
   difference of only 0.014<!-- results/dl/d8_contrasts.csv -->, against 0.086 and 0.084 for the
   others<!-- results/dl/d8_contrasts.csv -->. The transformer's epochs are chosen on an inner fold; the
   gradient-boosted model gets no equivalent tuning.
@@ -327,7 +324,7 @@ so the decisions do not depend on the bootstrap seed. Neither cell meets the rul
 better", so there is no pooled verdict<!-- results/dl/d8r_meta.json -->. At 100 % the lower bound lies above -0.05,
 which the protocol reads as non-inferior. At 25 % the lower bound lies below -0.05, so non-inferiority is not shown
 there. The five run-level differences at 100 % ranged from 0.0004 to 0.0585<!-- results/dl/d8r_contrasts.csv -->. No
-stop rule fired<!-- docs/analysis_plan.md, D8r outcome note after Section 17 -->.
+stop rule fired<!-- docs/analysis_plan.md, D8r outcome note after Section 17; results/dl/d8r_meta.json holds no stop-rule record -->.
 
 Secondary contrasts at 100 % (95 % intervals, no decision attached):
 
@@ -367,9 +364,12 @@ The primary contrasts, transformer minus GBp:
 
 | Labels | Difference | 97.5 % block interval | Decision | Protocol 6.3 reading |
 |---|---|---|---|---|
-| 100 % | -0.038 <!-- results/dl/d8r_fold0_contrasts.csv --> | -0.172 to 0.110 <!-- results/dl/d8r_fold0_contrasts.csv --> | inconclusive <!-- results/dl/d8r_fold0_contrasts.csv --> | non-inferiority not shown (lower bound below -0.05) <!-- results/dl/d8r_fold0_contrasts.csv --> |
+| 100 % | -0.038 <!-- results/dl/d8r_fold0_contrasts.csv --> | -0.172 to 0.110 <!-- results/dl/d8r_fold0_contrasts.csv --> | inconclusive <!-- results/dl/d8r_fold0_contrasts.csv --> | below the 0.05 margin <!-- results/dl/d8r_fold0_contrasts.csv --> |
 | 25 % | -0.124 <!-- results/dl/d8r_fold0_contrasts.csv --> | -0.207 to -0.016 <!-- results/dl/d8r_fold0_contrasts.csv --> | GB better <!-- results/dl/d8r_fold0_contrasts.csv --> | meaningful size <!-- results/dl/d8r_fold0_contrasts.csv --> |
 
+The last column quotes the results file. Section 16 reads a cell as non-inferior only if its lower bound lies above
+-0.05<!-- docs/analysis_plan.md Section 16, decision rule per primary cell -->; "below the 0.05 margin" at 100 % means
+that the lower bound lies below -0.05, so non-inferiority is not shown.
 The two cells disagree, so there is no pooled verdict<!-- results/dl/d8r_fold0_meta.json -->. The Monte Carlo
 standard errors of the four bounds lie between 0.0013 and 0.0017<!-- results/dl/d8r_fold0_contrasts.csv -->, and
 across ten bootstrap seeds the upper 25 % bound stayed between -0.0164 and
@@ -409,11 +409,14 @@ loaded<!-- docs/analysis_plan.md Section 13, row of 2026-12-12 before the D8r fo
 as the primary cells.
 
 **Stop rules.** None of the 28 checks fired<!-- results/dl/d8r_fold0_meta.json -->. The highest single-run macro F1
-was 0.757<!-- results/dl/d8r_fold0_summary.csv -->, far below the 0.95 stop, and the largest primary difference,
-0.124 in absolute value<!-- results/dl/d8r_fold0_contrasts.csv -->, is below the 0.25 stop. The rule on recall 1.0
-in the 1 to 5 MW class was inert in all 16 of its cells<!-- results/dl/d8r_fold0_meta.json -->, because it needs at
-least 10 sites and no fold-0 size cell has that many; this was recorded before the run, and no substitute rule was
-added<!-- docs/analysis_plan.md Section 13, row of 2026-12-12 before the D8r fold-0 run -->. One of these inert cells
+was 0.757<!-- results/dl/d8r_fold0_summary.csv -->, far below the 0.95 stop. The Section 16 development rule on an
+absolute difference of 0.25 or more was not part of the fold-0 rules, which name protocol 5.4.7
+only<!-- docs/analysis_plan.md Section 16, frozen configuration for a single later fold-0 run -->; the largest primary
+difference was 0.124 in absolute value<!-- results/dl/d8r_fold0_contrasts.csv -->. The rule on recall 1.0 applies
+only to cells of the 1 to 5 MW class, and it needs at least 10 sites in the cell. Every 1 to 5 MW cell has fewer than
+10 sites (n 5 to 9<!-- results/dl/d8r_fold0_size_recall.csv -->), so all 16 recall checks were
+inert<!-- results/dl/d8r_fold0_meta.json -->. That the rule would be inert was recorded before the run, and no
+substitute rule was added<!-- docs/analysis_plan.md Section 13, row of 2026-12-12 before the D8r fold-0 run -->. One of these inert cells
 would have met the condition: GBp at 100 % recalled 1.0 of the 6 PV sites of 1 to 5 MW in the primary
 population<!-- results/dl/d8r_fold0_size_recall.csv -->.
 
@@ -431,8 +434,8 @@ At 100 % labels:
 
 The interval for Sentinel-2 only lies inside the 0.05 margin on both sides, so on these sites the radar adds no
 measurable class information to the optical series. The Sentinel-1-only score may itself be inflated by coverage:
-in the reviewer's check every battery site has all 118 Sentinel-1 months, while some negatives miss
-months<!-- docs/reviews/dl-d8.md, m5 -->. It is best read as an upper bound on what the radar content alone supports.
+every battery site has all 118 Sentinel-1 months, while some negatives miss
+months<!-- results/dl/d8_review_s1_coverage.csv -->. It is best read as an upper bound on what the radar content alone supports.
 
 ### 5.4 Shortcut probe
 
@@ -532,8 +535,8 @@ may be built there. The PV track sets the target to what the imagery shows. It a
    the queue and pool rows no arm reaches 0.99; SC average precision there is
    0.956<!-- results/dl/pv_dev_taskA_summary.csv -->. The audit also found that site context separates PV sites from
    confusers before any panel exists: gradient boosting on 2017 imagery alone reaches ROC AUC
-   0.944<!-- docs/reviews/pv-leakage-audit.md, I2 --> (95 % block interval 0.911 to
-   0.970<!-- docs/reviews/pv-leakage-audit.md, I2 -->; audit check, not a results file) on queue PV sites whose first
+   0.944<!-- results/dl/pv_site_context_auc.csv --> (95 % block interval 0.911 to
+   0.970<!-- results/dl/pv_site_context_auc.csv -->) on queue PV sites whose first
    structures came later. PV parks
    sit on open farmland; quarries, yards and battery sites do not.
 3. **DV-PV1.** Task A became exploratory. Both Task A readings are recorded as "not read (stop rule fired)" with
@@ -760,7 +763,8 @@ All in `figures/pv/`, built from the files named in `figures/manifest.csv`, aggr
   labels. No PV-track number has been tested on fold 0, and none has been tested against image labels from people.
 * **Provenance of the fold-0 run.** The evaluation protocol is still a draft. Its hash was pinned for the run on
   2026-12-12 because no frozen protocol record exists, and the run used a working tree with uncommitted changes; the
-  hash of each code module is recorded instead<!-- results/dl/d8r_fold0_meta.json -->.
+  hash of each code module is recorded instead<!-- results/dl/d8r_fold0_meta.json -->. This run is the Section 16
+  D8r test, not a DL1 to DL5 confirmatory test of the draft protocol.
 * **Seeds.** D6, D6b and D8 use three seeds, D5 and the shortcut probe one. D8r and the PV arms SC and GBt use five,
   PT three.
 * **Small data.** 328 development sites<!-- results/dl/d5_cv_summary.csv --> with about 28 battery sites per
@@ -789,8 +793,11 @@ All in `figures/pv/`, built from the files named in `figures/manifest.csv`, aggr
   sites is untested.
 * **Lead estimates.** The L_R distribution above 97 months is not identified, so the median is reported as a lower
   bound. Positive leads are expected for built parks; planned units can be registered before commissioning, so L_R
-  can be negative for them. The L_C median moves from 2.8 to 1.5 months when one site is dropped. How co-located PV at battery sites is
-  matched to a registry reference has not been decided.
+  can be negative for them. The registry reference for PV at battery sites was fixed after the development leads
+  were seen: the nearest registry ground-mounted PV unit within 300 m, otherwise the site is excluded and
+  counted<!-- docs/analysis_plan.md Section 13, DV-PV1f -->. Under that rule the one unmatched site leaves the cohort,
+  which moves the L_C median on the development folds from 2.8<!-- results/dl/pv_taskB_lead.csv --> to 1.5
+  months<!-- results/dl/pv_lead_diagnostics.csv -->. The development lead outputs stay as written.
 * **Sentinel-1 VH.** The Earth Engine copy of Sentinel-1 VH used for the pool differs from the cached copy of the
   queue sites at the one site where both exist. The pool arm clips inputs at 6 standard deviations for that reason.
   The size of the discrepancy has not been written to a results file and is not quoted here. An ablation without Sentinel-1 in the reconstruction loss was not run<!-- results/dl/d6b_meta.json -->.
@@ -804,7 +811,7 @@ All in `figures/pv/`, built from the files named in `figures/manifest.csv`, aggr
   Task A preceded the stop. Several pre-registered Task A items were computed only after all PV results had been seen,
   and L_R is reported as a bound by a later entry (DV-PV1d). Each is logged in Section 13 of the analysis
   plan<!-- docs/analysis_plan.md Section 13 -->. The D8 plan was written with the D5, D6 and D6b results known.
-* **Pool proximity.** One pool site lies 2.16 km from a fold-0 site<!-- docs/reviews/dl-d8.md, m7 -->, just outside the
+* **Pool proximity.** One pool site lies 2.17 km from a fold-0 site<!-- results/dl/d8_review_pool_distance.csv -->, just outside the
   2 km exclusion. It matters only for pretrained arms on fold 0 and needs a footprint check before any such scoring.
 
 ## 8. What would change the conclusions
@@ -825,8 +832,12 @@ All in `figures/pv/`, built from the files named in `figures/manifest.csv`, aggr
   nothing beyond the land-cover contrast.
 * **Planned sites with a decoded PV month.** An author check of these sites against Sentinel-2 and, where licensed,
   orthophotos would show whether any planned park is seen under construction. Until then none is.
-* **Registry reference for co-located PV.** A rule for matching PV at battery sites, fixed before fold 0, could move
-  the L_C median between the pre-registered 2.8 months and the 1.5 months of the sensitivity.
+* **Registry reference for co-located PV.** The matching rule for PV at battery sites (DV-PV1f) applies to the PV
+  fold-0 lead step<!-- docs/analysis_plan.md Section 13, DV-PV1f -->. A fold-0 site without a ground-mounted PV unit
+  within 300 m leaves the lead cohorts and is counted. On the development folds the same rule separates the
+  pre-registered L_C median of 2.8 months<!-- results/dl/pv_taskB_lead.csv --> from the 1.5
+  months<!-- results/dl/pv_lead_diagnostics.csv --> of the sensitivity, so the fold-0 L_C median can depend on how many
+  such sites fold 0 holds.
 * **More pool data.** The pretraining pool was 300 sites<!-- results/dl/d7b_pool_summary.csv -->, bounded by disk
   and free compute. A much larger pool is the main untested condition for pretraining. The 25 % cell is the only one
   where the development data leave room for a meaningful gain.
@@ -843,5 +854,6 @@ Results tables: `results/dl/d5_*`, `d6_*`, `d6b_*`, `d7b_*`, `d8_*`, `d8r_*` (in
 `pv_dev_taskB_false_detections.csv`; `results/timeline/split_v1_summary.csv`;
 `results/labels/model_author_agreement.csv`. Plans and registers: `docs/dl_plan.md`, `docs/dl_eval_protocol.md`,
 `docs/analysis_plan.md` Sections 13 to 17, `docs/assumptions.md` Parts 17 and 17b. Reviews: `docs/reviews/dl-d5.md`,
-`docs/reviews/dl-d8.md`, `docs/reviews/pv-leakage-audit.md`, `docs/reviews/pv-dv1.md`, `docs/reviews/pv-results.md`.
+`docs/reviews/dl-d8.md`, `docs/reviews/pv-leakage-audit.md`, `docs/reviews/pv-dv1.md`, `docs/reviews/pv-results.md`, `docs/reviews/pv-final.md`, `docs/reviews/dl-writeup.md`,
+`docs/reviews/d8r-fold0-code.md`, `docs/reviews/d8r-fold0-results.md`, `docs/reviews/dl-pv-closure.md`.
 Notes: `docs/research/pv_lead_diagnostics.md`. Registry: `docs/data_card_registry.md`. Figures: `figures/pv/`.

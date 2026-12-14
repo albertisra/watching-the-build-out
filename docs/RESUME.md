@@ -1,4 +1,4 @@
-> **START HERE (2026-12-13). State: all autonomous work is done; nothing runs; everything waits for the author.**
+> **START HERE (2026-12-13). State: see the evening update below it (review fixes done, PV fold-0 runner built and under re-review).**
 > * Git: work lives on branch `backup/dl-pv-track-2026-12-12` (pushed). Stay on it: `main` (d22c457) lacks this work.
 >   Never commit to or merge into `main`; commit only to a backup branch and only with the author's go.
 > * Read in this order: this note; `docs/STATUS.md` rows R.39 to R.42; `docs/dl_plan.md` (task rows);
@@ -12,6 +12,19 @@
 >   the 74-site large-park list and the context-matched farmland negatives (DV-PV1 (e) needs its own Section 13
 >   entry first); then the PV fold-0 one-shot (Section 17.5), only with the author's go.
 > * Never edit `src/bo/dl/pv.py` or the frozen Sections 16/17 (hash checked); new code goes in new modules.
+
+> **Update 2026-12-13 evening (in progress).** Closure review `docs/reviews/dl-pv-closure.md` (conditional sign-off,
+> 0 blockers): all code, write-up and docs findings fixed (1116 tests then, lint clean). OPEN for the author: M-1, 9 pool
+> coordinates were in `results/imagery/quota_log.csv` on the pushed backup branch; scrubbed in the working tree, still in
+> branch history (rewrite or delete the branch? author decides). PV fold-0 runner built: `src/bo/dl/pv_fold0.py`
+> (`check`, `requirements`, `manifest`, `run`, `finish`, `recover`, `release`), tests `tests/test_pv_fold0.py`, code review
+> `docs/reviews/pv-fold0-code.md` (fix first, then fixed; re-review running). Section 13 rows of 2026-12-13 "(PV fold-0
+> run)" hold readings (1) to (11); they are hash-pinned in the runner, so editing them needs a re-pin. Full-size dry run
+> (fold 4 standing in) 2.6 h, meta in `data/processed/dl/pv_fold0_dryrun/`. Requirements
+> (`results/dl/pv_fold0_requirements.csv`): all 82 fold-0 queue sites have author pass-1 labels and imagery (labels are
+> NOT a blocker); the secondary sample needs 172 sites, 27.6 EECU-h; January demand total 49.7 EECU-h. Next: when the
+> re-review says ready, back up to the backup branch; after 2027-01-01 and the author's go: `manifest --author-go`, fetch,
+> `run --author-go`. Expect a stop rule to fire (dry run fired AP and macro F1), which means a mandatory leakage audit.
 
 > **Update 2026-12-12 16:05: D8r fold-0 one-shot run DONE** (author go; results/dl/d8r_fold0_*.csv, log row d8r-3bd9da120f).
 > SC minus GBp macro F1: 100 % -0.038 (97.5 % -0.172 to 0.110) inconclusive; 25 % -0.124 (-0.207 to -0.016) GB better.

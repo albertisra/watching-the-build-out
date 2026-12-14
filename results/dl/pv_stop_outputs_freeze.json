@@ -1,0 +1,27 @@
+{
+ "purpose": "hash record of the PV stop outputs (review pv-dv1 m1 item 4, dl-pv-closure m5); file mtimes were reset by a bulk copy, so the commit is the provenance",
+ "commit": "efdb95e",
+ "commit_full": "efdb95e39449f39830b612ed9c742321d936f3d6",
+ "files": [
+  {
+   "path": "results/dl/pv_meta.json",
+   "sha256": "f4a35fa4fbad5d57ce4be6161ca5966ee3e4e6eea6d1b6a293f11ab6a3d7369b",
+   "sha256_at_commit": "f4a35fa4fbad5d57ce4be6161ca5966ee3e4e6eea6d1b6a293f11ab6a3d7369b",
+   "equal": true
+  },
+  {
+   "path": "results/dl/pv_taskB_lead.csv",
+   "sha256": "183df51ce6eca7697e3cb1478531cc97ece36b50c1b7f0f5205256a81eacd66c",
+   "sha256_at_commit": "183df51ce6eca7697e3cb1478531cc97ece36b50c1b7f0f5205256a81eacd66c",
+   "equal": true
+  },
+  {
+   "path": "results/dl/pv_primary_readings.csv",
+   "sha256": "8b170c1a3c2b82206012d776cb8c050411f5bee6d0133984759e45334f5b62a9",
+   "sha256_at_commit": "8b170c1a3c2b82206012d776cb8c050411f5bee6d0133984759e45334f5b62a9",
+   "equal": true
+  }
+ ],
+ "all_equal": true,
+ "quantity_type": "observed (file hashes); no metric"
+}

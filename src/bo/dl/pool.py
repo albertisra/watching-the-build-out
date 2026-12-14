@@ -229,6 +229,23 @@ def candidate_table(n_registry: int, n_osm: int, n_random: int, seed: int = path
     return pd.concat([r, o, rp], ignore_index=True)
 
 
+def site_note(pool_id: str) -> str:
+    """Quota log note for one pool site: its id, never its coordinates (review dl-pv-closure M-1)."""
+    return f"pool_id={pool_id}"
+
+
+def logged_fetch(sites: pd.DataFrame, stage_cls, fetch_fn: Callable | None = None) -> Callable:
+    """``fetch(lon, lat, cfg)`` that logs one quota row per site, noted by pool id only."""
+    ids = {(float(r.lon), float(r.lat)): str(r.pool_id) for r in sites.itertuples()}
+    fetch_fn = fetch_fn or fetch_site
+
+    def fetch(lon, lat, cfg):
+        with stage_cls("dl_pool_site", SOURCE, note=site_note(ids.get((float(lon), float(lat)), "unknown"))):
+            return fetch_fn(lon, lat, cfg)
+
+    return fetch
+
+
 def main(argv: list[str] | None = None) -> None:
     import argparse
 
@@ -246,9 +263,7 @@ def main(argv: list[str] | None = None) -> None:
     sites = candidate_table(args.n_registry, args.n_osm, args.n_random)
     proxy = ensure_proxy()
     with Stage("dl_pool", SOURCE, note=f"{len(sites)} sites 32px {DEFAULT_START}..{DEFAULT_END}"):
-        def fetch(lon, lat, cfg):
-            with Stage("dl_pool_site", SOURCE, note=f"{lon:.5f},{lat:.5f}"):
-                return fetch_site(lon, lat, cfg)
+        fetch = logged_fetch(sites, Stage)
 
         net = None if args.net_budget_gb is None else int(args.net_budget_gb * 1e9)
         res = run_pool(sites, int(args.byte_budget_mb * 1e6), root=args.root, fetch=fetch,

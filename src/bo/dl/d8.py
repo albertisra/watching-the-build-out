@@ -1,6 +1,7 @@
 """D8: label efficiency, clip control, sensor ablation and gradient boosting on the same splits (docs/dl_plan.md).
 
-Exploratory development evidence, pre-registered in `docs/analysis_plan.md` Section 14 before any D8 part ran.
+Exploratory development evidence, written in `docs/analysis_plan.md` Section 14 before any D8 part ran; not a
+pre-registered test (review dl-d8 M1 and M3, `D8_QUALIFICATIONS`).
 Same 4-fold spatial CV over folds 1 to 4 as D5, D6 and D6b; fold 0 is never loaded (`bo.dl.train.load_dev`, and
 `assert_dev_only` on every table and prediction frame here). Seeds r = 0, 1, 2 (fine-tuning seed `SEED + r`, and the
 subsample draw r below 100 %), subsamples from `bo.dl.d6.subsample`.
@@ -127,6 +128,20 @@ def new_part_path(arm: str, fraction: float, r: int, k: int):
     return PARTS / f"{part_name(arm, fraction, r, k)}.csv"
 
 
+STATUS = ("exploratory development evidence; analysis written in docs/analysis_plan.md Section 14 before any D8 part "
+          "ran, with two qualifications (review dl-d8 M1, M3, see design_notes): neither the 100 % nor the 25 % cell "
+          "is a pre-registered test")
+D8_QUALIFICATIONS = (
+    ("qualification M1 (review dl-d8): the 100 % primary cell re-analyses predictions already seen before Section 14 "
+     "was written (scratch = the D6 parts, d6_label_efficiency.csv; GB = the deterministic D5 GB, d5_cv_summary.csv), "
+     "so its point estimate was fixed by seen files and only its interval was new; at 25 % the scratch side was "
+     "also known and only the GB side was new"),
+    ("qualification M3 (review dl-d8): the pretrained arm's schedule (pool_pretrained_sdefault, 'default') was chosen "
+     "after outer-fold scores of the low_encoder_lr runs were seen (d6b_meta.json); the selection favours the "
+     "pretrained arm, so pretrained minus GB cells are optimistic and are quoted only with this disclosure"),
+)
+
+
 def reused_part(arm: str, fraction: float, r: int, k: int):
     """Path of an existing part with an identical configuration, or None."""
     if arm == "scratch" and fraction in (0.25, 1.0):
@@ -141,7 +156,9 @@ def check_reused(arm: str, fraction: float, r: int, k: int) -> dict:
     p = reused_part(arm, fraction, r, k)
     info = json.loads(p.with_suffix(".json").read_text())
     tc = asdict(TrainConfig(seed=paths.SEED + r))
-    if info.get("train_config", tc) != tc:  # D5-imported r0 parts carry the default config (seed SEED)
+    if "train_config" not in info:  # mandatory (review dl-d8 m9): a part without its config cannot be checked
+        raise ValueError(f"{p.name}: reused part carries no train_config")
+    if info["train_config"] != tc:
         raise ValueError(f"{p.name}: train config differs from the D8 arm")
     if int(info["fold"]) != k or float(info["fraction"]) != fraction or int(info["seed_r"]) != r:
         raise ValueError(f"{p.name}: fold, fraction or seed differ")
@@ -470,7 +487,7 @@ def summarise() -> None:
                       "max_abs_diff_vs_d5": v.get("max_abs_diff_vs_d5")})
     meta = {
         "task": "D8 label efficiency, clip control, sensor ablation, gradient boosting; folds 1 to 4, fold 0 unused",
-        "status": "exploratory development evidence; pre-registered in docs/analysis_plan.md Section 14",
+        "status": STATUS,
         "quantity_type": QT, "seed_base": paths.SEED, "seeds": list(SEEDS), "fractions": list(FRACTIONS),
         "clip_sd": CLIP, "arms": {k: asdict(v) for k, v in ARMS.items()}, "train_config": asdict(TrainConfig()),
         "gb": "D5 same-cache HistGradientBoosting (bo.dl.train.make_gb, gb_features), fixed hyperparameters, seed "
@@ -488,6 +505,7 @@ def summarise() -> None:
             "label fractions subsample sites stratified by class (protocol 3.5 asks for 2 km clusters; as D6)",
             "gb at 1.0: HistGradientBoosting without early stopping is deterministic, so its three seeds coincide",
             "pretraining seed variance not sampled (one pool encoder per split, from D6b)",
+            *D8_QUALIFICATIONS,
         ],
         "parts": infos, "platform": platform.platform(), "processor": platform.machine(),
     }

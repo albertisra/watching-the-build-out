@@ -1,6 +1,6 @@
 {
  "task": "D8 label efficiency, clip control, sensor ablation, gradient boosting; folds 1 to 4, fold 0 unused",
- "status": "exploratory development evidence; pre-registered in docs/analysis_plan.md Section 14",
+ "status": "exploratory development evidence; analysis written in docs/analysis_plan.md Section 14 before any D8 part ran, with two qualifications (review dl-d8 M1, M3, see design_notes): neither the 100 % nor the 25 % cell is a pre-registered test",
  "quantity_type": "detected (model output from imagery); development folds 1 to 4, fold 0 never loaded; exploratory",
  "seed_base": 20261112,
  "seeds": [
@@ -380,7 +380,9 @@
   "sensor ablation: the other sensor's validity mask set to 0 for all sites and months (training and validation); normalisation statistics over valid pixels only, so the dropped channels get mean 0, sd 1",
   "label fractions subsample sites stratified by class (protocol 3.5 asks for 2 km clusters; as D6)",
   "gb at 1.0: HistGradientBoosting without early stopping is deterministic, so its three seeds coincide",
-  "pretraining seed variance not sampled (one pool encoder per split, from D6b)"
+  "pretraining seed variance not sampled (one pool encoder per split, from D6b)",
+  "qualification M1 (review dl-d8): the 100 % primary cell re-analyses predictions already seen before Section 14 was written (scratch = the D6 parts, d6_label_efficiency.csv; GB = the deterministic D5 GB, d5_cv_summary.csv), so its point estimate was fixed by seen files and only its interval was new; at 25 % the scratch side was also known and only the GB side was new",
+  "qualification M3 (review dl-d8): the pretrained arm's schedule (pool_pretrained_sdefault, 'default') was chosen after outer-fold scores of the low_encoder_lr runs were seen (d6b_meta.json); the selection favours the pretrained arm, so pretrained minus GB cells are optimistic and are quoted only with this disclosure"
  ],
  "parts": [
   {

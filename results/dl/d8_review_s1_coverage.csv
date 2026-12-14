@@ -1,0 +1,4 @@
+class,n_sites,n_series_months,s1_all_months_n,s1_missing_any_n,s1_missing_any_share,s1_months_min,s1_months_median,s2_months_median,population,quantity_type
+none,96,118,94,2,0.020833333333333332,19,118.0,110.0,"D5 to D8 development sites (folds 1 to 4), cache ee_r1_c32_2017-01_2026-10",observed (imagery availability from the chip validity masks); not a model output
+pv,120,118,119,1,0.008333333333333333,77,118.0,110.0,"D5 to D8 development sites (folds 1 to 4), cache ee_r1_c32_2017-01_2026-10",observed (imagery availability from the chip validity masks); not a model output
+battery,112,118,112,0,0.0,118,118.0,110.0,"D5 to D8 development sites (folds 1 to 4), cache ee_r1_c32_2017-01_2026-10",observed (imagery availability from the chip validity masks); not a model output

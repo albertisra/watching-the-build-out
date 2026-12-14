@@ -9,6 +9,7 @@ units. STAC and Sentinel Hub JSON traffic made with ``requests`` is not in the b
 from __future__ import annotations
 
 import csv
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -46,13 +47,31 @@ class Counters:
 
 GLOBAL = Counters()
 
+# Notes are public text: no site coordinates (review dl-pv-closure M-1). Refuses a lon,lat pair in decimal degrees
+# (three or more decimals each) and an EPSG:3035 x,y pair (seven-digit metre values).
+COORD_PATTERNS = (
+    re.compile(r"-?\d{1,3}\.\d{3,}\s*[,;/]\s*-?\d{1,3}\.\d{3,}"),
+    re.compile(r"(?<![\d.])\d{7}(?:\.\d+)?\s*[,;/]\s*\d{7}(?:\.\d+)?(?![\d.])"),
+)
+
+
+def note_has_coordinates(note: str) -> bool:
+    return any(p.search(str(note)) for p in COORD_PATTERNS)
+
+
+def check_note(note: str) -> str:
+    """Return ``note`` unchanged, or raise if it holds a coordinate pair."""
+    if note_has_coordinates(note):
+        raise ValueError("quota log notes must not hold site coordinates; log a site id or a batch label")
+    return note
+
 
 class Stage:
     """Context manager that records counter deltas for one stage in the quota log."""
 
     def __init__(self, stage: str, platform: str, note: str = "", log: Path | None = None,
                  counters: Counters | None = None, log_sh: bool = True):
-        self.stage, self.platform, self.note = stage, platform, note
+        self.stage, self.platform, self.note = stage, platform, check_note(note)
         self.log_sh = log_sh  # False when Sentinel Hub requests are logged one by one
         self.log = log or QUOTA_LOG
         self.c = counters or GLOBAL
@@ -90,6 +109,7 @@ _ROW_LOCK = threading.Lock()
 
 def append_request_row(stage: str, pu: float, note: str = "", log: Path | None = None) -> None:
     """Append one Sentinel Hub request to the quota log immediately (survives a killed run)."""
+    check_note(note)
     log = log or QUOTA_LOG
     with _ROW_LOCK:
         log.parent.mkdir(parents=True, exist_ok=True)
@@ -107,6 +127,7 @@ def append_request_row(stage: str, pu: float, note: str = "", log: Path | None =
 
 def append_ee_row(stage: str, eecu_seconds: float, note: str = "", log: Path | None = None) -> None:
     """One Earth Engine measurement (EECU-seconds from a batch task or a monitoring read) in the quota log."""
+    check_note(note)
     log = log or QUOTA_LOG
     with _ROW_LOCK, open(log, "a", newline="") as f:
         if True:

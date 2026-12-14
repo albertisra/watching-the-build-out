@@ -141,3 +141,40 @@ def test_interval_levels():
     lo95, hi95 = d8.interval(v)
     lo975, hi975 = d8.interval(v, 0.975)
     assert lo975 < lo95 < hi95 < hi975
+
+
+# ------------------------------------------------------------------------------- reused parts (m9)
+
+
+def _reused_json(tmp_path, monkeypatch, info):
+    import json
+
+    p = tmp_path / "scratch_f1.0_r0_split1.csv"
+    p.with_suffix(".json").write_text(json.dumps(info))
+    monkeypatch.setattr(d8, "reused_part", lambda *a: p)
+
+
+def test_check_reused_requires_train_config(tmp_path, monkeypatch):
+    _reused_json(tmp_path, monkeypatch, {"fold": 1, "fraction": 1.0, "seed_r": 0})
+    with pytest.raises(ValueError, match="no train_config"):
+        d8.check_reused("scratch", 1.0, 0, 1)
+
+
+def test_check_reused_accepts_matching_train_config(tmp_path, monkeypatch):
+    from dataclasses import asdict
+
+    from bo import paths
+    from bo.dl.train import TrainConfig
+
+    tc = asdict(TrainConfig(seed=paths.SEED))
+    _reused_json(tmp_path, monkeypatch, {"fold": 1, "fraction": 1.0, "seed_r": 0, "train_config": tc})
+    assert d8.check_reused("scratch", 1.0, 0, 1)["fold"] == 1
+    _reused_json(tmp_path, monkeypatch, {"fold": 1, "fraction": 1.0, "seed_r": 0,
+                                         "train_config": {**tc, "seed": tc["seed"] + 1}})
+    with pytest.raises(ValueError, match="differs"):
+        d8.check_reused("scratch", 1.0, 0, 1)
+
+
+def test_d8_status_is_qualified():
+    assert "neither" in d8.STATUS and "pre-registered test" in d8.STATUS
+    assert any("M1" in q for q in d8.D8_QUALIFICATIONS) and any("M3" in q for q in d8.D8_QUALIFICATIONS)
