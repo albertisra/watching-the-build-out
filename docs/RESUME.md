@@ -1,3 +1,5 @@
+> **NEW SESSION: read `docs/NEXT_SESSION.md` first (instruction sheet, 2026-12-14).**
+
 > **START HERE (2026-12-13). State: all autonomous work done; nothing runs; waiting for the author (see the updates below).**
 > * Git: work lives on branch `backup/dl-pv-track-2026-12-12` (pushed). Stay on it: `main` (d22c457) lacks this work.
 >   Never commit to or merge into `main`; commit only to a backup branch and only with the author's go.
