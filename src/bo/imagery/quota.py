@@ -131,6 +131,8 @@ def append_ee_row(stage: str, eecu_seconds: float, note: str = "", log: Path | N
     log = log or QUOTA_LOG
     with _ROW_LOCK, open(log, "a", newline="") as f:
         if True:
+            if f.tell() == 0:  # new or empty log: header first (an existing log is not changed)
+                csv.DictWriter(f, fieldnames=FIELDS).writeheader()
             csv.DictWriter(f, fieldnames=FIELDS).writerow({
                 "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "stage": stage,
                 "platform": "earthengine", "stac_searches": 0, "cog_opens": 0, "cog_window_reads": 0,

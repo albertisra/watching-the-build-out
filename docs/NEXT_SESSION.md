@@ -1,4 +1,4 @@
-# Next session: instruction sheet (written 2026-12-14)
+# Next session: instruction sheet (written 2026-12-14, updated 2026-12-15)
 
 The author starts a new Claude Code session in this folder and says "continue". This sheet is enough to start
 immediately. Read it fully first, then `CLAUDE.md` (loaded automatically) and the top block of `docs/RESUME.md`.
@@ -26,8 +26,8 @@ immediately. Read it fully first, then `CLAUDE.md` (loaded automatically) and th
 * Commits and pushes only to a backup branch (`backup/...`), never to `main`, never merge, never open a PR. The
   author gave a standing go for backup commits; still never commit `.env` or per-site coordinates.
 * Never read `.env`. Free services only; stay inside free quotas (Earth Engine author limit 125 EECU-h/month).
-* Never edit `src/bo/dl/pv.py`, Sections 16 and 17 of `docs/analysis_plan.md` (hash-frozen), or the 9 pinned
-  governing rows in Section 13 (DV-PV1, DV-PV1b to f and the three rows of 2026-12-13 marked "(PV fold-0 run)").
+* Never edit `src/bo/dl/pv.py`, Sections 16 and 17 of `docs/analysis_plan.md` (hash-frozen), or the 10 pinned
+  governing rows in Section 13 (DV-PV1, DV-PV1b to f and the rows marked "(PV fold-0 run)" of 2026-12-13 and 2026-12-15).
   Editing a pinned row is allowed only with a new Section 13 entry and a re-pin of `GOVERNING_ROWS_PINNED` in
   `src/bo/dl/pv_fold0.py`. New code goes in new modules.
 * Fold 0: the D8r shot is spent (attempt d8r-3bd9da120f); never rerun it. The PV fold-0 shot needs the author's
@@ -49,41 +49,38 @@ immediately. Read it fully first, then `CLAUDE.md` (loaded automatically) and th
   Full-size dry run (fold 4 standing in) 2.6 h, meta in `data/processed/dl/pv_fold0_dryrun/`; it fired the AP and
   macro F1 stops, so the real run will very likely stop and need the mandatory leakage audit.
 * Requirements `results/dl/pv_fold0_requirements.csv`: all 82 fold-0 queue sites have author pass-1 labels and
-  imagery; the secondary sample needs 172 sites fetched (about 27.6 EECU-h). January demand in total about
-  49.7 EECU-h (plus the 137 remaining PV2 sites, about 22.0) before the farmland negatives.
-* Tests: 1133 passed at the last full run; `make lint` clean.
+  imagery; the secondary sample needs 172 sites fetched (about 27.6 EECU-h). January demand in total 93.69 EECU-h
+  (`results/dl/january_quota_plan.csv`).
+* Tests: 1172 passed at the last full run (2026-12-15); `make lint` clean.
 
-## 4. Backlog when the author says "continue" (no quota, no fold-0 data needed; do in order)
+## 4. Backlog (state 2026-12-15)
 
-1. **R2-m4** (open minor of the runner re-review): one plan sentence on what a timing stop withholds (reading (6)
-   says every fold-0 table). Needs a new Section 13 row and a re-pin; then a short re-check by the reviewer.
-2. **Fetch path for the fold-0 PV1 sample.** `bo.dl.pv_ee` fetches only `pv_fetch_list.parquet`; nothing fetches the
-   fold-0 sample yet. Build it in a new module (refuses without `--author-go`, quota check against the log, writes
-   shards where `pv.shard_path({"source": "pv_ee", "pv_id": pv_pool_id(i)})` expects, logs EECU-h to
-   `results/imagery/quota_log.csv` without coordinates). Offline tests with a mocked Earth Engine. Code review.
-3. **Context-matched farmland negatives (DV-PV1 (e), DV-PV1b).** A draft row already exists in
-   `docs/research/pv_fold0_prep_notes.md` (Row 1, by the collaborator; goes in only on the author's go and needs a
-   re-pin). Reconcile it with DV-PV1b (its 2 km distance rule differs from DV-PV1b's 5 km from fold-0 candidates and
-   300 m PV exclusion), show the author, then write the entry
-   (farmland 1 to 5 km from existing parks, development blocks only, no mapped or registry PV within 300 m, 5 km
-   from every fold-0 candidate, scored out of fold only), then the drawing code and the fetch list. No fetch.
-4. **January quota plan**: one table of every planned fetch with EECU-h and order (remaining 137 PV2 sites,
-   74-site large-park list `data/processed/dl/pv_fetch_list_large.parquet`, fold-0 sample, farmland negatives),
-   checked against 125 EECU-h.
-5. Back up, update RESUME and this sheet, report to the author.
+Items 1 to 4 of the earlier backlog are DONE (see `docs/STATUS.md` R.46): reading (14), the fold-0 fetch path,
+the farmland negatives (drawn, 200), the January quota plan. Nothing autonomous is left before 2027-01-01 that
+needs no author input. Sensible optional work if the author says "continue" in December: polish of the write-up
+(numbers only from files), a figure of the January plan, a red-team read of the whole write-up. Ask before starting
+anything larger.
 
-## 5. Needs the author (ask once, then wait)
+## 5. January 2027 sequence (each fetch needs the author's go; check `results/imagery/quota_log.csv` first)
 
-* Go for the PV fold-0 one-shot after 2027-01-01. Sequence after the go: `uv run python -m bo.dl.pv fold0-sample
-  --author-go`, then the fetch (item 4.2), then `uv run python -m bo.dl.pv_fold0 manifest --author-go`, then
-  `uv run python -m bo.dl.pv_fold0 run --author-go` in the background (about 4.5 to 6 h; keep the Mac plugged in,
-  `caffeinate`, check disk). If a stop fires: leakage audit by the reviewer into `docs/reviews/`, then
-  `pv_fold0 release --author-go --audit <file>`. A crash after scoring started: use `pv_fold0 finish`, never rerun.
-* Scope finding M-1: 9 pool-site coordinates are in the history of the pushed backup branch (commit efdb95e,
-  `results/imagery/quota_log.csv`); removed from the current files. Options: leave, rewrite history, or delete and
-  re-push the branch. Irreversible; author decides.
-* Motivation paragraph of the write-up; optional timing labels for about 30 PV sites
-  (`uv run python -m bo.dl.pv timing-sample`); when the project may go to `main`.
+Plan `results/dl/january_quota_plan.csv`, total 93.69 of 125 EECU-h (modelled). Keep the Mac plugged in, run long
+jobs in the background with `caffeinate -i`, check `df -h ~` (stop below 5 GB).
+
+1. Fold-0 PV1 sample (needs the PV fold-0 go): `uv run python -m bo.dl.pv fold0-sample --author-go`, then
+   `uv run python -m bo.dl.pv_fold0_fetch fetch --author-go`, then `uv run python -m bo.dl.pv_fold0 manifest --author-go`.
+2. PV2 remainder: `uv run python -m bo.dl.pv_fold0_fetch fetch-list --list pv2rest --author-go`.
+3. Large parks: `... fetch-list --list large --author-go`.
+4. Farmland negatives: `... fetch-list --list farmland --author-go`, then `uv run python -m bo.dl.pv_farmland score`
+   (about 3.4 h of transformer refits, then the recall table; exploratory, development only).
+5. PV fold-0 one-shot: `uv run python -m bo.dl.pv_fold0 run --author-go` in the background (about 4.5 to 6 h).
+   If a stop fires (likely): leakage audit by the reviewer into `docs/reviews/`, then
+   `uv run python -m bo.dl.pv_fold0 release --author-go --audit <file>`. Crash after scoring started:
+   `uv run python -m bo.dl.pv_fold0 finish`, never rerun.
+6. Results review, write-up sections, backup.
+
+Still for the author: the PV fold-0 go; scope finding M-1 (9 coordinates in the backup branch history: leave,
+rewrite, or delete and re-push; irreversible); the motivation paragraph; optional timing labels for about 30 PV sites
+(`uv run python -m bo.dl.pv timing-sample`); when the project may go to `main`.
 
 ## 6. Where everything is saved
 

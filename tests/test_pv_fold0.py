@@ -144,10 +144,11 @@ def test_real_run_refuses_reduced_config(isolated, monkeypatch):
 def test_pins_match_current_files():
     assert f0.sha256_file(f0.PROTOCOL) == f0.PROTOCOL_SHA_PINNED
     rows = f0.governing_rows()
-    assert len(rows) == len(f0.GOVERNING_ROWS_PINNED) == 9  # DV-PV1, DV-PV1b to DV-PV1f, three 2026-12-13 rows
+    # DV-PV1, DV-PV1b to DV-PV1f, three 2026-12-13 rows, one 2026-12-15 row (reading (14))
+    assert len(rows) == len(f0.GOVERNING_ROWS_PINNED) == 10
     assert sum("**DV-PV1" in r for r in rows) == 6
-    assert sum("(PV fold-0 run)" in r.split("|")[2] for r in rows) == 3
-    assert f0.check_pins("test")["governing_rows_n"] == 9
+    assert sum("(PV fold-0 run)" in r.split("|")[2] for r in rows) == 4
+    assert f0.check_pins("test")["governing_rows_n"] == 10
 
 
 def _row(text, needle):
@@ -156,7 +157,8 @@ def _row(text, needle):
 
 @pytest.mark.parametrize("needle", ["**Before the PV fold-0 run: how 17.5 is applied",
                                     "**Amendment to the readings row above",
-                                    "**Second amendment after the re-review", "**DV-PV1f:"])
+                                    "**Second amendment after the re-review", "**DV-PV1f:",
+                                    "**Third amendment: effect of a Task B timing stop"])
 def test_editing_a_governing_row_refuses(needle):
     text = pv.PLAN.read_text()
     row = _row(text, needle)
@@ -173,7 +175,7 @@ def test_later_unrelated_row_does_not_break_the_pin():
     text = pv.PLAN.read_text()
     last = f0.governing_rows(text)[-1]
     extra = "| 2027-01-05 | 12.3 (Track B) | **An unrelated later decision.** | Review | none |"
-    assert f0.check_pins("test", text.replace(last, last + "\n" + extra, 1))["governing_rows_n"] == 9
+    assert f0.check_pins("test", text.replace(last, last + "\n" + extra, 1))["governing_rows_n"] == 10
     governed = "| 2027-01-05 | 17.5 (PV fold-0 run) | **A later governing row.** | Review | none |"
     with pytest.raises(f0.Refused):  # a new row that governs the run must be pinned by a deviation entry
         f0.check_pins("test", text.replace(last, last + "\n" + governed, 1))
@@ -532,6 +534,40 @@ def test_holm_with_task_a_stop_sets_p_to_one():
     assert r.at["taskA_sc_works", "result"] == f0.TASKA_NOT_READ == "not read (stop rule fired)"
     # leads: 0.02 x 4 = 0.08 and 0.03 x 3 = 0.09 -> not supported at 0.05 (conservative, DV-PV1 (c))
     assert r.at["lead_L_R", "p_holm"] == pytest.approx(0.08) and r.at["lead_L_R", "result"] == "inconclusive"
+
+
+def test_timing_stop_makes_lead_readings_not_read():
+    """Reading (14): a Task B timing stop sets both lead p-values to 1 in the Holm family and reads them as not read;
+    Task A readings are those of the run without the timing stop."""
+    s, c, lead = _reading_inputs()
+    base = f0.primary_readings(s, c, lead, False, []).set_index("reading")
+    r = f0.primary_readings(s, c, lead, False, [], timing_stopped=True).set_index("reading")
+    for k in ("lead_L_R", "lead_L_C"):
+        assert r.at[k, "p_raw"] == 1.0 and r.at[k, "p_holm"] == 1.0
+        assert r.at[k, "result"] == f0.LEAD_NOT_READ == "not read (timing stop fired)"
+    assert r.at["taskA_sc_works", "p_raw"] == base.at["taskA_sc_works", "p_raw"]
+    assert r.at["taskA_sc_works", "result"] == base.at["taskA_sc_works", "result"] == "works"
+    assert r.at["taskA_sc_minus_gbt", "result"] == base.at["taskA_sc_minus_gbt", "result"]
+    # Holm with the leads at 1: 0.006 x 4 = 0.024, 0.01 x 3 = 0.03 (Task A p-values themselves unchanged)
+    assert r.p_holm.to_dict()["taskA_sc_minus_gbt"] == pytest.approx(0.024)
+    assert r.p_holm.to_dict()["taskA_sc_works"] == pytest.approx(0.03)
+    # the tail branch is overridden too
+    lead["tail_not_identified"] = True
+    lead["median_given_le_max_bound"] = 3.0
+    lead["p_bound_le_0"] = 0.001
+    r = f0.primary_readings(s, c, lead, False, [], timing_stopped=True).set_index("reading")
+    assert r.at["lead_L_R", "result"] == f0.LEAD_NOT_READ and r.at["lead_L_R", "p_raw"] == 1.0
+
+
+def test_timing_stop_fired_reads_only_the_task_b_stop():
+    det = pd.DataFrame({"pv_id": [f"p{i}" for i in range(12)], "arm": "sc", "tau": 0.5, "month_index": 30.0})
+    tg = pd.DataFrame({"pv_id": [f"p{i}" for i in range(12)], "event": "struct", "a": 29.0, "b": 31.0})
+    fired = f0.taskb_exact_stop(det, tg)
+    assert fired["fired"] and f0.timing_stop_fired([fired])
+    task_a = f0.stop_record("macro F1", f0.POP_PRIMARY, "sc", 20, True, True, 1.0, "pooled_negatives")
+    assert not f0.timing_stop_fired([task_a])
+    tg.loc[:3, ["a", "b"]] = 40.0
+    assert not f0.timing_stop_fired([f0.taskb_exact_stop(det, tg), task_a])
 
 
 def test_lead_reading_needs_gate():

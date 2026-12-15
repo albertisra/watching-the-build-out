@@ -108,7 +108,7 @@ PROTOCOL_SHA_PINNED = d8f.PROTOCOL_SHA_PINNED
 PROTOCOL_SHA_SOURCE = "pinned in bo.dl.d8r_fold0.PROTOCOL_SHA_PINNED (2026-12-12), reused for the PV fold-0 run"
 # Section 13 rows that govern the PV fold-0 run lie outside the Section 17 freeze hash: DV-PV1 and DV-PV1b to DV-PV1f
 # and every row whose section column names "(PV fold-0 run)" (review pv-fold0-code F-B1). Each row is pinned by the
-# SHA-256 of its content (pinned 2026-12-13, before any fold-0 PV data exist; row (6) re-pinned the same day after review F-m2, wording only). A changed, removed or added governing
+# SHA-256 of its content (pinned 2026-12-13, before any fold-0 PV data exist; row (6) re-pinned the same day after review F-m2, wording only; reading (14) added 2026-12-15, before any fold-0 PV data). A changed, removed or added governing
 # row refuses every command until a deviation entry re-pins it; rows about other tracks do not match the pattern.
 GOVERNING_ROWS = re.compile(r"^\| \d{4}-\d{2}-\d{2} \|(?:[^|\n]*\(PV fold-0 run\)[^|\n]*\|[^\n]*|[^\n]*\*\*DV-PV1[^\n]*)$",
                             re.MULTILINE)
@@ -122,6 +122,7 @@ GOVERNING_ROWS_PINNED = (
     "94aa1ef7f813471d85cd843c1c496d552a9b1e29c1a9ac14e23c713c660d1bad",
     "ab34b1b89c64d056a605d96bbc10960eca577520ebc5e0454b4b89e8a73b5af6",
     "a891b3b0fb28b66ada6c9c7fb8848225b33f01bde141a6bfe5bfa010c5f864e0",  # added 2026-12-13 (readings (12), (13)), before any fold-0 PV data
+    "1fd0dc555c365ed61ad2041b0641d9255ffda7879c7a0a3d0e4ea8a101fa0a51",  # added 2026-12-15 (reading (14), re-review R2-m4), before any fold-0 PV data
 )
 
 REAL_OUT = paths.RESULTS / "dl"
@@ -1429,12 +1430,21 @@ def lead_tables(t: pd.DataFrame, n_noref: int, gate_ok: bool, gate_why: str, arm
 
 
 TASKA_NOT_READ = "not read (stop rule fired)"
+LEAD_NOT_READ = "not read (timing stop fired)"  # reading (14), third amendment 2026-12-15 (re-review R2-m4)
+TIMING_STOP_SET = "task_b_step1_struct"
+
+
+def timing_stop_fired(stop_list: list[dict]) -> bool:
+    """Reading (14): the Task B step-1 timing stop of reading (9) fired on SC or PT."""
+    return any(s["fired"] and s.get("task_a_set") == TIMING_STOP_SET for s in stop_list)
 
 
 def primary_readings(summary: pd.DataFrame, contrasts: pd.DataFrame, lead: pd.DataFrame, taska_stopped: bool,
-                     flags: list[str]) -> pd.DataFrame:
+                     flags: list[str], timing_stopped: bool = False) -> pd.DataFrame:
     """Holm over the four confirmatory readings of 17.3 on fold 0 (primary population for Task A). A Task A stop sets
-    both Task A p-values to 1 (DV-PV1 (c), DV-PV1b): at least as conservative as pre-registered."""
+    both Task A p-values to 1 (DV-PV1 (c), DV-PV1b): at least as conservative as pre-registered. A Task B timing stop
+    (reading (14)) sets both lead p-values to 1 and reads them as "not read (timing stop fired)"; their values stay in
+    the lead table; Task A is not affected by it."""
     def first(df, **kw):
         sel = np.ones(len(df), bool)
         for k, v in kw.items():
@@ -1463,6 +1473,8 @@ def primary_readings(summary: pd.DataFrame, contrasts: pd.DataFrame, lead: pd.Da
          "lead_L_C": g(lc, "p_bound_le_0" if tail(lc) else "p_median_le_0")}
     if taska_stopped:
         p["taskA_sc_works"] = p["taskA_sc_minus_gbt"] = 1.0
+    if timing_stopped:
+        p["lead_L_R"] = p["lead_L_C"] = 1.0
     adj = pv.holm(p)
     gate_ok = str(lr.get("timing_gate", "")) == "gate met"
     if taska_stopped:
@@ -1472,7 +1484,9 @@ def primary_readings(summary: pd.DataFrame, contrasts: pd.DataFrame, lead: pd.Da
                                                                 g(sa, "r05_block_hi_adj")),
                 "taskA_sc_minus_gbt": pv.reading_contrast_confirmatory(g(ca, "delta"), adj["taskA_sc_minus_gbt"])}
     for key, row in (("lead_L_R", lr), ("lead_L_C", lc)):
-        if tail(row):
+        if timing_stopped:
+            read[key] = LEAD_NOT_READ
+        elif tail(row):
             read[key] = reading_lead_tail(g(row, "median_given_le_max_bound"), adj[key], g(row, "p_le0_lo_adj"),
                                           gate_ok)
         else:
@@ -2004,7 +2018,10 @@ def _finish(mode, attempt, freeze, freeze_sha, rt, t_start, device, note: str = 
             lead_rows.append(lead_tables(t, n_noref, gate_ok, gate_why, arm, tau, nb, n_coll, pops))
     lead = pd.concat(lead_rows, ignore_index=True)
     rt["lead_s"] = time.time() - t0
-    readings = primary_readings(summary, con, lead, taska_stopped, flags)
+    # reading (14): taska_stopped is fixed before the Task B stops are appended (re-review R2-m4); a timing stop
+    # makes the lead readings exploratory and leaves Task A as it is
+    timing_stopped = timing_stop_fired(stop_list)
+    readings = primary_readings(summary, con, lead, taska_stopped, flags, timing_stopped)
     any_stop = any(s["fired"] for s in stop_list)
     check_pins("completed")
 
@@ -2012,7 +2029,8 @@ def _finish(mode, attempt, freeze, freeze_sha, rt, t_start, device, note: str = 
     tables = {"taskA_summary": summary, "taskA_by_group": by, "taskA_contrasts": con,
               "source_probe": pd.DataFrame([sp]), "taskB_image": img, "taskB_lead": lead,
               "primary_readings": readings, "stop_rules": pd.DataFrame(stop_list)}
-    qt = mode.qt + ("; Task A exploratory (a fold-0 stop rule fired, DV-PV1b)" if taska_stopped else "")
+    qt = mode.qt + ("; Task A exploratory (a fold-0 stop rule fired, DV-PV1b)" if taska_stopped else "") + (
+        "; lead readings exploratory (Task B timing stop fired, reading (14))" if timing_stopped else "")
     dest = (mode.private / WITHHELD) if any_stop else mode.out
     dest.mkdir(parents=True, exist_ok=True)
     for name, df in tables.items():

@@ -1,0 +1,5 @@
+order,fetch,n_sites,n_source,eecu_h_per_site,eecu_h_total,running_total_eecu_h,limit_eecu_h,fits_under_limit,stage,command,quantity_type,task_cap_eecu_h,stage_used_eecu_h,fits_task_cap
+1,fold0_pv1_sample,172,results/dl/pv_fold0_requirements.csv (sample not drawn yet),0.1607,27.64,27.64,125.0,True,dl_pv_fold0_ee,python -m bo.dl.pv_fold0_fetch fetch --author-go,modelled (sites x per-site rate; not logged use),,0.0,True
+2,pv2_remaining,137,pv_fetch_list.parquet minus existing shards,0.1607,22.02,49.66,125.0,True,dl_pv_ee_jan,python -m bo.dl.pv_fold0_fetch fetch-list --list pv2rest --author-go,modelled (sites x per-site rate; not logged use),23.0,0.0,True
+3,large_parks,74,pv_fetch_list_large.parquet (none has a shard),0.1607,11.89,61.55,125.0,True,dl_pv_large_ee,python -m bo.dl.pv_fold0_fetch fetch-list --list large --author-go,modelled (sites x per-site rate; not logged use),12.0,0.0,True
+4,context_matched_farmland_negatives,200,drawn farmland fetch list,0.1607,32.14,93.69,125.0,True,dl_pv_farmland_ee,python -m bo.dl.pv_fold0_fetch fetch-list --list farmland --author-go,modelled (sites x per-site rate; not logged use),33.0,0.0,True
